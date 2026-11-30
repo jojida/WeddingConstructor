@@ -566,7 +566,8 @@ html.no-anim .cover__agate, html.no-anim .hero-in { transition: none !important;
   outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.rsvp__name::placeholder { color: rgba(17, 17, 17, .42); }
+/* подсказка — контраст 4,9:1 на кремовой карточке (WCAG AA), но заметно светлее введённого текста */
+.rsvp__name::placeholder { color: rgba(17, 17, 17, .6); }
 .rsvp__name:focus { border-bottom-color: var(--teal); }
 .rsvp__group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rsvp__group legend {
