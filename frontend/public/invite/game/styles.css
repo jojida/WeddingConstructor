@@ -243,12 +243,11 @@ ul { padding: 0; list-style: none; }
 /* «Облачка» и наклейки чуть покачиваются, кристаллы-сердца плавают и вращаются */
 @keyframes float { from { transform: translateY(calc(-8 * var(--u))) rotate(-2deg); } to { transform: translateY(calc(8 * var(--u))) rotate(2deg); } }
 @keyframes bob { from { transform: translateY(calc(-14 * var(--u))); } to { transform: translateY(calc(14 * var(--u))); } }
-@keyframes spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
 .bubble, .wd, .fs, .fb, .fun__kiss, .fun__hearts, .circle__house { animation: float 3.6s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {
   .rv, .rv-soft, .rv-pop > * { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .bubble, .wd, .fs, .fb, .fun__kiss, .fun__hearts, .circle__house, .gem, .gem img, .ticker__track { animation: none !important; }
+  .bubble, .wd, .fs, .fb, .fun__kiss, .fun__hearts, .circle__house, .gem, .ticker__track { animation: none !important; }
 }
 
 /* ============================================================
@@ -303,12 +302,11 @@ ul { padding: 0; list-style: none; }
 }
 .beads i.dot { width: calc(42 * var(--u)); height: calc(46 * var(--u)); font-size: 0; }
 
-/* Кристаллы, как в макете: плавают вверх-вниз и вращаются вокруг своей оси */
-.gem { position: absolute; z-index: 2; width: calc(145 * var(--u)); perspective: calc(800 * var(--u)); animation: bob 2.8s ease-in-out infinite alternate; }
-.gem img { display: block; width: 100%; height: auto; animation: spin 6s linear infinite; filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(20, 120, 40, .3)); }
+/* Кристаллы, как в макете: плавают вверх-вниз, не вращаются */
+.gem { position: absolute; z-index: 2; width: calc(145 * var(--u)); animation: bob 2.8s ease-in-out infinite alternate; }
+.gem img { display: block; width: 100%; height: auto; filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(20, 120, 40, .3)); }
 .gem--1 { left: calc(423 * var(--u)); top: calc(769 * var(--u)); }
 .gem--2 { left: calc(804 * var(--u)); top: calc(1012 * var(--u)); animation-delay: -1.3s; }
-.gem--2 img { animation-delay: -2.4s; }
 
 /* Главное фото — пара персонажами (без фона), снизу растворяется в небе */
 .cover__photo {
@@ -712,7 +710,7 @@ html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
 .fun__stickers { position: relative; height: calc(400 * var(--u)); margin: 0 calc(-110 * var(--u)); }
 .fs { position: absolute; height: auto; }
 .fs--guitar { left: calc(77 * var(--u)); top: calc(110 * var(--u)); width: calc(259 * var(--u)); }
-.fs--gem { left: calc(542 * var(--u)); top: calc(31 * var(--u)); width: calc(283 * var(--u)); animation-delay: -.8s; }
+.fs--gem { left: calc(542 * var(--u)); top: calc(31 * var(--u)); width: calc(283 * var(--u)); animation-name: bob; animation-delay: -.8s; }
 .fs--boombox { left: calc(959 * var(--u)); top: calc(30 * var(--u)); width: calc(361 * var(--u)); animation-delay: -1.5s; }
 .fun__title { max-width: calc(700 * var(--u)); margin: calc(20 * var(--u)) auto 0; }
 .fun__text { max-width: calc(900 * var(--u)); margin-top: calc(110 * var(--u)); font-size: calc(46 * var(--u)); line-height: calc(68 * var(--u)); }
