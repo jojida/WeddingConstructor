@@ -33,7 +33,7 @@ const pad = (n: number) => (n < 10 ? '0' : '') + n;
 /* ─────────────────────────────────────────────────────────
    «Новый уровень» (Canva-макет «Екатерина», 1.12.2026) — свадьба в стиле
    компьютерной игры: неоновые имена под наклоном, дата бусинами, кристаллы-
-   сердца и пара персонажами (главное фото). Гость и редактор → iframe
+   и пара персонажами (главное фото). Гость и редактор → iframe
    реального дизайна; у гостя имена «зажигаются», бусины нанизываются, пара
    поднимается снизу (только на платных — intro=0 у бесплатного); в редакторе
    (editing=1) сразу финал. Данные: URL-параметры + postMessage('wc:data')
@@ -190,8 +190,8 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
             {row(String(y))}
           </div>
         ) : null}
-        <img src={`${A}gem-heart.svg`} alt="" style={abs(380, 840, { width: u(200), height: 'auto' })} />
-        <img src={`${A}gem-heart.svg`} alt="" style={abs(800, 1090, { width: u(176), height: 'auto' })} />
+        <img src={`${A}plumbob.webp`} alt="" style={abs(423, 769, { width: u(145), height: 'auto' })} />
+        <img src={`${A}plumbob.webp`} alt="" style={abs(804, 1012, { width: u(145), height: 'auto' })} />
         <img src={photo} alt="" style={abs(222, 1139, {
           width: u(909), height: u(1207), objectFit: 'contain', objectPosition: '50% 100%',
           WebkitMaskImage: 'linear-gradient(180deg, #000 86%, transparent 100%)', maskImage: 'linear-gradient(180deg, #000 86%, transparent 100%)',

@@ -32,7 +32,7 @@
   <main class="invite" id="invite">
 
     <!-- 1 — ОБЛОЖКА: небо, имена неоном под наклоном, дата бусинами,
-         кристаллы-сердца и пара (главное фото — персонажи из игры) -->
+         кристаллы и пара (главное фото — персонажи из игры) -->
     <section class="cover" id="hero" data-wc-section="cover" data-bottom="#c8fadb">
       <p class="cover__label hero-in hero-in--1" data-edit="heroTitle">Приглашаем на свадьбу</p>
       <h1 class="cover__names hero-in hero-in--names" id="heroNames">
@@ -44,14 +44,14 @@
         <span class="beads__row" id="beadsDM"><i>1</i><i>9</i><i class="dot">.</i><i>0</i><i>6</i></span>
         <span class="beads__row" id="beadsY"><i>2</i><i>0</i><i>2</i><i>7</i></span>
       </div>
-      <span class="gem gem--1 hero-in hero-in--gem"><img src="assets/gem-heart.svg" alt="" /></span>
-      <span class="gem gem--2 hero-in hero-in--gem2"><img src="assets/gem-heart.svg" alt="" /></span>
+      <span class="gem gem--1 hero-in hero-in--gem"><img width="145" height="300" src="assets/plumbob.webp" alt="" /></span>
+      <span class="gem gem--2 hero-in hero-in--gem2"><img width="145" height="300" src="assets/plumbob.webp" alt="" /></span>
       <div class="cover__photo hero-in hero-in--photo">
         <img width="865" height="1180" src="assets/couple.webp" data-edit="coverPhoto" alt="Мы" fetchpriority="high" />
       </div>
     </section>
 
-    <!-- 2 — ДОРОГИЕ ГОСТИ, ФОТО В КРУГЕ, МЕСТО — на зелёном -->
+    <!-- 2 — ДОРОГИЕ ГОСТИ, МЕСТО С КАРТОЙ В КРУГЕ — на зелёном -->
     <div class="band band--green" data-bottom="#dcfdb0">
       <section class="greet" id="greeting" data-wc-section="greeting">
         <h2 class="hb hb--green greet__title rv" data-edit="greetingTitle">Дорогие гости!</h2>
@@ -60,21 +60,21 @@
         </div>
       </section>
 
-      <section class="circle" id="photo" data-wc-section="photos">
-        <img width="442" height="391" class="circle__house rv-soft" src="assets/house.webp" alt="" loading="lazy" decoding="async" />
-        <div class="circle__ring rv-soft">
-          <img width="900" height="900" src="assets/greet.jpg" data-edit="greetPhoto" alt="Наше фото" loading="lazy" decoding="async" />
-        </div>
-      </section>
-
       <section class="place" id="venue" data-wc-section="venue">
+        <!-- Карта места в зелёном круге (Яндекс, ../assets/venue-map.js); пока адреса
+             нет или карта выключена в редакторе — небо с облаком, как в макете -->
+        <div class="circle" data-wc-section="map">
+          <img width="442" height="391" class="circle__house rv-soft" src="assets/house.webp" alt="" loading="lazy" decoding="async" />
+          <div class="circle__ring rv-soft">
+            <img width="723" height="723" class="circle__sky" src="assets/circle-sky.webp" alt="" loading="lazy" decoding="async" />
+            <div class="wc-map gm-map" data-wc-map hidden></div>
+          </div>
+        </div>
         <h2 class="hb place__title rv" data-edit="venueTitle">Место</h2>
         <p class="place__time rv" id="venueTime">12:00</p>
         <p class="place__name rv" data-edit="venue">Дворец бракосочетания №1</p>
         <p class="place__addr rv" data-edit="venueAddress">Санкт-Петербург, Английская наб., 28</p>
         <a class="btn place__btn rv" id="mapBtn" href="#" target="_blank" rel="noopener" data-edit="mapButton">Открыть карту</a>
-        <!-- Карта (Яндекс) по адресу — ../assets/venue-map.js -->
-        <div class="wc-map gm-map" data-wc-map hidden></div>
         <img width="376" height="395" class="place__sun" src="assets/sun.webp" alt="" loading="lazy" decoding="async" />
       </section>
     </div>
@@ -86,19 +86,18 @@
         <path class="wave__fill" d="M0 0H1366V9C1180 18 1020 36 900 62C820 76 760 80 683 80C600 80 540 76 460 62C340 40 180 18 0 11Z" />
         <path class="wave__line" d="M0 11C180 18 340 40 460 62C540 76 600 80 683 80C760 80 820 76 900 62C1020 36 1180 18 1366 9" />
       </svg>
-      <img width="491" height="790" class="story__lines" src="assets/lines.webp" alt="" loading="lazy" decoding="async" />
-      <h2 class="slab story__title rv" data-edit="storyTitle">История любви</h2>
       <div class="story__stage">
-        <span class="story__band story__band--light" aria-hidden="true"></span>
-        <span class="story__band story__band--dark" aria-hidden="true"></span>
+        <!-- плашки и «трещины» — слои исходного макета одной картинкой -->
+        <img width="1366" height="2200" class="story__bg" src="assets/story-shapes.webp" alt="" loading="lazy" decoding="async" />
+        <h2 class="slab story__title rv" data-edit="storyTitle">История любви</h2>
         <div class="story__photo rv-soft">
           <img width="900" height="1084" src="assets/story.jpg" data-edit="storyPhoto" alt="Наша история" loading="lazy" decoding="async" />
         </div>
         <p class="pill pill--1 rv"><img width="108" height="102" src="assets/pill-friends.webp" alt="" loading="lazy" decoding="async" /><span data-edit="pill1">Дружба…</span></p>
         <p class="pill pill--2 rv"><img width="86" height="92" src="assets/pill-fun.webp" alt="" loading="lazy" decoding="async" /><span data-edit="pill2">Юмор…</span></p>
         <p class="pill pill--3 rv"><img width="114" height="105" src="assets/pill-romance.webp" alt="" loading="lazy" decoding="async" /><span data-edit="pill3">Романтика…</span></p>
+        <p class="neon story__quote rv" data-edit="storyQuote">Наша любовь — вне времени</p>
       </div>
-      <p class="neon story__quote rv" data-edit="storyQuote">Наша любовь — вне времени</p>
       <h2 class="hb story__meet rv" data-edit="meetTitle">Знакомство</h2>
       <div class="txt story__text rv" data-edit="meetText">
         <p>Наша история началась со встречи, которая навсегда изменила привычный ход жизни. С каждым днём мы становились ближе, собирая вместе маленькие моменты и мечты.</p>
@@ -227,7 +226,7 @@
     <section class="fun" id="fun" data-wc-section="forecast" data-bottom="#ffc0e8">
       <div class="fun__stickers" aria-hidden="true">
         <img width="259" height="343" class="fs fs--guitar rv-soft" src="assets/st-guitar.webp" alt="" loading="lazy" decoding="async" />
-        <img width="320" height="290" class="fs fs--gem rv-soft" src="assets/gem-rays.svg" alt="" loading="lazy" decoding="async" />
+        <img width="283" height="312" class="fs fs--gem rv-soft" src="assets/st-plumbob.webp" alt="" loading="lazy" decoding="async" />
         <img width="361" height="340" class="fs fs--boombox rv-soft" src="assets/st-boombox.webp" alt="" loading="lazy" decoding="async" />
       </div>
       <h2 class="hg fun__title rv" data-edit="funTitle">Максимум эмоций!</h2>

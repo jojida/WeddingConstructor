@@ -799,7 +799,7 @@
     setOptText('closingTitle', d.closingTitle);
     setRichText('countdownTitle', d.countdownTitle);
 
-    ['coverPhoto', 'greetPhoto', 'storyPhoto', 'collage1', 'collage2', 'collage3', 'collage4', 'collage5', 'collage6', 'collage7', 'bridePhoto', 'groomPhoto']
+    ['coverPhoto', 'storyPhoto', 'collage1', 'collage2', 'collage3', 'collage4', 'collage5', 'collage6', 'collage7', 'bridePhoto', 'groomPhoto']
       .forEach(function (k) { setImg(k, d[k]); });
     // Дресс-код: в редакторе правку сразу видно — открываем её вкладку
     // (первые данные после загрузки вкладку не переключают)

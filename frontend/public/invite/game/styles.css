@@ -303,11 +303,11 @@ ul { padding: 0; list-style: none; }
 }
 .beads i.dot { width: calc(42 * var(--u)); height: calc(46 * var(--u)); font-size: 0; }
 
-/* Кристаллы-сердца: плавают вверх-вниз и медленно вращаются */
-.gem { position: absolute; z-index: 2; width: calc(200 * var(--u)); perspective: calc(800 * var(--u)); animation: bob 2.8s ease-in-out infinite alternate; }
-.gem img { display: block; width: 100%; height: auto; animation: spin 6s linear infinite; filter: drop-shadow(0 calc(10 * var(--u)) calc(16 * var(--u)) rgba(20, 120, 40, .35)); }
-.gem--1 { left: calc(380 * var(--u)); top: calc(840 * var(--u)); }
-.gem--2 { left: calc(800 * var(--u)); top: calc(1090 * var(--u)); width: calc(176 * var(--u)); animation-delay: -1.3s; }
+/* Кристаллы, как в макете: плавают вверх-вниз и вращаются вокруг своей оси */
+.gem { position: absolute; z-index: 2; width: calc(145 * var(--u)); perspective: calc(800 * var(--u)); animation: bob 2.8s ease-in-out infinite alternate; }
+.gem img { display: block; width: 100%; height: auto; animation: spin 6s linear infinite; filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(20, 120, 40, .3)); }
+.gem--1 { left: calc(423 * var(--u)); top: calc(769 * var(--u)); }
+.gem--2 { left: calc(804 * var(--u)); top: calc(1012 * var(--u)); animation-delay: -1.3s; }
 .gem--2 img { animation-delay: -2.4s; }
 
 /* Главное фото — пара персонажами (без фона), снизу растворяется в небе */
@@ -356,8 +356,9 @@ html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
 .greet__title { max-width: calc(620 * var(--u)); margin: 0 auto; font-size: calc(96 * var(--u)); line-height: calc(116 * var(--u)); }
 .greet__text { max-width: calc(860 * var(--u)); margin-top: calc(170 * var(--u)); font-size: calc(48 * var(--u)); line-height: calc(80 * var(--u)); }
 
-.circle { padding-top: calc(300 * var(--u)); }
-.circle__house { position: absolute; right: calc(-2 * var(--u)); top: calc(-60 * var(--u)); width: calc(442 * var(--u)); height: auto; }
+/* Круг с картой места: зелёное кольцо, внутри — Яндекс-карта во весь круг */
+.circle { position: relative; padding-top: calc(60 * var(--u)); margin-bottom: calc(130 * var(--u)); }
+.circle__house { position: absolute; z-index: 0; right: calc(-119 * var(--u)); top: calc(-284 * var(--u)); width: calc(442 * var(--u)); height: auto; }
 .circle__ring {
   position: relative;
   width: calc(723 * var(--u)); height: calc(723 * var(--u));
@@ -366,11 +367,18 @@ html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
   border: calc(24 * var(--u)) solid var(--green);
   background: #e9f6ff;
   overflow: hidden;
+  isolation: isolate;
   box-shadow: 0 calc(18 * var(--u)) calc(40 * var(--u)) rgba(60, 140, 20, .22);
 }
-.circle__ring img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-.place { padding: calc(130 * var(--u)) calc(120 * var(--u)) calc(440 * var(--u)); text-align: center; }
+.circle__sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.circle__ring .wc-map {
+  --wc-map-h: 100%; --wc-map-radius: 50%; --wc-map-border: 0; --wc-map-shadow: none; --wc-map-width: 100%;
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%; margin: 0;
+}
+.circle__ring .wc-map__frame { height: 100%; }
+.circle__ring .wc-map__route { display: none; }
+.place { padding: calc(300 * var(--u)) calc(120 * var(--u)) calc(440 * var(--u)); text-align: center; }
 .place__title { font-size: calc(84 * var(--u)); }
 .place__time, .place__name, .place__addr {
   max-width: calc(1000 * var(--u)); margin: 0 auto;
@@ -383,70 +391,62 @@ html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
 .place__name:empty, .place__addr:empty, .place__time:empty { display: none; }
 .place__btn { margin-top: calc(80 * var(--u)); position: relative; z-index: 2; }
 .place__sun { position: absolute; z-index: 0; left: 0; bottom: calc(40 * var(--u)); width: calc(376 * var(--u)); height: auto; pointer-events: none; }
-/* Яндекс-карта — общий модуль ../assets/venue-map.js */
-.gm-map {
-  --wc-map-radius: calc(40 * var(--u));
-  --wc-map-border: calc(8 * var(--u)) solid #fff;
-  --wc-map-shadow: 0 calc(16 * var(--u)) calc(36 * var(--u)) rgba(0, 73, 140, .2);
-  position: relative; z-index: 1;
-  width: calc(1080 * var(--u)); margin: calc(90 * var(--u)) auto 0;
-}
 
 /* ============================================================
    3 — ИСТОРИЯ ЛЮБВИ (макет: 5717–10951)
    ============================================================ */
-.story { --bg: var(--cyan); padding: calc(150 * var(--u)) 0 calc(170 * var(--u)); overflow: hidden; }
+.story { --bg: var(--cyan); padding: 0 0 calc(170 * var(--u)); overflow: hidden; }
 /* Синяя волна: выше линии — цвет предыдущей полосы (--above ставит script.js) */
-.wave { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: calc(90 * var(--u)); display: block; overflow: visible; pointer-events: none; }
+.wave { position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: calc(90 * var(--u)); display: block; overflow: visible; pointer-events: none; }
 .wave__fill { fill: var(--above, #d6ffb3); }
 .wave__line { fill: none; stroke: var(--navy); stroke-width: calc(14 * var(--u)); vector-effect: non-scaling-stroke; }
-.story__lines { position: absolute; z-index: 0; right: 0; top: calc(155 * var(--u)); width: calc(491 * var(--u)); height: auto; opacity: .85; pointer-events: none; }
-.story__title { position: relative; z-index: 2; padding: 0 calc(60 * var(--u)); font-size: calc(188 * var(--u)); line-height: calc(198 * var(--u)); }
 
-.story__stage { position: relative; height: calc(1340 * var(--u)); margin-top: calc(150 * var(--u)); }
-.story__band { position: absolute; z-index: 0; left: 0; right: 0; top: calc(-180 * var(--u)); bottom: calc(-170 * var(--u)); }
-.story__band--light { background: #37d4fd; clip-path: polygon(0 6%, 100% 0, 100% 82%, 62% 100%, 0 86%); }
-.story__band--dark { background: #0397ed; clip-path: polygon(0 12%, 74% 3%, 100% 34%, 100% 78%, 52% 93%, 0 70%); }
+/* Сцена 1366×2580 единиц — всё по координатам макета: плашки, заголовок,
+   фото под −6,87°, «облачка отношений», фраза неоном */
+.story__stage { position: relative; height: calc(2580 * var(--u)); }
+.story__bg { position: absolute; z-index: 0; left: 0; top: 0; width: calc(1366 * var(--u)); height: calc(2200 * var(--u)); pointer-events: none; }
+.story__title {
+  position: absolute; z-index: 2; left: calc(40 * var(--u)); right: calc(40 * var(--u)); top: calc(122 * var(--u));
+  font-size: calc(192 * var(--u)); line-height: calc(196 * var(--u));
+}
 .story__photo {
   position: absolute; z-index: 1;
-  left: calc(292 * var(--u)); top: calc(40 * var(--u));
-  width: calc(870 * var(--u)); height: calc(1048 * var(--u));
-  transform: rotate(-4.6deg);
+  left: calc(281.5 * var(--u)); top: calc(716.5 * var(--u));
+  width: calc(883 * var(--u)); height: calc(1111 * var(--u));
+  transform: rotate(-6.87deg);
   background: #fff;
-  box-shadow: 0 calc(24 * var(--u)) calc(50 * var(--u)) rgba(0, 40, 110, .3);
 }
 .story__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* «Облачка отношений» — белые «таблетки» с картинкой слева */
+/* «Облачка отношений» — белые «таблетки» с картинкой слева, как в макете */
 .pill {
   position: absolute; z-index: 2;
   display: flex; align-items: center; justify-content: center;
-  height: calc(100 * var(--u));
-  padding: 0 calc(60 * var(--u)) 0 calc(120 * var(--u));
+  height: calc(76 * var(--u));
+  padding: 0 calc(40 * var(--u)) 0 calc(90 * var(--u));
   border: calc(3 * var(--u)) solid #c9d3e2;
   border-radius: 999px;
   background: linear-gradient(180deg, #ffffff 0%, #eef1f6 55%, #d8dee8 100%);
-  box-shadow: 0 calc(8 * var(--u)) calc(16 * var(--u)) rgba(0, 40, 110, .25);
+  box-shadow: 0 calc(6 * var(--u)) calc(12 * var(--u)) rgba(0, 40, 110, .22);
   font-family: var(--f-text); font-weight: 700;
   font-size: calc(42 * var(--u));
   color: #2b4e9e;
   white-space: nowrap;
 }
-.pill img { position: absolute; left: calc(-28 * var(--u)); top: 50%; height: calc(112 * var(--u)); width: auto; transform: translateY(-50%); }
-.pill--1 { left: calc(70 * var(--u)); top: calc(70 * var(--u)); min-width: calc(560 * var(--u)); }
-.pill--2 { right: calc(80 * var(--u)); top: calc(210 * var(--u)); min-width: calc(460 * var(--u)); }
-.pill--3 { left: calc(60 * var(--u)); top: calc(1130 * var(--u)); min-width: calc(540 * var(--u)); }
+.pill img { position: absolute; left: calc(-50 * var(--u)); top: 50%; height: calc(104 * var(--u)); width: auto; transform: translateY(-50%); }
+.pill--1 { left: calc(98 * var(--u)); top: calc(700 * var(--u)); width: calc(549 * var(--u)); }
+.pill--2 { left: calc(849 * var(--u)); top: calc(847 * var(--u)); width: calc(433 * var(--u)); }
+.pill--3 { left: calc(86 * var(--u)); top: calc(1778 * var(--u)); width: calc(527 * var(--u)); }
 .pill span:empty { display: none; }
 .pill:has(span:empty) { display: none; }
 
 .story__quote {
-  position: relative; z-index: 2;
-  margin: calc(220 * var(--u)) auto 0; padding: 0 calc(80 * var(--u));
+  position: absolute; z-index: 2; left: calc(40 * var(--u)); right: calc(76 * var(--u)); top: calc(2044 * var(--u));
   text-align: center;
-  font-size: calc(130 * var(--u)); line-height: calc(170 * var(--u));
-  transform: rotate(-6deg);
+  font-size: calc(150 * var(--u)); line-height: calc(250 * var(--u));
+  transform: rotate(-8deg);
 }
-.story__meet { margin-top: calc(170 * var(--u)); color: var(--navy); font-size: calc(80 * var(--u)); }
+.story__meet { margin-top: calc(40 * var(--u)); color: var(--navy); font-size: calc(80 * var(--u)); }
 .story__text { max-width: calc(900 * var(--u)); margin-top: calc(110 * var(--u)); }
 
 /* Коллаж: семь фото в белых рамках чуть вразнобой, надпись поверх */
@@ -712,7 +712,7 @@ html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
 .fun__stickers { position: relative; height: calc(400 * var(--u)); margin: 0 calc(-110 * var(--u)); }
 .fs { position: absolute; height: auto; }
 .fs--guitar { left: calc(77 * var(--u)); top: calc(110 * var(--u)); width: calc(259 * var(--u)); }
-.fs--gem { left: calc(523 * var(--u)); top: calc(10 * var(--u)); width: calc(320 * var(--u)); animation: none; }
+.fs--gem { left: calc(542 * var(--u)); top: calc(31 * var(--u)); width: calc(283 * var(--u)); animation-delay: -.8s; }
 .fs--boombox { left: calc(959 * var(--u)); top: calc(30 * var(--u)); width: calc(361 * var(--u)); animation-delay: -1.5s; }
 .fun__title { max-width: calc(700 * var(--u)); margin: calc(20 * var(--u)) auto 0; }
 .fun__text { max-width: calc(900 * var(--u)); margin-top: calc(110 * var(--u)); font-size: calc(46 * var(--u)); line-height: calc(68 * var(--u)); }
@@ -953,7 +953,6 @@ html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
   /* Обложка — во всю высоту окна: своя единица от высоты (2346 единиц макета) */
   .cover { --u: calc(min(100vh, 1080px) / 2346); max-width: none; width: calc(1366 * var(--u)); }
   .wave { left: calc((100% - 100vw) / 2); width: 100vw; }
-  .story__band { left: calc((100% - 100vw) / 2); right: calc((100% - 100vw) / 2); }
-  .story__lines { right: calc((100% - 100vw) / 2); }
+  .story__bg { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
   .ticker { margin-left: calc((100% - 100vw) / 2 - 80 * var(--u)); margin-right: calc((100% - 100vw) / 2 - 80 * var(--u)); }
 }

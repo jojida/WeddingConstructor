@@ -172,7 +172,7 @@ const HANDMADE_TEMPLATES = [
   {
     id: 'game',
     name: 'Новый уровень',
-    description: 'Свадьба в стиле любимой компьютерной игры: имена неоном, пара персонажами, карточки жениха и невесты и «облачка» с картинками.',
+    description: 'Свадьба в стиле любимой компьютерной игры: имена неоном, кристаллы, пара персонажами, карточки жениха и невесты и «облачка» с картинками.',
     tags: ['Игра', 'Яркий', 'Неон', 'Персонажи', 'Анимация'],
     colors: ['#94b9ff', '#12ffff', '#ff01a1'],
     preview: '/invite/game/assets/preview.jpg',
@@ -872,7 +872,7 @@ export const ICON_SETS: Record<string, string[]> = {
     '/invite/game/assets/st-hearts.webp',
     '/invite/game/assets/st-phone.webp',
     '/invite/game/assets/st-kiss.webp',
-    '/invite/game/assets/gem-heart.svg',
+    '/invite/game/assets/st-plumbob.webp',
   ],
   photobooth: [
     '/invite/photobooth/assets/ic-clapper.webp',
@@ -1546,12 +1546,6 @@ const HANDMADE_TEMPLATE_FIELDS: Record<string, TemplateSection[]> = {
       fields: [
         { id: 'greetingTitle', type: 'text',     label: 'Обращение', hint: 'По персональной ссылке здесь будет обращение к гостю', scope: 'custom', maxLength: 40 },
         { id: 'inviteText',    type: 'textarea', label: 'Текст приглашения (абзацы с новой строки)', scope: 'data', maxLength: 240 },
-      ],
-    },
-    {
-      title: 'Фото в рамке', icon: '📸',
-      fields: [
-        { id: 'greetPhoto', type: 'image', label: 'Фото в круге', hint: 'Лучше квадратное', scope: 'custom' },
       ],
     },
     {
@@ -2860,7 +2854,6 @@ const HANDMADE_TEMPLATE_DEFAULTS: Record<string, TemplateDefaults> = {
     custom: {
       heroTitle:      'Приглашаем на свадьбу',
       greetingTitle:  'Дорогие гости!',
-      greetPhoto:     '/invite/game/assets/greet.jpg',
       venueTitle:     'Место',
       storyTitle:     'История любви',
       storyPhoto:     '/invite/game/assets/story.jpg',
