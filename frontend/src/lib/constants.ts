@@ -2878,7 +2878,7 @@ const HANDMADE_TEMPLATE_DEFAULTS: Record<string, TemplateDefaults> = {
       brideStatus:    'Невеста',
       brideStatLabel: 'Красота',
       brideStatValue: '100%',
-      ticker:         'Безгранично влюблены',
+      ticker:         'Любовь на максимум',
       groomPhoto:     '/invite/game/assets/groom.jpg',
       groomHead:      'Счастье +100',
       groomTraits:    'Брутальный, Надёжный, Красивый',
