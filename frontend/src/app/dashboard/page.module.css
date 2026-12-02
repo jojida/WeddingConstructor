@@ -35,7 +35,8 @@
 /* Grid */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  /* min(…, 100%): на телефоне 320 px карточка не шире экрана */
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 24px;
 }
 
@@ -104,9 +105,27 @@
 .rsvpYes { color: #2e8b57; }
 .rsvpNo { color: #b85c5c; }
 .rsvpMuted { color: var(--text-secondary); }
-.cardActions { display: flex; gap: 10px; margin-bottom: 12px; }
+/* Кнопки сужаются вместе с карточкой: в три колонки на компьютере (334 px)
+   «Редактировать» и «Оплатить» по 14 px не сжимались и выталкивали корзину
+   за край карточки, справа у неё не оставалось отступа. */
+.cardActions { display: flex; gap: 8px; margin-bottom: 12px; }
+.cardActions > a {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 8px;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+@media (max-width: 360px) {
+  .cardActions > a { font-size: 12px; letter-spacing: 0.02em; }
+}
 .deleteBtn {
-  padding: 10px 14px;
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   background: rgba(231, 76, 60, 0.08);
   border: 1px solid rgba(231,76,60,0.2);
   border-radius: 10px;

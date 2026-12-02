@@ -195,15 +195,15 @@ function DashboardSession() {
                     <div className={styles.cardActions}>
                       {invite.status === 'draft' ? (
                         <>
-                          <Link href={`/editor?id=${invite.id}`} className="btn-outline" style={{ flex: 1, padding: '10px', fontSize: '14px', textAlign: 'center' }}>
+                          <Link href={`/editor?id=${invite.id}`} className="btn-outline">
                             Редактировать
                           </Link>
-                          <Link href={`/payment?id=${invite.id}`} className="btn-primary" style={{ flex: 1, padding: '10px', fontSize: '14px', textAlign: 'center' }}>
+                          <Link href={`/payment?id=${invite.id}`} className="btn-primary">
                             Оплатить
                           </Link>
                         </>
                       ) : (
-                        <Link href={`/dashboard/${invite.id}`} className="btn-primary" style={{ flex: 1, padding: '10px', fontSize: '14px', textAlign: 'center' }}>
+                        <Link href={`/dashboard/${invite.id}`} className="btn-primary">
                           Управление
                         </Link>
                       )}
