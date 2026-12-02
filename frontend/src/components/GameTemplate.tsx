@@ -143,8 +143,9 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
   const custom = data.customData || {};
   const groom = data.groomName || 'Максим';
   const bride = data.brideName || 'Алиса';
-  // Как fitNames в script.js: строка не шире ~1040, буква Sweet Mavka ≈ 0,55 кегля
-  const nfs = Math.min(128, 1040 / Math.max(bride.length * 0.55, groom.length * 0.55 + 1.25, 1));
+  // Как fitNames в script.js: строка не шире ~1040 (вторая — сдвиг 1,3 + «&» 0,67 + пробел 0,3,
+  // у обеих хвост росчерка 0,32), буква Sweet Mavka ≈ 0,55 кегля
+  const nfs = Math.min(140, 1040 / Math.max(bride.length * 0.55 + 0.32, groom.length * 0.55 + 2.6, 1));
   const [y, m, d] = (data.weddingDate || '').split('-').map(Number);
   const label = typeof custom.heroTitle === 'string' ? custom.heroTitle.trim() : 'Приглашаем на свадьбу';
   const photo = !data.coverPhoto ? `${A}couple.webp`
@@ -154,6 +155,12 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
     fontFamily: "'Sweet Mavka Script', 'Great Vibes', cursive", color: '#eef7ff',
     WebkitTextStroke: `${u(1.6)} rgba(126,182,255,.85)`, paintOrder: 'stroke fill',
     textShadow: `0 0 ${u(6)} rgba(255,255,255,.9), 0 0 ${u(18)} rgba(84,160,255,.95), 0 0 ${u(42)} rgba(47,126,255,.7), 0 0 ${u(80)} rgba(47,126,255,.45)`,
+  };
+  // Росчерк под именем — как ::after у .cover__name в styles.css шаблона
+  const swoosh: CSSProperties = {
+    position: 'absolute', left: '-.06em', right: '-.32em', top: '1.12em', height: '.16em',
+    background: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M4 15C120 11 260 7 396 3C262 12 124 19 8 22C4 21 3 18 4 15Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat`,
+    filter: 'drop-shadow(0 0 .03em rgba(255,255,255,.9)) drop-shadow(0 0 .1em rgba(84,160,255,.95)) drop-shadow(0 0 .26em rgba(47,126,255,.6))',
   };
   const bead = (ch: string, k: number) => (
     <i key={k} style={{
@@ -177,10 +184,13 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
         {label ? (
           <p style={abs(0, 78, { width: u(1366), textAlign: 'center', fontFamily: "'PT Serif', Georgia, serif", fontSize: u(48), lineHeight: u(60), color: '#fff' })}>{label}</p>
         ) : null}
-        <div style={abs(70, 280, { width: u(1150), fontSize: u(nfs), lineHeight: u(nfs * 1.3), transform: 'rotate(-7deg)' })}>
-          <span style={{ display: 'flex', justifyContent: 'center', paddingRight: u(120) }}><span style={neon}>{bride}</span></span>
-          <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: `0 ${u(40)} 0 ${u(80)}`, marginTop: u(10) }}>
-            <span style={{ ...neon, marginRight: u(80) }}>&amp;</span><span style={neon}>{groom}</span>
+        <div style={abs(70, 280, {
+          width: u(1150), fontSize: u(nfs), lineHeight: u(nfs * 1.3), transform: 'rotate(-7deg)',
+          display: 'grid', justifyContent: 'center', justifyItems: 'start',
+        })}>
+          <span style={{ display: 'flex', alignItems: 'baseline' }}><span style={{ ...neon, position: 'relative' }}>{bride}<span style={swoosh} /></span></span>
+          <span style={{ display: 'flex', alignItems: 'baseline', paddingLeft: '1.3em', marginTop: '.06em' }}>
+            <span style={{ ...neon, marginRight: '.3em' }}>&amp;</span><span style={{ ...neon, position: 'relative' }}>{groom}<span style={swoosh} /></span>
           </span>
         </div>
         {y && m && d ? (

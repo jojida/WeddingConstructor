@@ -131,7 +131,8 @@
     applyHashtag();
   }
 
-  // Длинные имена уменьшаем: строка с именем не шире room единиц макета
+  // Длинные имена уменьшаем: строка (со сдвигом второй строки и хвостом
+  // росчерка .32em) не шире room единиц макета
   function fitBox(box, base, room) {
     if (!box) return;
     var u = unitOf(box.closest('section'));
@@ -139,16 +140,14 @@
     box.style.setProperty('--nfs', base);
     var k = 1;
     box.querySelectorAll('.cover__line').forEach(function (line) {
-      var w = 0;
-      line.querySelectorAll('.cover__name, .cover__amp').forEach(function (n) { w += n.scrollWidth; });
-      w = w / u + (line.classList.contains('cover__line--2') ? 160 : 0);
+      var w = line.offsetWidth / u + 0.32 * base;
       if (w > room) k = Math.min(k, room / w);
     });
     if (k < 1) box.style.setProperty('--nfs', (base * k).toFixed(1));
   }
   function fitNames() {
-    fitBox(document.getElementById('heroNames'), 128, 1040);
-    fitBox(document.getElementById('finNames'), 112, 1000);
+    fitBox(document.getElementById('heroNames'), 140, 1040);
+    fitBox(document.getElementById('finNames'), 120, 1000);
   }
 
   /* ─── Дата бусинами, время, таймер ─────────────────── */

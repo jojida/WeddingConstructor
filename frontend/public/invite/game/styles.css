@@ -273,11 +273,14 @@ ul { padding: 0; list-style: none; }
 }
 .cover__label:empty { display: none; }
 
-/* Имена под наклоном: первая строка левее, вторая — «&» слева и имя справа */
+/* Имена под наклоном (образец владельца 2.12.26): «Невеста», ниже со сдвигом
+   вправо «& Жених» — амперсанд вплотную к имени жениха; под именами росчерки */
 .cover__names {
-  --nfs: 128;
+  --nfs: 140;
   position: absolute; z-index: 3;
   left: calc(70 * var(--u)); top: calc(280 * var(--u)); width: calc(1150 * var(--u));
+  /* «Невеста» / «& Жених»: столбец по ширине длинной строки — по центру, строки от его левого края */
+  display: grid; justify-content: center; justify-items: start;
   font-weight: 400;
   font-size: calc(var(--nfs) * var(--u));
   line-height: calc(var(--nfs) * 1.3 * var(--u));
@@ -287,10 +290,16 @@ ul { padding: 0; list-style: none; }
 .cover__line { display: flex; align-items: baseline; white-space: nowrap; }
 /* Имена (обложка и финал) — Sweet Mavka Script; неон тот же */
 .cover__line .neon { font-family: var(--f-names); }
-.cover__line--1 { justify-content: center; padding-right: calc(120 * var(--u)); }
-.cover__line--2 { justify-content: space-between; padding: 0 calc(40 * var(--u)) 0 calc(80 * var(--u)); margin-top: calc(10 * var(--u)); }
-.cover__name { display: block; }
-.cover__amp { font-size: 1em; margin-right: calc(80 * var(--u)); }
+.cover__line--2 { padding-left: 1.3em; margin-top: .06em; }
+.cover__name { position: relative; display: block; }
+.cover__amp { font-size: 1em; margin-right: .3em; }
+.cover__name::after {
+  content: ''; position: absolute;
+  left: -.06em; right: -.32em; top: 1.12em; height: .16em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M4 15C120 11 260 7 396 3C262 12 124 19 8 22C4 21 3 18 4 15Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 .03em rgba(255, 255, 255, .9)) drop-shadow(0 0 .1em rgba(84, 160, 255, .95)) drop-shadow(0 0 .26em rgba(47, 126, 255, .6));
+  pointer-events: none;
+}
 
 /* Дата бусинами: день.месяц, ниже год */
 .beads {
@@ -915,7 +924,8 @@ html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
 .fin__title { margin: 0 auto; }
 .fin__title:empty { display: none; }
 .fin__names {
-  --nfs: 112;
+  --nfs: 120;
+  display: grid; justify-content: center; justify-items: start;
   position: relative;
   width: calc(1100 * var(--u)); margin: calc(100 * var(--u)) auto 0;
   font-size: calc(var(--nfs) * var(--u));
@@ -923,7 +933,6 @@ html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
   transform: rotate(-7deg);
   text-align: left;
 }
-.fin .cover__line--1 { padding-right: calc(140 * var(--u)); }
 .cd { margin-top: calc(200 * var(--u)); }
 .cd__title { font-family: var(--f-head); font-weight: 700; font-size: calc(40 * var(--u)); line-height: 1.3; letter-spacing: .04em; text-transform: uppercase; color: var(--navy); }
 .cd__title:empty { display: none; }
