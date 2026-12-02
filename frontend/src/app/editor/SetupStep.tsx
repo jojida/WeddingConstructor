@@ -176,7 +176,7 @@ export default function SetupStep({ templateId, initialData, previewBase, apiBas
           <p className={styles.eyebrow}>Шаблон: {template.name}</p>
           <h1 id="setup-title" className={styles.title}>Расскажите о вашей свадьбе</h1>
           <p className={styles.lead}>
-            Имена и дата сразу появятся в приглашении. Всё можно изменить потом в редакторе.
+            Имена и дата сразу появятся в приглашении. Всё можно изменить потом.
           </p>
 
           <div className={styles.fields}>
@@ -214,7 +214,7 @@ export default function SetupStep({ templateId, initialData, previewBase, apiBas
               <input id="setup-venue" className="input-field" placeholder="Например, «Артурс Спа Отель»" value={venue} maxLength={50} onChange={e => setVenue(e.target.value)} />
             </SetupField>
             <SetupField label="Адрес" htmlFor="setup-venueAddress" note="можно позже"
-              hint="Пока места нет, в приглашении будет пример из шаблона — поменяете в редакторе.">
+              hint="Пока места нет, в приглашении будет пример из шаблона — поменяете потом.">
               <input id="setup-venueAddress" className="input-field" placeholder="Например, Московская обл., Мытищи…" value={venueAddress} maxLength={90} onChange={e => setVenueAddress(e.target.value)} />
             </SetupField>
             <SetupField label="Ссылка на карту" htmlFor="setup-mapLink" note="необязательно">
@@ -222,8 +222,10 @@ export default function SetupStep({ templateId, initialData, previewBase, apiBas
             </SetupField>
           </div>
 
+          {/* Анкета — первый шаг редактора, а не отдельное место: просто «Продолжить»
+              (02.12.26; было «Продолжить в редакторе») */}
           <button type="button" onClick={handleSubmit} className={`btn-primary ${styles.submit}`}>
-            Продолжить в редакторе →
+            Продолжить →
           </button>
         </div>
       </section>
