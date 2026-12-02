@@ -703,14 +703,16 @@
   }
 
   /* ─── Заставка «Кристалл» ─────────────────────────────
-     Объёмный кристалл вращается, летит на место левого кристалла обложки и
-     встаёт на него (crystal.js); обложка собирается вокруг. */
+     Объёмный кристалл вращается, поднимается по середине, раздваивается и
+     встаёт на места обоих кристаллов обложки (crystal.js); обложка собирается
+     вокруг. */
   var CRYSTAL = { el: null, ctl: null };
 
-  // Куда садится кристалл: картинка левого кристалла обложки
-  function gemTarget() {
-    var img = document.querySelector('.gem--1 img');
-    return img ? img.getBoundingClientRect() : null;
+  // Куда садятся копии кристалла: картинки кристаллов обложки
+  function gemTargets() {
+    return Array.prototype.map.call(document.querySelectorAll('.gem--1 img, .gem--2 img'), function (img) {
+      return img.getBoundingClientRect();
+    });
   }
 
   function dropIntro() {
@@ -726,7 +728,7 @@
     var ctl = window.WCCrystal.intro(CRYSTAL.el, {
       mode: REDUCED ? 'reduced' : 'guest',
       ready: coverReady(),
-      target: gemTarget,
+      targets: gemTargets,
       onFlight: function () { if (!REDUCED) startHero(); },
       onLand: function () { ROOT.classList.add('gm-landed'); },
       onDone: function () { CRYSTAL.ctl = null; dropIntro(); }
@@ -750,7 +752,7 @@
     ip.show(true);
     CRYSTAL.ctl = window.WCCrystal.intro(CRYSTAL.el, {
       mode: 'editor',
-      target: gemTarget,
+      targets: gemTargets,
       onFlight: function () { ROOT.classList.remove('no-anim'); void ROOT.offsetWidth; startHero(); },
       onLand: function () { ROOT.classList.add('gm-landed'); },
       onDone: function () { CRYSTAL.ctl = null; ip.show(false); done(); }

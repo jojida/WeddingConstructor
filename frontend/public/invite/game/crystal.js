@@ -14,11 +14,13 @@
    программным, без видеокарты) — тот же кристалл на canvas 2D: те же грани
    и тот же свет, посчитанный для каждой грани.
 
-   Ход у гостя (≈2,5 с): кристалл вращается посреди экрана на небе обложки —
+   Ход у гостя (≈2,8 с): кристалл вращается посреди экрана на небе обложки —
    не меньше 1 с и, пока грузятся шрифты и фото пары, не дольше 4 с; потом,
-   замедляясь, летит на место левого кристалла обложки и встаёт на него
-   ребром к гостю, как на картинке. Небо заставки тает, обложка собирается
-   вокруг (hero-go в script.js), картинка кристалла сменяет объёмный.
+   замедляясь, поднимается по середине (между мужем и женой на фото, а не над
+   ними — просьба владельца 2.12.26) и раздваивается посередине между двумя
+   кристаллами обложки; копии расходятся и встают на свои места ребром к
+   гостю, как на картинке. Небо заставки тает, обложка собирается вокруг
+   (hero-go в script.js), картинки кристаллов сменяют объёмные.
    Касание, колесо мыши или клавиша — сразу полёт. «Меньше движения» — без полёта:
    поворот на восьмую оборота и растворение. Редактор — тот же показ слоем
    на обложке по кнопке «▶ Посмотреть, как откроется» (../assets/intro-preview.js).
@@ -27,7 +29,7 @@
      WCCrystal.intro(el, opts) → ctl | null
        el    — .gm-intro (внутри .gm-intro__sky, холст добавляется сюда)
        opts  — mode: 'guest' | 'editor' | 'reduced' | 'still',
-               ready: Promise (обложка готова), target(): DOMRect места,
+               ready: Promise (обложка готова), targets(): DOMRect мест,
                onFlight(), onLand(), onDone()
        ctl   — stop(), finish(), kind ('gl' | '2d'),
                pause(), seek(t) — кадры для проверок
@@ -50,8 +52,11 @@
   var APPEAR = 0.4;              // появление
   var MIN_SPIN = 1.05;           // вращение в центре — не меньше
   var MAX_WAIT = 4;              // …и не дольше, даже если фото ещё грузится
-  var FLY = 1.2;                 // полёт на место с замедлением
-  var XFADE = 0.32;              // объёмный → картинка обложки
+  var FLY = 1.45;                // подъём, раздвоение и посадка на места с замедлением
+  var RISE_END = 0.6;            // доля полёта: подъём по середине к точке раздвоения
+  var PART_AT = 0.36;            // …копии начинают расходиться чуть раньше, чем он кончится
+  var SHRINK_END = 0.7;          // …и уменьшаются до размера кристаллов обложки
+  var XFADE = 0.32;              // объёмные → картинки обложки
   var SPIN = 2 * PI * 0.85;      // рад/с: 0,85 оборота в секунду
 
   /* ---------- векторы ---------- */
@@ -87,7 +92,8 @@
       return ((ay * t + by) * t + cy) * t;
     };
   }
-  var EASE_FLY = bezier(0.5, 0, 0.22, 1);      // разгон с места и мягкая посадка
+  var EASE_RISE = bezier(0.45, 0, 0.2, 1);     // разгон с места и мягкий подход
+  var EASE_PART = bezier(0.42, 0, 0.25, 1);    // копии расходятся и мягко садятся
   var EASE_IO = bezier(0.42, 0, 0.58, 1);
   var EASE_BACK = bezier(0.3, 1.45, 0.5, 1);
 
@@ -416,23 +422,27 @@
     return {
       kind: 'gl',
       canvas: canvas,
-      draw: function (s) {
+      // fr: { w, h, dpr, alpha, items: [{ x, y, size, angle, tilt }] } — размеры в CSS px
+      draw: function (fr) {
         if (gl.isContextLost()) return false;
-        var W = Math.max(1, Math.round(s.w * s.dpr)), H = Math.max(1, Math.round(s.h * s.dpr));
+        var W = Math.max(1, Math.round(fr.w * fr.dpr)), H = Math.max(1, Math.round(fr.h * fr.dpr));
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
         gl.viewport(0, 0, W, H);
         gl.clear(gl.COLOR_BUFFER_BIT);
-        if (s.alpha <= 0.001 || s.size <= 0) return true;
-        var m = rotation(s.angle, s.tilt);
-        // uniformMatrix3fv — по столбцам
-        gl.uniformMatrix3fv(U.uRot, false, new Float32Array([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]));
-        gl.uniform3f(U.uEye, m[6] * CAM, m[7] * CAM, m[8] * CAM);
-        var half = s.size / 2;
-        gl.uniform2f(U.uScale, half * CAM / (s.w / 2), half * CAM / (s.h / 2));
-        gl.uniform2f(U.uCenter, 2 * s.x / s.w - 1, 1 - 2 * s.y / s.h);
-        gl.uniform1f(U.uEdgeW, 1.4 / half);
-        gl.uniform1f(U.uAlpha, clamp(s.alpha, 0, 1));
-        gl.drawArrays(gl.TRIANGLES, 0, FACES.length * 3);
+        if (fr.alpha <= 0.001) return true;
+        gl.uniform1f(U.uAlpha, clamp(fr.alpha, 0, 1));
+        fr.items.forEach(function (s) {
+          if (!(s.size > 0)) return;
+          var m = rotation(s.angle, s.tilt);
+          // uniformMatrix3fv — по столбцам
+          gl.uniformMatrix3fv(U.uRot, false, new Float32Array([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]));
+          gl.uniform3f(U.uEye, m[6] * CAM, m[7] * CAM, m[8] * CAM);
+          var half = s.size / 2;
+          gl.uniform2f(U.uScale, half * CAM / (fr.w / 2), half * CAM / (fr.h / 2));
+          gl.uniform2f(U.uCenter, 2 * s.x / fr.w - 1, 1 - 2 * s.y / fr.h);
+          gl.uniform1f(U.uEdgeW, 1.4 / half);
+          gl.drawArrays(gl.TRIANGLES, 0, FACES.length * 3);
+        });
         return !gl.isContextLost();
       },
       destroy: function () {
@@ -450,53 +460,57 @@
     return {
       kind: '2d',
       canvas: canvas,
-      draw: function (s) {
-        var W = Math.max(1, Math.round(s.w * s.dpr)), H = Math.max(1, Math.round(s.h * s.dpr));
+      draw: function (fr) {
+        var W = Math.max(1, Math.round(fr.w * fr.dpr)), H = Math.max(1, Math.round(fr.h * fr.dpr));
         if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, W, H);
-        if (s.alpha <= 0.001 || s.size <= 0) return true;
-        ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-        ctx.globalAlpha = clamp(s.alpha, 0, 1);
-        var m = rotation(s.angle, s.tilt), half = s.size / 2;
-        var eye = [m[6] * CAM, m[7] * CAM, m[8] * CAM];
-        var proj = function (p) {
-          var x = m[0] * p[0] + m[1] * p[1] + m[2] * p[2], y = m[3] * p[0] + m[4] * p[1] + m[5] * p[2], z = m[6] * p[0] + m[7] * p[1] + m[8] * p[2];
-          var k = half * CAM / (CAM - z);
-          return [s.x + x * k, s.y - y * k];
-        };
-        var front = FACES.map(function (f) { return dot(f.n, sub(eye, f.v[0])) > 0; });
-        FACES.forEach(function (f, fi) {
-          if (!front[fi]) return;
-          var a = f.v[0], mid = mul(add(f.v[1], f.v[2]), 0.5);
-          var q0 = lerp3(a, mid, 0.1), q1 = lerp3(a, mid, 0.55), q2 = lerp3(a, mid, 0.97);
-          var p0 = proj(q0), p2 = proj(q2);
-          var grad = ctx.createLinearGradient(p0[0], p0[1], p2[0], p2[1]);
-          grad.addColorStop(0, css(shadeJS(q0, f.n, eye, m)));
-          grad.addColorStop(0.5, css(shadeJS(q1, f.n, eye, m)));
-          grad.addColorStop(1, css(shadeJS(q2, f.n, eye, m)));
-          var v0 = proj(f.v[0]), v1 = proj(f.v[1]), v2 = proj(f.v[2]);
-          ctx.beginPath();
-          ctx.moveTo(v0[0], v0[1]); ctx.lineTo(v1[0], v1[1]); ctx.lineTo(v2[0], v2[1]);
-          ctx.closePath();
-          ctx.fillStyle = grad;
-          ctx.fill();
-          // стык со следующей видимой гранью — светлая фаска
-          ctx.strokeStyle = 'rgba(255,255,225,.38)';
-          ctx.lineWidth = 1.2;
-          for (var i = 0; i < 3; i++) {
-            var nb = f.nb[i], other = -1;
-            for (var gi = 0; gi < FACES.length; gi++) if (FACES[gi].n === nb) other = gi;
-            if (other < fi || !front[other]) continue;
-            var e0 = proj(f.v[(i + 1) % 3]), e1 = proj(f.v[(i + 2) % 3]);
-            ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.stroke();
-          }
-        });
+        if (fr.alpha <= 0.001) return true;
+        ctx.setTransform(fr.dpr, 0, 0, fr.dpr, 0, 0);
+        ctx.globalAlpha = clamp(fr.alpha, 0, 1);
+        fr.items.forEach(function (s) { if (s.size > 0) crystal(s); });
         ctx.globalAlpha = 1;
         return true;
       },
       destroy: function () { canvas.width = canvas.height = 1; }
     };
+    // Один кристалл: видимые грани с градиентом от острия к поясу, фаски на стыках
+    function crystal(s) {
+      var m = rotation(s.angle, s.tilt), half = s.size / 2;
+      var eye = [m[6] * CAM, m[7] * CAM, m[8] * CAM];
+      var proj = function (p) {
+        var x = m[0] * p[0] + m[1] * p[1] + m[2] * p[2], y = m[3] * p[0] + m[4] * p[1] + m[5] * p[2], z = m[6] * p[0] + m[7] * p[1] + m[8] * p[2];
+        var k = half * CAM / (CAM - z);
+        return [s.x + x * k, s.y - y * k];
+      };
+      var front = FACES.map(function (f) { return dot(f.n, sub(eye, f.v[0])) > 0; });
+      FACES.forEach(function (f, fi) {
+        if (!front[fi]) return;
+        var a = f.v[0], mid = mul(add(f.v[1], f.v[2]), 0.5);
+        var q0 = lerp3(a, mid, 0.1), q1 = lerp3(a, mid, 0.55), q2 = lerp3(a, mid, 0.97);
+        var p0 = proj(q0), p2 = proj(q2);
+        var grad = ctx.createLinearGradient(p0[0], p0[1], p2[0], p2[1]);
+        grad.addColorStop(0, css(shadeJS(q0, f.n, eye, m)));
+        grad.addColorStop(0.5, css(shadeJS(q1, f.n, eye, m)));
+        grad.addColorStop(1, css(shadeJS(q2, f.n, eye, m)));
+        var v0 = proj(f.v[0]), v1 = proj(f.v[1]), v2 = proj(f.v[2]);
+        ctx.beginPath();
+        ctx.moveTo(v0[0], v0[1]); ctx.lineTo(v1[0], v1[1]); ctx.lineTo(v2[0], v2[1]);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+        // стык со следующей видимой гранью — светлая фаска
+        ctx.strokeStyle = 'rgba(255,255,225,.38)';
+        ctx.lineWidth = 1.2;
+        for (var i = 0; i < 3; i++) {
+          var nb = f.nb[i], other = -1;
+          for (var gi = 0; gi < FACES.length; gi++) if (FACES[gi].n === nb) other = gi;
+          if (other < fi || !front[other]) continue;
+          var e0 = proj(f.v[(i + 1) % 3]), e1 = proj(f.v[(i + 2) % 3]);
+          ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.stroke();
+        }
+      });
+    }
   }
 
   function newCanvas() {
@@ -551,11 +565,16 @@
       if (w * h * dpr * dpr > 6e6) dpr = Math.max(0.75, Math.sqrt(6e6 / (w * h)));
       return { left: b.left, top: b.top, w: w, h: h, cx: w / 2, cy: cy, size: size, dpr: dpr };
     }
-    function targetIn(box) {
-      var t = null;
-      try { t = o.target ? o.target() : null; } catch (e) { t = null; }
-      if (!t || !t.height) return { x: box.cx, y: box.cy - box.size * 0.2, size: box.size * 0.25 };
-      return { x: t.left + t.width / 2 - box.left, y: t.top + t.height / 2 - box.top, size: t.height };
+    // Места кристаллов обложки (центр и высота) в координатах слоя
+    function targetsIn(box) {
+      var list = [], out = [];
+      try { list = (o.targets && o.targets()) || []; } catch (e) { list = []; }
+      for (var i = 0; i < list.length; i++) {
+        var t = list[i];
+        if (t && t.height) out.push({ x: t.left + t.width / 2 - box.left, y: t.top + t.height / 2 - box.top, size: t.height });
+      }
+      if (!out.length) out.push({ x: box.cx, y: box.cy - box.size * 0.2, size: box.size * 0.25 });
+      return out;
     }
 
     function setSky(op) { if (sky) sky.style.opacity = String(clamp(op, 0, 1)); }
@@ -571,54 +590,55 @@
     placeGlow();
     window.addEventListener('resize', placeGlow);
 
-    // Поза кристалла в момент t
+    // Кадр в момент t: прозрачность и кристаллы (один, а после раздвоения — по
+    // одному на каждое место кристалла обложки)
     function pose(box) {
-      var t = S.t, st = { w: box.w, h: box.h, dpr: box.dpr, x: box.cx, y: box.cy, size: box.size, angle: 0, tilt: TILT, alpha: 1 };
+      var t = S.t, fr = { w: box.w, h: box.h, dpr: box.dpr, alpha: 1, items: [] };
       var appear = smooth(0, APPEAR, t);
       var grow = 0.84 + 0.16 * EASE_BACK(clamp(t / APPEAR, 0, 1));
       var bob = -Math.sin(t * 2 * PI / 1.9) * 0.012 * box.size;
       if (S.phase === 'still') {
-        st.angle = S.a0 + t * 2 * PI * 0.18;
-        st.y += bob;
-        st.alpha = appear;
-        return st;
+        fr.items.push({ x: box.cx, y: box.cy + bob, size: box.size, angle: S.a0 + t * 2 * PI * 0.18, tilt: TILT });
+        fr.alpha = appear;
+        return fr;
       }
       if (S.phase === 'calm') {        // «меньше движения»: восьмая оборота и растворение
         var k = EASE_IO(clamp(t / 1.0, 0, 1));
-        st.angle = FRONT - PI / 4 + (PI / 4) * k;
-        st.tilt = TILT * 0.6 * (1 - k);
-        st.size = box.size * 0.9;
-        st.alpha = appear;
-        return st;
+        fr.items.push({ x: box.cx, y: box.cy, size: box.size * 0.9, angle: FRONT - PI / 4 + (PI / 4) * k, tilt: TILT * 0.6 * (1 - k) });
+        fr.alpha = appear;
+        return fr;
       }
       if (S.phase === 'spin') {
-        st.angle = S.a0 + SPIN * t;
-        st.size = box.size * grow;
-        st.y += bob;
-        st.alpha = appear;
-        return st;
+        fr.items.push({ x: box.cx, y: box.cy + bob, size: box.size * grow, angle: S.a0 + SPIN * t, tilt: TILT });
+        fr.alpha = appear;
+        return fr;
       }
-      // полёт и посадка: вращение гаснет к позе «ребром к гостю» ровно на месте
+      // Полёт и посадка. Кристалл поднимается по середине экрана — между мужем и
+      // женой на фото — и, уменьшаясь, раздваивается посередине между местами
+      // кристаллов обложки; копии расходятся каждая на своё место. Вращение гаснет
+      // к позе «ребром к гостю» ровно к посадке
       var s = S.phase === 'fly' ? clamp((t - S.t1) / FLY, 0, 1) : 1;
       var m0 = SPIN * FLY;
-      st.angle = S.th1 + m0 * (s * s * s - 2 * s * s + s) + S.span * (-2 * s * s * s + 3 * s * s);
-      st.tilt = TILT * (1 - EASE_IO(s));
-      var to = targetIn(box), e = EASE_FLY(s);
-      var f = S.from;
-      // лёгкая дуга вверх; покачивание, с которым кристалл висел, затухает в полёте
-      var dx = to.x - f.x, dy = to.y - f.y, dist = Math.sqrt(dx * dx + dy * dy) || 1;
-      var px = -dy / dist, py = dx / dist;
-      if (py > 0) { px = -px; py = -py; }
-      var arc = 0.14 * dist * 4 * e * (1 - e);
-      st.x = f.x + dx * e + px * arc;
-      st.y = f.y + dy * e + py * arc + bob * (1 - e);
-      st.size = f.size + (to.size - f.size) * e;
-      if (S.phase === 'land') st.alpha = 1 - smooth(0, XFADE, t - S.landAt);
-      return st;
+      var angle = S.th1 + m0 * (s * s * s - 2 * s * s + s) + S.span * (-2 * s * s * s + 3 * s * s);
+      var tilt = TILT * (1 - EASE_IO(s));
+      var to = targetsIn(box), f = S.from;
+      var mx = 0, my = 0;
+      to.forEach(function (p) { mx += p.x / to.length; my += p.y / to.length; });
+      var rise = EASE_RISE(clamp(s / RISE_END, 0, 1));
+      var part = EASE_PART(clamp((s - PART_AT) / (1 - PART_AT), 0, 1));
+      var shrink = EASE_RISE(clamp(s / SHRINK_END, 0, 1));
+      var cx = f.x + (mx - f.x) * rise, cy = f.y + (my - f.y) * rise + bob * (1 - rise);
+      // копии — по очереди справа налево: левая (верхняя) рисуется поверх
+      for (var i = to.length - 1; i >= 0; i--) {
+        var p = to[i];
+        fr.items.push({ x: cx + (p.x - mx) * part, y: cy + (p.y - my) * part, size: f.size + (p.size - f.size) * shrink, angle: angle, tilt: tilt });
+      }
+      if (S.phase === 'land') fr.alpha = 1 - smooth(0, XFADE, t - S.landAt);
+      return fr;
     }
 
     function startFlight(box) {
-      var cur = pose(box);
+      var cur = pose(box).items[0];
       // точка старта — без покачивания: оно продолжается и затухает в полёте
       S.from = { x: box.cx, y: box.cy, size: cur.size };
       S.th1 = cur.angle;
