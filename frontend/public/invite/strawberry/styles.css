@@ -39,6 +39,12 @@
   --rose: #df3d74;      /* имена, программа, анкета */
   --orange: #ffa064;    /* приветствие, меню */
   --orange-d: #f8925a;  /* текст на светлом — чуть плотнее, чтобы читался */
+  /* Мелкий текст на светлом (облако, программа, меню, записка, анкета).
+     Персиковый #f8925a и малиновый #df3d74 на кремовом давали 2–3,7:1 —
+     адрес и приветствие гости читали с трудом. Здесь 4,6–4,8:1. */
+  --orange-ink: #b04f27;
+  --rose-ink: #c2305f;
+  --orange-title: #d6652f; /* крупные заголовки: 3,2:1 на кремовом */
   --red: #ff550d;       /* «Пожелания» */
   --bubble-her: #ff59a9;
   --bubble-him: #e8e6e5;
@@ -53,7 +59,9 @@
 html, body { margin: 0; padding: 0; }
 body {
   background: #fbd2e0;
-  color: var(--cream);
+  /* текст на ярко-розовом — белый: кремовый давал 2,7:1, белый — 3:1 (больше
+     светлый цвет на этом розовом не даст; крупные надписи так проходят) */
+  color: #fff;
   font-family: var(--f-text);
   font-style: italic;
   font-weight: 400;
@@ -227,7 +235,8 @@ p { margin: 0; }
   --dfs: 182;
   font-size: calc(var(--dfs) * var(--u));
   line-height: calc(182 * var(--u));
-  color: var(--cream);
+  /* белый, а не кремовый: на ярко-розовом фоне 3:1 вместо 2,7:1 */
+  color: #fff;
   white-space: nowrap;
 }
 
@@ -277,13 +286,13 @@ html.no-anim .pol, html.no-anim .pol__names, html.no-anim .st, html.no-anim .her
 
 .greet { padding-top: calc(188.4 * var(--u)); }
 .greet__hearts { position: absolute; left: calc(44 * var(--u)); top: calc(37 * var(--u)); width: calc(392 * var(--u)); height: auto; z-index: 1; }
-.greet__title { position: relative; z-index: 2; max-width: calc(640 * var(--u)); margin: 0 auto; color: var(--orange); }
+.greet__title { position: relative; z-index: 2; max-width: calc(640 * var(--u)); margin: 0 auto; color: var(--orange-title); }
 .greet__text {
   width: calc(1000 * var(--u));
   margin: calc(116 * var(--u)) 0 0 calc(220 * var(--u));
   font-size: calc(61 * var(--u));
   line-height: calc(79.7 * var(--u));
-  color: var(--orange-d);
+  color: var(--orange-ink);
 }
 
 .venue { padding-top: calc(158 * var(--u)); }
@@ -314,7 +323,7 @@ html.no-anim .pol, html.no-anim .pol__names, html.no-anim .st, html.no-anim .her
   font-style: normal;
   font-size: calc(42 * var(--u));
   line-height: calc(56 * var(--u));
-  color: var(--pink);
+  color: var(--rose-ink);
   overflow-wrap: anywhere;
 }
 .venue__time:empty, .venue__name:empty, .venue__addr:empty { display: none; }
@@ -335,7 +344,8 @@ html.no-anim .pol, html.no-anim .pol__names, html.no-anim .st, html.no-anim .her
   padding: 0 calc(70 * var(--u));
   border: 0;
   border-radius: 999px;
-  background: var(--bubble-her);
+  /* темнее пузыря переписки: белый текст на #ff59a9 был 2,9:1, тут 4,8:1 */
+  background: #cf2f7a;
   box-shadow: 0 calc(10 * var(--u)) calc(26 * var(--u)) rgba(160, 20, 80, .28), inset 0 calc(-6 * var(--u)) 0 rgba(0, 0, 0, .06);
   font-family: var(--f-text);
   font-style: italic;
@@ -570,13 +580,13 @@ html.no-anim .pol, html.no-anim .pol__names, html.no-anim .st, html.no-anim .her
   position: absolute; left: calc(90 * var(--u)); right: calc(56 * var(--u)); top: calc(150 * var(--u));
   transform: rotate(-6.3deg);
   text-align: center;
-  color: var(--rose);
+  color: var(--rose-ink);
 }
 .cd__title { font-size: calc(64 * var(--u)); line-height: calc(76 * var(--u)); }
 .cd__row { display: flex; justify-content: center; gap: calc(20 * var(--u)); margin-top: calc(14 * var(--u)); }
 .cd__cell { display: flex; flex-direction: column; align-items: center; min-width: calc(120 * var(--u)); }
 .cd__num { font-size: calc(92 * var(--u)); line-height: 1; color: #3c3333; font-variant-numeric: lining-nums tabular-nums; }
-.cd__lbl { margin-top: calc(8 * var(--u)); font-family: var(--f-sans); font-style: normal; font-size: calc(27 * var(--u)); line-height: 1.2; color: #8a6f78; }
+.cd__lbl { margin-top: calc(8 * var(--u)); font-family: var(--f-sans); font-style: normal; font-size: calc(27 * var(--u)); line-height: 1.2; color: #765c67; }
 
 /* ============================================================
    6 — ПРОГРАММА ДНЯ (макет: 11097–14885)
@@ -591,7 +601,7 @@ html.no-anim .pol, html.no-anim .pol__names, html.no-anim .st, html.no-anim .her
   display: flex; align-items: center;
   min-height: calc(380 * var(--u));
   margin-bottom: calc(210 * var(--u));
-  color: var(--rose);
+  color: var(--rose-ink);
 }
 .prog__row:last-child { margin-bottom: 0; }
 .prog__icon-box {
@@ -698,7 +708,7 @@ html.no-anim .pol, html.no-anim .pol__names, html.no-anim .st, html.no-anim .her
 .dress__label + .dress__grid { margin-top: calc(34 * var(--u)); }
 .dress__grid + .dress__looks { margin-top: calc(64 * var(--u)); }
 .dress__looks + .dress__label { margin-top: calc(100 * var(--u)); }
-.dress__looks { background: #fff; color: var(--rose); }
+.dress__looks { background: #fff; color: var(--rose-ink); }
 .dress__looks:hover { box-shadow: 0 calc(14 * var(--u)) calc(30 * var(--u)) rgba(160, 20, 80, .34); }
 .dress__grid--men { gap: calc(56 * var(--u)) calc(34 * var(--u)); }
 .suit { display: block; width: calc(300 * var(--u)); height: auto; aspect-ratio: 257 / 308; overflow: visible; }
@@ -731,7 +741,7 @@ html.looks-lock, html.looks-lock body { overflow: hidden; }
   width: 44px; height: 44px; padding: 0;
   display: flex; align-items: center; justify-content: center;
   border: 0; border-radius: 50%;
-  background: #fff; color: var(--rose);
+  background: #fff; color: var(--rose-ink);
   box-shadow: 0 6px 18px rgba(80, 0, 30, .28);
   cursor: pointer;
 }
@@ -819,14 +829,14 @@ html.looks-lock, html.looks-lock body { overflow: hidden; }
   background: url("assets/menu-frame.webp") 0 0 / 100% 100% no-repeat;
   text-align: center;
 }
-.menu__title { color: var(--orange); font-size: calc(152 * var(--u)); line-height: calc(160 * var(--u)); }
+.menu__title { color: var(--orange-title); font-size: calc(152 * var(--u)); line-height: calc(160 * var(--u)); }
 .menu__cloche { display: block; width: calc(458 * var(--u)); height: auto; margin: calc(8 * var(--u)) 0 0 calc(192 * var(--u)); }
 .menu__text {
   max-width: calc(720 * var(--u));
   margin: calc(88 * var(--u)) auto 0;
   font-size: calc(71 * var(--u));
   line-height: calc(105 * var(--u));
-  color: var(--orange-d);
+  color: var(--orange-ink);
 }
 .menu__text p + p { margin-top: calc(30 * var(--u)); }
 
@@ -847,13 +857,13 @@ html.looks-lock, html.looks-lock body { overflow: hidden; }
   background: url("assets/notepaper.webp") 0 0 / 100% 100% no-repeat;
   text-align: center;
 }
-.wish__title { color: var(--red); font-size: calc(124 * var(--u)); line-height: calc(130 * var(--u)); letter-spacing: .02em; }
+.wish__title { color: #e94e0c; font-size: calc(124 * var(--u)); line-height: calc(130 * var(--u)); letter-spacing: .02em; }
 .wish__text {
   margin-top: calc(12 * var(--u));
   font-family: var(--f-sans); font-style: normal;
   font-size: calc(55 * var(--u));
   line-height: calc(62 * var(--u));
-  color: var(--orange-d);
+  color: var(--orange-ink);
   overflow-wrap: anywhere;
 }
 .wish__text p + p { margin-top: calc(20 * var(--u)); }
@@ -864,7 +874,7 @@ html.looks-lock, html.looks-lock body { overflow: hidden; }
    11–12 — АНКЕТА И ФИНАЛ на креме (макет: 20796–22012)
    ============================================================ */
 .tail { background: var(--cream); }
-.rsvp { padding: calc(45 * var(--u)) calc(60 * var(--u)) 0; text-align: center; color: var(--rose); }
+.rsvp { padding: calc(45 * var(--u)) calc(60 * var(--u)) 0; text-align: center; color: var(--rose-ink); }
 .rsvp__title { font-size: calc(163 * var(--u)); line-height: calc(170 * var(--u)); }
 .rsvp__env { display: block; width: calc(302 * var(--u)); height: auto; margin: calc(42 * var(--u)) auto 0; }
 .rsvp__lead {
@@ -906,7 +916,7 @@ html.looks-lock, html.looks-lock body { overflow: hidden; }
   outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.rsvp__name::placeholder { color: rgba(223, 61, 116, .55); }
+.rsvp__name::placeholder { color: rgba(194, 48, 95, .9); }
 .rsvp__name:focus { border-bottom-color: var(--rose); }
 .rsvp__group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rsvp__group legend {
@@ -916,7 +926,7 @@ html.looks-lock, html.looks-lock body { overflow: hidden; }
   font-style: italic;
   font-size: calc(58 * var(--u));
   line-height: 1.2;
-  color: var(--rose);
+  color: var(--rose-ink);
 }
 .form-option {
   position: relative;

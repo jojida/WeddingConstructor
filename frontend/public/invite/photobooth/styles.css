@@ -317,7 +317,7 @@ html:not(.intro-on) .intro:not(.wc-ip-layer) { display: none; }
   transform: translateX(-50%);
   padding: 8px 14px; border: 0; background: none;
   font: 400 max(12px, calc(30 * var(--iu))) / 1.2 var(--f-text);
-  color: rgba(0, 0, 0, .45);
+  color: rgba(0, 0, 0, .58);
   cursor: pointer;
   transition: opacity .3s ease;
 }
@@ -638,7 +638,7 @@ html.no-anim .hero-in, html.no-anim .dot { transition: none !important; }
   outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.rsvp__name::placeholder { color: rgba(0, 0, 0, .4); }
+.rsvp__name::placeholder { color: rgba(0, 0, 0, .55); }
 .rsvp__name:focus { border-bottom-color: #000; }
 .rsvp__group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rsvp__group legend {

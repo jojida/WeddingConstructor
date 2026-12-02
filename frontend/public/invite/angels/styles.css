@@ -651,7 +651,7 @@ html.no-anim .hero__names { opacity: 1; -webkit-mask-image: none; mask-image: no
   outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.rsvp__name::placeholder { color: rgba(60, 51, 51, .5); }
+.rsvp__name::placeholder { color: rgba(60, 51, 51, .7); }
 .rsvp__name:focus { border-bottom-color: var(--blue); }
 .rsvp__group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rsvp__group legend {

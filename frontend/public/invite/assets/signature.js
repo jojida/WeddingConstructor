@@ -52,7 +52,9 @@
     // Две строки: вопрос цепляет гостя, вторая — что делать. Раньше было
     // одно «Создано на WeddingCraft» — ни повода, ни призыва перейти.
     var ask = document.createElement('span');
-    ask.style.cssText = 'display:block;font-size:11px;color:#7a756c;margin-bottom:2px';
+    // #625d55: 4,5:1 и выше на подложке подписи и на светлых, и на тёмных шаблонах
+    // (было #7a756c под opacity .92 — 2,9–3,9:1, мелкий текст читался плохо).
+    ask.style.cssText = 'display:block;font-size:11px;color:#625d55;margin-bottom:2px';
     ask.appendChild(document.createTextNode('Понравилось приглашение?'));
     link.appendChild(ask);
     var cta = document.createElement('span');
@@ -78,15 +80,15 @@
     link.style.cssText = [
       'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
       'font-size:12px', 'letter-spacing:.02em', 'text-decoration:none',
-      'color:#4a4740', 'background:rgba(255,255,255,.82)',
+      'color:#4a4740', 'background:rgba(255,255,255,.9)',
       '-webkit-backdrop-filter:blur(6px)', 'backdrop-filter:blur(6px)',
       'border:1px solid rgba(0,0,0,.07)', 'border-radius:16px',
       'padding:8px 18px 9px', 'box-shadow:0 2px 10px rgba(0,0,0,.10)',
-      'transition:opacity .2s ease', 'opacity:.92', 'text-align:center',
+      'transition:background-color .2s ease', 'text-align:center',
       'line-height:1.35', 'max-width:100%'
     ].join(';');
-    link.addEventListener('mouseenter', function () { link.style.opacity = '1'; });
-    link.addEventListener('mouseleave', function () { link.style.opacity = '.92'; });
+    link.addEventListener('mouseenter', function () { link.style.backgroundColor = 'rgba(255,255,255,.97)'; });
+    link.addEventListener('mouseleave', function () { link.style.backgroundColor = 'rgba(255,255,255,.9)'; });
 
     box.appendChild(link);
     document.body.appendChild(box);

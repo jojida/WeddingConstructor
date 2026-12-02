@@ -347,7 +347,8 @@ img {
   font-weight: 400;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--sage);
+  /* мелкая подсказка: шалфейный #8fa07c на белом был 1,7–2,8:1 */
+  color: #6c795e;
   transition: opacity .5s;
 }
 
@@ -371,7 +372,7 @@ img {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 500;
   font-size: clamp(calc(65 * var(--px)), 18vw, calc(100 * var(--px)));
-  color: var(--pink);
+  color: #ba8194; /* чуть глубже --pink: крупная цифра 3,2:1 вместо 2,7:1 */
   line-height: 1;
   font-variant-numeric: lining-nums;
   font-feature-settings: "lnum" 1;
@@ -581,7 +582,8 @@ img {
   font-weight: 400;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  /* подписи 9 px поверх картинки — основным цветом текста, светлый читался на 3:1 */
+  color: var(--ink);
   margin-top: calc(8 * var(--px));
 }
 

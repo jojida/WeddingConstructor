@@ -708,7 +708,7 @@ html.no-anim .cover__name, html.no-anim .cover__amp { opacity: 1; -webkit-mask-i
   outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.rsvp__name::placeholder { color: rgba(107, 79, 47, .5); }
+.rsvp__name::placeholder { color: rgba(107, 79, 47, .84); }
 .rsvp__name:focus { border-bottom-color: var(--ink); }
 .rsvp__group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rsvp__group legend {

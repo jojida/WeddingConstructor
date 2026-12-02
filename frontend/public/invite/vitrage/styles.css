@@ -953,7 +953,7 @@ html.no-anim .cover__name, html.no-anim .cover__amp { opacity: 1; -webkit-mask-i
   outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.rsvp__name::placeholder { color: rgba(85, 111, 149, .55); }
+.rsvp__name::placeholder { color: rgb(85, 111, 149); }
 .rsvp__name:focus { border-bottom-color: var(--blue); }
 .rsvp__group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rsvp__group legend {

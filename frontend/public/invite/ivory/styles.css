@@ -34,7 +34,7 @@
   --u: calc(min(100vw, var(--col)) / 411);
 
   --ink: #000;
-  --ink-soft: rgba(0, 0, 0, .5);
+  --ink-soft: rgba(0, 0, 0, .56); /* описания программы: 4,9:1 (было 3,9:1) */
   --paper: #c9c9c9;
   --page: #151515;
   --shadow: 0 calc(4 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, .25);
@@ -731,7 +731,7 @@ html.hero-go .hero__date { animation: heroFade 1.4s ease 1.8s both; }
   outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.rsvp__name::placeholder { color: rgba(0, 0, 0, .42); }
+.rsvp__name::placeholder { color: rgba(0, 0, 0, .56); }
 .rsvp__name:focus { border-bottom-color: #000; box-shadow: 0 1px 0 #000; }
 .rsvp__group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rsvp__group legend {

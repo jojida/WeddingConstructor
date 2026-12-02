@@ -379,7 +379,7 @@ html.no-anim .hero__mist { animation: none; }
   line-height: 1.3;
   letter-spacing: .24em;
   text-transform: uppercase;
-  color: #8a8f7c;
+  color: #6c7061; /* был #8a8f7c — 3:1 */
 }
 
 /* ============================================================
@@ -426,7 +426,7 @@ html.no-anim .hero__mist { animation: none; }
   margin: calc(14 * var(--u)) 0 0;
   font-size: calc(44 * var(--u));
   line-height: 1.3;
-  color: #6c7766;
+  color: #667060; /* адрес: 4,6:1 (был 4,2:1) */
   overflow-wrap: anywhere;
 }
 .venue__addr:empty, .venue__name:empty { display: none; }
@@ -740,7 +740,7 @@ html.no-anim .hero__mist { animation: none; }
   outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.rsvp__name::placeholder { color: rgba(84, 100, 78, .55); }
+.rsvp__name::placeholder { color: rgba(84, 100, 78, .92); }
 .rsvp__name:focus { border-bottom-color: var(--moss); }
 .rsvp__group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rsvp__group legend {

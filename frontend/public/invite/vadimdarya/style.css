@@ -12,6 +12,8 @@
   --gold:        #c9a84c;
   --gold-light:  #e8cc80;
   --gold-dark:   #9a7430;
+  /* золото для мелкого текста на светлом: --gold на кремовом — 2,2:1 */
+  --gold-ink:    #866525;
   --cream:       #f8f3e8;
   --ivory:       #fdfaf4;
   --dark:        #1a1712;
@@ -405,7 +407,9 @@ body {
   font-weight: 200;
   font-size: clamp(0.65rem, 2.5vw, 1rem);
   letter-spacing: 0.5em;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.95);
+  /* дата тонким белым шрифтом поверх фото: тень, чтобы читалась и на светлом снимке */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 0 14px rgba(0, 0, 0, .4);
 }
 
 .hero-date-sep {
@@ -535,7 +539,7 @@ body {
 .cal-day {
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 5vw, 1.8rem);
-  color: rgba(44, 36, 22, 0.4);
+  color: rgba(44, 36, 22, 0.64);
   font-weight: 400;
 }
 
@@ -627,7 +631,7 @@ body {
   font-family: var(--font-body);
   font-size: clamp(0.7rem, 2vw, 0.85rem);
   font-weight: 400;
-  color: var(--gold);
+  color: var(--gold-ink);
   text-decoration: none;
   line-height: 1.5;
   transition: all 0.3s ease;
@@ -916,7 +920,8 @@ body {
   text-decoration: none;
   padding: 1rem 3rem;
   border-radius: 40px;
-  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+  /* белый текст на светлом золоте был 2,7:1; на этих тонах — 4,8–6,3:1 */
+  background: linear-gradient(135deg, #8f6c2b 0%, #7a5a1f 100%);
   color: #fff;
   border: none;
   cursor: pointer;
@@ -1044,7 +1049,6 @@ body {
   text-transform: uppercase;
   padding-bottom: 1.5rem;
   margin-top: 2rem;
-  opacity: 0.8;
 }
 
 /* ─────────────────────────────────────────
@@ -1072,8 +1076,8 @@ body {
   color: var(--text-dark);
 }
 .dresscode-tab.active {
-  color: var(--gold-dark);
-  border-bottom: 2px solid var(--gold-dark);
+  color: var(--gold-ink);
+  border-bottom: 2px solid var(--gold-ink);
 }
 
 .dresscode-content {
@@ -1245,7 +1249,7 @@ body {
 }
 
 .guest-message-input::placeholder {
-  color: rgba(92, 74, 74, 0.6);
+  color: rgba(92, 74, 74, 0.8);
   font-style: italic;
 }
 
@@ -1343,7 +1347,7 @@ body {
   font-weight: 300;
   letter-spacing: 0.4em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.9);
   margin-top: 0.5rem;
 }
 
@@ -1378,7 +1382,7 @@ body {
   font-size: clamp(1.8rem, 6vw, 2.8rem);
   font-style: italic;
   font-weight: 300;
-  color: #b07a7a;
+  color: #a97373;
   margin-bottom: 1.5rem;
   line-height: 1.2;
 }
@@ -1396,7 +1400,7 @@ body {
   font-family: var(--font-body);
   font-size: clamp(0.85rem, 2.5vw, 1rem);
   font-weight: 300;
-  color: #7a6a6a;
+  color: #736363;
   line-height: 1.8;
   max-width: 480px;
   margin: 0 auto 3rem;
@@ -1469,7 +1473,7 @@ body {
   font-family: var(--font-body);
   font-size: clamp(0.75rem, 2vw, 0.85rem);
   font-weight: 300;
-  color: #7a6a6a;
+  color: #736363;
   margin: 0;
 }
 
@@ -1517,6 +1521,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display:
   transition: border-color 0.3s ease, background 0.3s ease;
 }
 .guest-name-input:focus { border-color: var(--gold); background: rgba(255, 255, 255, 0.9); }
-.guest-name-input::placeholder { color: rgba(92, 74, 74, 0.6); font-style: italic; }
+.guest-name-input::placeholder { color: rgba(92, 74, 74, 0.8); font-style: italic; }
 .guest-form .wc-count { color: var(--gold-dark); align-self: flex-start; }
 .guest-form .wc-count__num { color: var(--text-dark); font-family: var(--font-body); }

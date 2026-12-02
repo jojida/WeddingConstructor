@@ -97,7 +97,8 @@ body {
   position: absolute;
   bottom: calc(32 * var(--px));
   right: calc(24 * var(--px));
-  background: rgba(255,255,255,.15);
+  /* тёмная подложка: белый текст поверх светлых кадров видео читался на 4,2:1 */
+  background: rgba(0,0,0,.22);
   border: calc(1 * var(--px)) solid rgba(255,255,255,.35);
   color: rgba(255,255,255,.9);
   font-family: 'Poiret One', 'Raleway', sans-serif;

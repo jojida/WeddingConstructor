@@ -417,7 +417,7 @@ img, svg { display: block; max-width: 100%; }
   border: calc(2 * var(--px)) solid var(--text); background: transparent; color: var(--text);
   transition: background .2s ease, color .2s ease;
 }
-.dc-tab.is-active { background: var(--pink); border-color: var(--pink); color: #fff; }
+.dc-tab.is-active { background: #cf3f68; border-color: #cf3f68; color: #fff; } /* белый на --pink был 3,3:1 */
 .dress-pic.is-hidden { display: none; }
 
 .photos { display: flex; justify-content: center; align-items: flex-start; gap: calc(8 * var(--px)); }

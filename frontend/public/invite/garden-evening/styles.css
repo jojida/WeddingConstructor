@@ -658,7 +658,7 @@ html.hero-live.hero-go .hero__names { animation-delay: 1.3s; }
   outline: none;
   -webkit-appearance: none; appearance: none;
 }
-.rsvp__name::placeholder { color: rgba(100, 70, 31, .5); }
+.rsvp__name::placeholder { color: rgba(100, 70, 31, .82); }
 .rsvp__name:focus { border-bottom-color: var(--gold); }
 .rsvp__group { margin: 0; padding: 0; border: 0; min-width: 0; }
 .rsvp__group legend {
