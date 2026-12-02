@@ -365,6 +365,37 @@ html.hero-go .gem.hero-in { animation-delay: 2.6s; }
 html.no-anim .hero-in, html.no-anim .hero-in--beads i { transition: none !important; }
 html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
 
+/* ── Заставка «Кристалл» (crystal.js) ─────────────────────────
+   У гостя — слой на весь экран поверх сайта с первого кадра (класс
+   gm-intro-on ставит скрипт в <head>); в редакторе — слой на обложке
+   (../assets/intro-preview.js, класс wc-ip-layer). Небо — как у обложки,
+   за кристаллом мягкое свечение. */
+.gm-intro { display: none; }
+html.gm-intro-on .gm-intro { display: block; position: fixed; inset: 0; z-index: 100; overflow: hidden; }
+.gm-intro.wc-ip-layer { display: block; }
+html.wc-intro-swapped .gm-intro { display: none !important; }
+.gm-intro__sky {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(226, 255, 214, .45) 40%, rgba(255, 255, 255, 0) 100%)
+      var(--gm-gx, 50%) var(--gm-gy, 50%) / var(--gm-gs, 90vmin) var(--gm-gs, 90vmin) no-repeat,
+    linear-gradient(180deg, #94b9ff 0%, #ccfed8 100%);
+}
+.gm-intro__gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+/* Скрипт не дошёл (сбой сети) — через 6 с слой сам уходит, сайт не заперт */
+html.gm-intro-on .gm-intro:not(.gm-js) { animation: gmFailsafe .6s ease 6s forwards; }
+@keyframes gmFailsafe { to { opacity: 0; visibility: hidden; } }
+
+/* Левый кристалл обложки ждёт, пока на его место прилетит объёмный, и начинает
+   плавать с той же точки (верх хода bob — там скорость нулевая) */
+html.gm-crystal .gem--1.hero-in { opacity: 0; transform: translateY(calc(-14 * var(--u))); transition: none; animation: none; }
+html.gm-crystal.gm-landed .gem--1.hero-in { opacity: 1; transition: opacity .3s ease; animation: bob 2.8s ease-in-out infinite alternate; }
+/* Второй кристалл падает сразу за первым и встаёт в ту же точку хода; плавать
+   начинает с неё (своё имя анимации — чтобы она стартовала вместе с hero-go) */
+@keyframes gmBob { from { transform: translateY(calc(-14 * var(--u))); } to { transform: translateY(calc(14 * var(--u))); } }
+html.gm-crystal.hero-go .hero-in--gem2 { transform: translateY(calc(-14 * var(--u))); transition: opacity .5s ease 1s, transform .9s cubic-bezier(.3, 1.4, .5, 1) 1s; }
+html.gm-crystal.hero-go .gem--2.hero-in { animation-name: gmBob; animation-delay: 1.9s; }
+
 /* ============================================================
    2 — ДОРОГИЕ ГОСТИ · ФОТО В КРУГЕ · МЕСТО (макет: 2346–5717)
    ============================================================ */

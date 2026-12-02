@@ -5,13 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Алиса и Максим — приглашение на свадьбу</title>
   <!-- Анимация обложки: в редакторе, без анимации в тарифе и при «меньше движения» —
-       сразу готовая обложка, без мигания до загрузки скриптов -->
+       сразу готовая обложка, без мигания до загрузки скриптов.
+       Заставка «Кристалл» (crystal.js) у гостя закрывает страницу с первого кадра:
+       нет её при intro=0 (не входит в тариф), в редакторе (там она слой на обложке)
+       и когда пара выбрала вместо неё общий конверт (introStyle) -->
   <script>
     (function () {
-      var q = new URLSearchParams(location.search);
+      var q = new URLSearchParams(location.search), h = document.documentElement;
       if (q.get('editing') === '1' || q.get('intro') === '0' ||
           (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-        document.documentElement.classList.add('no-anim', 'hero-go');
+        h.classList.add('no-anim', 'hero-go');
+      }
+      if (q.get('editing') !== '1' && q.get('intro') !== '0' && !/^(slide|flap|wax3d)$/.test(q.get('introStyle') || '')) {
+        h.classList.add('gm-intro-on', 'gm-crystal');
       }
     })();
   </script>
@@ -20,6 +26,7 @@
   <link rel="stylesheet" href="styles.css" />
   <noscript><style>
     .hero-in, .rv, .rv-soft, .rv-pop > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+    .gm-intro { display: none !important; }
   </style></noscript>
   <!-- Анимация открытия в редакторе: кнопка показа на обложке -->
   <script src="../assets/intro-preview.js"></script>
@@ -28,6 +35,14 @@
   <!-- Заставка: своя шаблона (анимация обложки) или один из общих конвертов,
        если пара выбрала его в редакторе (../assets/intro-choice.js) -->
   <script src="../assets/intro-choice.js"></script>
+
+  <!-- ЗАСТАВКА «КРИСТАЛЛ»: объёмный кристалл вращается на небе обложки, потом
+       летит на место левого кристалла обложки, и обложка собирается вокруг
+       (crystal.js). Платная (intro=0 — нет), в редакторе — слой на обложке
+       по кнопке «▶ Посмотреть, как откроется» -->
+  <div class="gm-intro" id="gmIntro" data-wc-section="envelope" aria-hidden="true">
+    <div class="gm-intro__sky"></div>
+  </div>
 
   <main class="invite" id="invite">
 
@@ -376,6 +391,7 @@
   <script src="../assets/signature.js"></script>
   <script src="../assets/brand.js"></script>
   <script src="../assets/track-marker.js"></script>
+  <script src="crystal.js"></script>
   <script src="script.js"></script>
   <!-- мягкая прокрутка колесом мыши (общий модуль) -->
   <script src="../assets/smooth-scroll.js"></script>

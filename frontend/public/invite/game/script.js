@@ -667,7 +667,8 @@
      Ждём шрифты и пару (не дольше 2 с), потом имена «зажигаются», бусины
      нанизываются, кристаллы падают, пара поднимается. В редакторе, без
      анимации в тарифе и при «меньше движения» — сразу финал (классы ставит
-     скрипт в <head>). */
+     скрипт в <head>). Своя заставка — «Кристалл» (crystal.js): обложка
+     собирается, когда кристалл полетел на её место. */
   function startHero() { fitNames(); ROOT.classList.add('hero-go'); }
 
   // Редактор: «▶ Посмотреть, как откроется» на обложке (../assets/intro-preview.js)
@@ -684,23 +685,8 @@
     });
   }
 
-  function initHero() {
-    if (EDITING || REDUCED || NO_INTRO) {
-      ROOT.classList.add('no-anim');
-      startHero();
-      if (EDITING && !REDUCED && window.WCIntroPreview && window.WCIntroPreview.on) {
-        // Общий конверт вместо своей заставки (../assets/intro-choice.js): кнопку
-        // ставит он, а после его показа обложка собирается заново (WCHero.replay)
-        if (window.WCIntroChoice && window.WCIntroChoice.swapped) window.WCHero = { replay: replayHero };
-        else window.WCIntroPreview.button(replayHero);
-      }
-      return;
-    }
-    // Конверт закрывает страницу — обложка собирается, когда он откроется
-    if (window.WCEnvelope && window.WCEnvelope.active) {
-      window.addEventListener('wc:envelope-open', initHero, { once: true });
-      return;
-    }
+  // Шрифты и фото пары готовы (не дольше 2 с — дальше не ждём)
+  function coverReady() {
     var waits = [];
     if (document.fonts && document.fonts.ready) waits.push(document.fonts.ready);
     var photo = document.querySelector('.cover__photo img');
@@ -710,15 +696,123 @@
         photo.addEventListener('error', res, { once: true });
       }));
     }
-    var started = false;
-    var go = function () {
-      if (started) return;
-      started = true;
-      requestAnimationFrame(function () { requestAnimationFrame(startHero); });
-    };
-    Promise.all(waits).then(go, go);
-    setTimeout(go, 2000);
+    return Promise.race([
+      Promise.all(waits).catch(function () {}),
+      new Promise(function (res) { setTimeout(res, 2000); })
+    ]);
   }
+
+  /* ─── Заставка «Кристалл» ─────────────────────────────
+     Объёмный кристалл вращается, летит на место левого кристалла обложки и
+     встаёт на него (crystal.js); обложка собирается вокруг. */
+  var CRYSTAL = { el: null, ctl: null };
+
+  // Куда садится кристалл: картинка левого кристалла обложки
+  function gemTarget() {
+    var img = document.querySelector('.gem--1 img');
+    return img ? img.getBoundingClientRect() : null;
+  }
+
+  function dropIntro() {
+    if (CRYSTAL.ctl) CRYSTAL.ctl.stop();
+    CRYSTAL.ctl = null;
+    if (CRYSTAL.el && CRYSTAL.el.parentNode) CRYSTAL.el.parentNode.removeChild(CRYSTAL.el);
+    CRYSTAL.el = null;
+    ROOT.classList.remove('gm-intro-on');
+  }
+
+  // Гость: заставка уже закрывает страницу (класс gm-intro-on из <head>)
+  function playCrystal() {
+    var ctl = window.WCCrystal.intro(CRYSTAL.el, {
+      mode: REDUCED ? 'reduced' : 'guest',
+      ready: coverReady(),
+      target: gemTarget,
+      onFlight: function () { if (!REDUCED) startHero(); },
+      onLand: function () { ROOT.classList.add('gm-landed'); },
+      onDone: function () { CRYSTAL.ctl = null; dropIntro(); }
+    });
+    if (!ctl) {                                   // ни WebGL, ни canvas — сразу обложка
+      dropIntro();
+      ROOT.classList.add('gm-landed');
+      if (!REDUCED) coverReady().then(startHero);
+      return;
+    }
+    CRYSTAL.ctl = ctl;
+  }
+
+  // Редактор: тот же показ слоем на обложке; обложка под ним — в начало
+  function previewCrystal(done) {
+    var ip = window.WCIntroPreview;
+    if (CRYSTAL.ctl) CRYSTAL.ctl.stop();
+    ROOT.classList.add('no-anim', 'gm-crystal');
+    ROOT.classList.remove('hero-go', 'gm-landed');
+    void ROOT.offsetWidth;
+    ip.show(true);
+    CRYSTAL.ctl = window.WCCrystal.intro(CRYSTAL.el, {
+      mode: 'editor',
+      target: gemTarget,
+      onFlight: function () { ROOT.classList.remove('no-anim'); void ROOT.offsetWidth; startHero(); },
+      onLand: function () { ROOT.classList.add('gm-landed'); },
+      onDone: function () { CRYSTAL.ctl = null; ip.show(false); done(); }
+    });
+    if (!CRYSTAL.ctl) {
+      ip.show(false);
+      ROOT.classList.add('gm-landed');
+      replayHero(done);
+    }
+  }
+  // Редактор выбрал раздел «Заставка» — кристалл на обложке медленно вращается
+  function peekCrystal() {
+    if (CRYSTAL.ctl) return;
+    CRYSTAL.ctl = window.WCCrystal.intro(CRYSTAL.el, { mode: 'still' });
+  }
+  function unpeekCrystal() {
+    if (CRYSTAL.ctl && !(window.WCIntroPreview && window.WCIntroPreview.isPlaying())) { CRYSTAL.ctl.stop(); CRYSTAL.ctl = null; }
+  }
+
+  function initHero() {
+    CRYSTAL.el = document.getElementById('gmIntro');
+    var swapped = !!(window.WCIntroChoice && window.WCIntroChoice.swapped);
+    var crystal = !!(CRYSTAL.el && window.WCCrystal && !swapped && !NO_INTRO);
+    if (!crystal) { dropIntro(); ROOT.classList.remove('gm-crystal'); }
+
+    if (EDITING) {
+      ROOT.classList.add('no-anim');
+      startHero();
+      var ip = window.WCIntroPreview;
+      if (REDUCED || !ip || !ip.on) { dropIntro(); return; }
+      // Общий конверт вместо своей заставки (../assets/intro-choice.js): кнопку
+      // ставит он, а после его показа обложка собирается заново (WCHero.replay)
+      if (swapped) { window.WCHero = { replay: replayHero }; return; }
+      if (crystal) {
+        ip.layer(CRYSTAL.el);
+        ip.onPeek = peekCrystal;
+        ip.onPeekEnd = unpeekCrystal;
+        ip.button(previewCrystal);
+      } else ip.button(replayHero);
+      return;
+    }
+    if (NO_INTRO) { ROOT.classList.add('no-anim'); startHero(); return; }
+    if (crystal) { playCrystal(); return; }
+    if (REDUCED) { ROOT.classList.add('no-anim'); startHero(); return; }
+    // Конверт закрывает страницу — обложка собирается, когда он откроется
+    if (window.WCEnvelope && window.WCEnvelope.active) {
+      window.addEventListener('wc:envelope-open', function () {
+        coverReady().then(function () { requestAnimationFrame(function () { requestAnimationFrame(startHero); }); });
+      }, { once: true });
+      return;
+    }
+    coverReady().then(function () { requestAnimationFrame(function () { requestAnimationFrame(startHero); }); });
+  }
+
+  // sections.js: раздел «Заставка» выключен (или тариф без анимации) — сразу обложка.
+  // С общим конвертом вместо кристалла WCEnvelope — его, не трогаем
+  if (!(window.WCIntroChoice && window.WCIntroChoice.swapped)) window.WCEnvelope = {
+    setEnabled: function (on) {
+      if (on || EDITING || !CRYSTAL.ctl) return;
+      CRYSTAL.ctl.finish();
+    }
+  };
 
   /* ─── Применение данных ───────────────────────────── */
   function applyData(d) {

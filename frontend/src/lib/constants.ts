@@ -685,7 +685,7 @@ const OWN_INTRO: Record<string, { value?: UniversalIntro; label: string; color?:
   powder:           { label: 'Анимация обложки', color: 'linear-gradient(160deg, #f6e4dd, #d8b3a7)' },
   strawberry:       { label: 'Анимация обложки', color: 'linear-gradient(160deg, #fde9ec, #e46a7c)' },
   turquoise:        { label: 'Анимация обложки', color: 'linear-gradient(160deg, #e3f2f1, #3aa7a1)' },
-  game:             { label: 'Анимация обложки', color: 'linear-gradient(160deg, #94b9ff, #ccfed8)' },
+  game:             { label: 'Вращающийся кристалл', color: 'linear-gradient(160deg, #94b9ff, #ccfed8)' },
   velvet:           { label: 'Анимация обложки', color: 'linear-gradient(160deg, #6a1e2b, #2a0b12)' },
   tenderness:       { value: 'slide', label: INTRO_LABELS.slide },
   floral:           { value: 'flap',  label: INTRO_LABELS.flap },
