@@ -601,3 +601,26 @@
 .cutoutPending span { display: block; margin-top: 12px; color: #7d766c; font-size: 13px; }
 .cutoutFooter { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .cutoutFooter button:last-child:not(:first-child) { background: #685d4a; color: #fff; border-color: #685d4a; }
+.cutoutFooter button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ИИ-персонажи из фото (AiCharacterEditor) — блок под главным фото «Нового уровня» */
+.aiBox { margin-top: 12px; padding: 12px; border: 1px solid #e3dbd0; border-radius: 12px; background: #faf7f2; }
+.aiTitle { font-size: 14px; font-weight: 600; color: #4b463d; }
+.aiNote { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: #7d766c; }
+.aiButton {
+  width: 100%; margin-top: 10px; padding: 11px 14px; border: 1px solid #685d4a; border-radius: 8px;
+  background: #685d4a; color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.aiButton:disabled { background: #fff; color: #9a9184; border-color: #d8d0c4; cursor: not-allowed; }
+.aiVariants { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 10px; }
+.aiVariant { display: block; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; cursor: pointer; }
+.aiVariant img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; }
+.cutoutComparison .aiVariant img { height: clamp(170px, 35vh, 310px); aspect-ratio: auto; }
+.aiVariantOn { border-color: #685d4a; box-shadow: 0 0 0 2px rgba(104, 93, 74, .25); }
+.aiIntro { display: flex; gap: 14px; align-items: flex-start; }
+.aiIntro img { flex: none; width: 110px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; }
+.aiIntro p { font-size: 14px; line-height: 1.5; color: #4b463d; }
+.aiIntro p + p { margin-top: 8px; }
+.aiConsent { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 13px; line-height: 1.5; color: #4b463d; cursor: pointer; }
+.aiConsent input { flex: none; margin-top: 3px; width: 16px; height: 16px; }
+.aiConsent a { color: #685d4a; text-decoration: underline; }

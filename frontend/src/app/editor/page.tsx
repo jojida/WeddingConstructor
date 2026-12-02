@@ -37,6 +37,7 @@ import styles from './page.module.css';
 const AuthModal = dynamic(() => import('@/components/AuthModal'));
 const PhotoFrameEditor = dynamic(() => import('./PhotoFrameEditor'));
 const BackgroundRemovalEditor = dynamic(() => import('./BackgroundRemovalEditor'));
+const AiCharacterEditor = dynamic(() => import('./AiCharacterEditor'));
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface InviteData {
@@ -64,6 +65,8 @@ export interface InviteData {
   plan?: string;
   enabledSections: Record<string, boolean>;
   customData: Record<string, any>;
+  /** ИИ-персонажи из фото пары — уже созданные варианты («Новый уровень») */
+  aiCharacterImages?: string[];
 }
 
 const EMPTY: InviteData = {
@@ -1016,6 +1019,12 @@ function EditorContent() {
                                 onFrame={fr => setPhotoFrame(f.id, fr)}
                                 photoCutout={data.customData?.photoCutouts?.[f.id]}
                                 onPhotoCutout={(photo, value) => setPhotoCutout(f.id, photo, value)}
+                                ai={f.aiCharacter ? {
+                                  inviteId: data.id,
+                                  paid: (data.status === 'paid' || data.status === 'published') && ['premium', 'maximum', 'pro'].includes(data.plan || ''),
+                                  images: Array.isArray(data.aiCharacterImages) ? data.aiCharacterImages : [],
+                                  onImages: images => setData(prev => ({ ...prev, aiCharacterImages: images })),
+                                } : undefined}
                                 customIcons={data.customData?.scheduleIcons}
                                 onCustomIcons={icons => setCustom('scheduleIcons', icons)}
                               />
@@ -1202,7 +1211,7 @@ function CharCounter({ value, max }: { value: string; max: number }) {
   );
 }
 
-function SchemaFieldRenderer({ field, value, fallback, onChange, apiBase, templateId, weddingDate, uploadImage, uploadAudio, frame, slot, onFrame, photoCutout, onPhotoCutout, customIcons, onCustomIcons }: {
+function SchemaFieldRenderer({ field, value, fallback, onChange, apiBase, templateId, weddingDate, uploadImage, uploadAudio, frame, slot, onFrame, photoCutout, onPhotoCutout, ai, customIcons, onCustomIcons }: {
   field: TemplateField;
   /** choice: что считается выбранным, пока пара не выбирала (field.defaultValue) */
   fallback?: string;
@@ -1218,6 +1227,8 @@ function SchemaFieldRenderer({ field, value, fallback, onChange, apiBase, templa
   onFrame: (f: PhotoFrame | null) => void;
   photoCutout?: PhotoCutout;
   onPhotoCutout?: (photo: PhotoCutout | null, value: string) => void;
+  /** ИИ-персонажи из фото (поле с aiCharacter, «Новый уровень») */
+  ai?: AiCharacterProps;
   customIcons?: string[];
   onCustomIcons?: (icons: string[]) => void;
 }) {
@@ -1264,6 +1275,7 @@ function SchemaFieldRenderer({ field, value, fallback, onChange, apiBase, templa
             apiBase={apiBase} uploadImage={uploadImage}
             frame={frame} slot={slot} onFrame={onFrame}
             removeBackground={field.removeBackground}
+            ai={ai}
             photoCutout={photoCutout?.resultUrl === value ? photoCutout : undefined}
             onPhotoCutout={photo => {
               if (frame) onFrame(null);
@@ -1531,12 +1543,20 @@ function AudioPicker({ value, onChange, apiBase, templateId, uploadAudio, hint }
   );
 }
 
-function ImagePicker({ value, onChange, apiBase, uploadImage, frame, slot, onFrame, removeBackground, photoCutout, onPhotoCutout }: {
+interface AiCharacterProps {
+  inviteId?: string;
+  paid: boolean;
+  images: string[];
+  onImages: (images: string[]) => void;
+}
+
+function ImagePicker({ value, onChange, apiBase, uploadImage, frame, slot, onFrame, removeBackground, photoCutout, onPhotoCutout, ai }: {
   value: string; onChange: (v: string) => void; apiBase: string;
   uploadImage: (f: File) => Promise<string | null>;
   frame?: PhotoFrame | null; slot?: PhotoSlot; onFrame?: (f: PhotoFrame | null) => void;
   removeBackground?: boolean; photoCutout?: PhotoCutout;
   onPhotoCutout?: (photo: PhotoCutout | null) => void;
+  ai?: AiCharacterProps;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [showGallery, setShowGallery] = useState(false);
@@ -1589,6 +1609,8 @@ function ImagePicker({ value, onChange, apiBase, uploadImage, frame, slot, onFra
       {removeBackground && onPhotoCutout && frameSrc && <BackgroundRemovalEditor key={frameSrc}
         src={frameSrc} originalUrl={value || slot?.src || ''} saved={photoCutout} apiBase={apiBase}
         onApply={onPhotoCutout} onRestore={() => onPhotoCutout(null)} />}
+      {ai && <AiCharacterEditor inviteId={ai.inviteId} paid={ai.paid} source={value} images={ai.images}
+        apiBase={apiBase} onImages={ai.onImages} onApply={onChange} />}
       {showGallery && <GalleryModal onPick={u => { onChange(u); setShowGallery(false); }} onClose={() => setShowGallery(false)} />}
     </div>
   );

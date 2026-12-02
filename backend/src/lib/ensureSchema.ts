@@ -25,6 +25,9 @@ const COLUMNS: { table: string; column: string; ddl: string }[] = [
   { table: 'ReminderSettings', column: 'noReply', ddl: '"noReply" BOOLEAN NOT NULL DEFAULT false' },
   // Напоминание в MAX (миграция 20261019200000_reminders_max)
   { table: 'GuestReminder', column: 'maxUserId', ddl: `"maxUserId" TEXT NOT NULL DEFAULT ''` },
+  // ИИ-персонажи из фото пары («Новый уровень», lib/aiCharacter.ts)
+  { table: 'Invitation', column: 'aiCharacterUsedAt', ddl: '"aiCharacterUsedAt" DATETIME' },
+  { table: 'Invitation', column: 'aiCharacterImages', ddl: `"aiCharacterImages" TEXT NOT NULL DEFAULT '[]'` },
 ];
 
 /* Миграции, написанные идемпотентно (CREATE … IF NOT EXISTS): новые таблицы бэкенд

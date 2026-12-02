@@ -1,8 +1,12 @@
 import { Router, Response } from 'express';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import prisma from '../lib/prisma';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
-import { isPaid, hasCustomDomain, hasMusic, hasNotifications, planSections } from '../lib/plans';
+import { isPaid, isAdvanced, hasCustomDomain, hasMusic, hasNotifications, planSections } from '../lib/plans';
+import { AI_CHARACTER_TEMPLATES, AiCharacterError, aiCharacterConfigured, createAiCharacters } from '../lib/aiCharacter';
+import { uploadsDir } from '../lib/storage';
 import { botUsername } from '../lib/telegram';
 import { validInviteInput, cleanCustomData, safeAssetUrl, record } from '../lib/inviteValidation';
 import { normalizeEmail } from '../lib/security';
@@ -255,6 +259,42 @@ router.post('/:id/telegram-connect', authMiddleware, rateLimit(20, 10 * 60_000, 
   });
 });
 
+/* POST /api/invites/:id/ai-character — ИИ-персонажи из фото пары («Новый уровень»,
+   lib/aiCharacter.ts). Один раз на сайт и только после оплаты: генерация платная.
+   Неудача попытку не тратит — отметка ставится только вместе с готовыми картинками;
+   созданные варианты остаются у сайта, и пара может переключаться между ними. */
+const UPLOADED_PHOTO = /^\/uploads\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp))$/i;
+const aiCharacterBusy = new Set<string>();
+router.post('/:id/ai-character', authMiddleware, rateLimit(8, 60 * 60_000, req => (req as AuthRequest).userId!), async (req: AuthRequest, res: Response) => {
+  const id = req.params.id as string;
+  const invite = await prisma.invitation.findUnique({ where: { id } });
+  if (!invite || invite.userId !== req.userId) return res.status(404).json({ error: 'Приглашение не найдено' });
+  if (!AI_CHARACTER_TEMPLATES.has(invite.templateId)) return res.status(400).json({ error: 'В этом шаблоне нет ИИ-персонажей' });
+  if (!isPaid(invite.status) || !isAdvanced(invite.plan)) {
+    return res.status(402).json({ error: 'Персонажи открываются после оплаты сайта на тарифе «Премиум» или «Максимум»' });
+  }
+  if (invite.aiCharacterUsedAt) return res.status(409).json({ error: 'Персонажи уже созданы', images: parseArr(invite.aiCharacterImages) });
+  if (req.body?.consent !== true) return res.status(400).json({ error: 'Нужно согласие на передачу фото для обработки нейросетью' });
+  const match = typeof req.body?.source === 'string' ? UPLOADED_PHOTO.exec(req.body.source) : null;
+  if (!match) return res.status(400).json({ error: 'Сначала загрузите своё фото пары' });
+  const input = path.join(uploadsDir, match[1]);
+  try { await fs.promises.access(input, fs.constants.R_OK); } catch { return res.status(404).json({ error: 'Фото не найдено. Загрузите его ещё раз' }); }
+  if (!aiCharacterConfigured()) return res.status(503).json({ error: 'Создание персонажей временно недоступно' });
+  if (aiCharacterBusy.has(id)) return res.status(409).json({ error: 'Персонажи уже рисуются — подождите минуту' });
+  aiCharacterBusy.add(id);
+  try {
+    const images = await createAiCharacters(input, invite.slug);
+    await prisma.invitation.update({ where: { id }, data: { aiCharacterUsedAt: new Date(), aiCharacterImages: JSON.stringify(images) } });
+    return res.json({ images });
+  } catch (error) {
+    if (error instanceof AiCharacterError) return res.status(error.status).json({ error: error.message });
+    console.error('AI character failed:', errName(error));
+    return res.status(500).json({ error: 'Не получилось создать персонажей. Попытка не списана — попробуйте ещё раз' });
+  } finally {
+    aiCharacterBusy.delete(id);
+  }
+});
+
 // GET /api/invites/:id — получить черновик (авторизованно)
 router.get('/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
   const invite = await prisma.invitation.findUnique({ where: { id: req.params.id as string } });
@@ -268,6 +308,7 @@ router.get('/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
     dressCodeColors: parseArr((invite as any).dressCodeColors),
     enabledSections: parseObj((invite as any).enabledSections),
     customData: parseObj((invite as any).customData),
+    aiCharacterImages: parseArr((invite as any).aiCharacterImages),
   });
 });
 

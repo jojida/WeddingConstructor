@@ -99,6 +99,10 @@ model Invitation {
   paidAt        DateTime?
   plan          String   @default("basic") // free | premium | maximum; старые basic | lite | standard | pro
 
+  // ИИ-персонажи из фото пары («Новый уровень», lib/aiCharacter.ts): один раз на оплаченный сайт
+  aiCharacterUsedAt DateTime?
+  aiCharacterImages String   @default("[]") // JSON: ["/uploads/….webp", …] — варианты на выбор
+
   // Custom domain (MVP — хранится домен + показывается DNS-инструкция)
   customDomain  String   @default("")
   customDomainVerifiedAt DateTime?

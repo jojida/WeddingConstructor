@@ -631,6 +631,7 @@ export interface TemplateField {
   label: string;
   hint?: string;
   removeBackground?: boolean; // бесплатное удаление фона у фото людей
+  aiCharacter?: boolean;      // «Превратить фото в персонажей» нейросетью (один раз, после оплаты)
   scope: 'data' | 'custom';   // где лежит значение
   iconSet?: string;           // для schedule — набор иконок-картинок (иначе ввод эмодзи)
   withDesc?: boolean;         // для schedule — показывать поле описания пункта
@@ -1539,7 +1540,7 @@ const HANDMADE_TEMPLATE_FIELDS: Record<string, TemplateSection[]> = {
       title: 'Обложка', icon: '🖼',
       fields: [
         { id: 'heroTitle',  type: 'text',  label: 'Надпись над именами', hint: 'Пусто — без надписи', scope: 'custom', maxLength: 32 },
-        { id: 'coverPhoto', type: 'image', label: 'Главное фото — пара персонажами', hint: 'Лучше без фона: нажмите «Убрать фон» — пара встанет на небо, как в макете', scope: 'data' },
+        { id: 'coverPhoto', type: 'image', label: 'Главное фото — пара персонажами', hint: 'Лучше вертикальное, где хорошо видны лица', scope: 'data', aiCharacter: true },
       ],
     },
     {
