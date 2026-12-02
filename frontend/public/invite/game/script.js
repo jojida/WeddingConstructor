@@ -147,8 +147,8 @@
     if (k < 1) box.style.setProperty('--nfs', (base * k).toFixed(1));
   }
   function fitNames() {
-    fitBox(document.getElementById('heroNames'), 150, 1040);
-    fitBox(document.getElementById('finNames'), 130, 1000);
+    fitBox(document.getElementById('heroNames'), 128, 1040);
+    fitBox(document.getElementById('finNames'), 112, 1000);
   }
 
   /* ─── Дата бусинами, время, таймер ─────────────────── */

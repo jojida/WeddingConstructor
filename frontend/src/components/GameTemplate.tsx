@@ -11,8 +11,8 @@ interface Props {
   editing?: boolean;
 }
 
-/* Шрифты миниатюры — те же локальные файлы, что у шаблона: Great Vibes (имена
-   неоном), PT Serif (подпись), Open Sans (цифры на бусинах). */
+/* Шрифты миниатюры — те же локальные файлы, что у шаблона: Sweet Mavka Script
+   (имена неоном), PT Serif (подпись), Open Sans (цифры на бусинах). */
 const F = '/invite/assets/fonts/';
 const G = '/invite/assets/fonts/google/';
 const CYR = 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116';
@@ -20,8 +20,7 @@ const LAT = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0
 const face = (family: string, weight: string, url: string, range: string) =>
   `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url('${url}') format('woff2');unicode-range:${range}}`;
 const CARD_FONTS = [
-  face('Great Vibes', '400', `${G}80b935e653c6426a8780.woff2`, CYR),
-  face('Great Vibes', '400', `${G}c59dc73d29daf142ef24.woff2`, LAT),
+  `@font-face{font-family:'Sweet Mavka Script';font-style:normal;font-weight:400;font-display:swap;src:url('${F}sweet-mavka-script.woff2') format('woff2')}`,
   face('PT Serif', '400', `${F}pt-serif-cyrillic.woff2`, CYR),
   face('PT Serif', '400', `${F}pt-serif-latin.woff2`, LAT),
   face('Open Sans', '300 800', `${G}2809606237a64bd9c146.woff2`, CYR),
@@ -144,15 +143,15 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
   const custom = data.customData || {};
   const groom = data.groomName || 'Максим';
   const bride = data.brideName || 'Алиса';
-  // Как fitNames в script.js: строка не шире ~1040, буква Great Vibes ≈ 0,5 кегля
-  const nfs = Math.min(166, 1040 / Math.max(bride.length * 0.5, groom.length * 0.5 + 1.1, 1));
+  // Как fitNames в script.js: строка не шире ~1040, буква Sweet Mavka ≈ 0,55 кегля
+  const nfs = Math.min(128, 1040 / Math.max(bride.length * 0.55, groom.length * 0.55 + 1.25, 1));
   const [y, m, d] = (data.weddingDate || '').split('-').map(Number);
   const label = typeof custom.heroTitle === 'string' ? custom.heroTitle.trim() : 'Приглашаем на свадьбу';
   const photo = !data.coverPhoto ? `${A}couple.webp`
     : data.coverPhoto.startsWith('/uploads') ? `${apiBase}${data.coverPhoto}` : data.coverPhoto;
   const neon: CSSProperties = {
     display: 'block', whiteSpace: 'nowrap',
-    fontFamily: "'Great Vibes', cursive", color: '#eef7ff',
+    fontFamily: "'Sweet Mavka Script', 'Great Vibes', cursive", color: '#eef7ff',
     WebkitTextStroke: `${u(1.6)} rgba(126,182,255,.85)`, paintOrder: 'stroke fill',
     textShadow: `0 0 ${u(6)} rgba(255,255,255,.9), 0 0 ${u(18)} rgba(84,160,255,.95), 0 0 ${u(42)} rgba(47,126,255,.7), 0 0 ${u(80)} rgba(47,126,255,.45)`,
   };

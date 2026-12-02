@@ -4,9 +4,10 @@
    пастельное небо, неоновые имена, «облачка» с картинками, карточки
    персонажей, уведомление «Радость +10». Сайт шириной 1366 единиц,
    размеры — calc(N * var(--u)).
-   Шрифты: Great Vibes (имена неоном), Unbounded (игровые заголовки и
-   время), Roboto Slab Black («История любви»), Open Sans (текст),
-   PT Serif («Приглашаем на свадьбу»).
+   Шрифты: Sweet Mavka Script (имена неоном — выбор владельца 2.12.26),
+   Great Vibes (неоновая фраза и бегущая строка), Unbounded (игровые
+   заголовки и время), Roboto Slab Black («История любви»), Open Sans
+   (текст), PT Serif («Приглашаем на свадьбу»).
    ============================================================ */
 
 @font-face {
@@ -49,6 +50,12 @@
   src: url('../assets/fonts/google/d8e4fe0452aa2076429a.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+/* Sweet Mavka Script (Pablo Impallari, Anastassiya Vishnevskaya; на основе Kaushan
+   Script) — шрифт владельца из установленных, целиком: кириллица, латиница, «&» */
+@font-face {
+  font-family: 'Sweet Mavka Script'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../assets/fonts/sweet-mavka-script.woff2') format('woff2');
+}
 @font-face {
   font-family: 'Great Vibes'; font-style: normal; font-weight: 400; font-display: swap;
   src: url('../assets/fonts/google/80b935e653c6426a8780.woff2') format('woff2');
@@ -77,6 +84,7 @@
   --f-slab: "Roboto Slab", "Rockwell", Georgia, serif;
   --f-text: "Open Sans", "Segoe UI", Arial, sans-serif;
   --f-script: "Great Vibes", "Segoe Script", cursive;
+  --f-names: "Sweet Mavka Script", "Great Vibes", "Segoe Script", cursive;
   --f-serif: "PT Serif", Georgia, serif;
 }
 
@@ -267,7 +275,7 @@ ul { padding: 0; list-style: none; }
 
 /* Имена под наклоном: первая строка левее, вторая — «&» слева и имя справа */
 .cover__names {
-  --nfs: 166;
+  --nfs: 128;
   position: absolute; z-index: 3;
   left: calc(70 * var(--u)); top: calc(280 * var(--u)); width: calc(1150 * var(--u));
   font-weight: 400;
@@ -277,6 +285,8 @@ ul { padding: 0; list-style: none; }
   transform-origin: 50% 50%;
 }
 .cover__line { display: flex; align-items: baseline; white-space: nowrap; }
+/* Имена (обложка и финал) — Sweet Mavka Script; неон тот же */
+.cover__line .neon { font-family: var(--f-names); }
 .cover__line--1 { justify-content: center; padding-right: calc(120 * var(--u)); }
 .cover__line--2 { justify-content: space-between; padding: 0 calc(40 * var(--u)) 0 calc(80 * var(--u)); margin-top: calc(10 * var(--u)); }
 .cover__name { display: block; }
@@ -905,7 +915,7 @@ html.no-anim .hero-in--beads i { opacity: 1; transform: none; }
 .fin__title { margin: 0 auto; }
 .fin__title:empty { display: none; }
 .fin__names {
-  --nfs: 130;
+  --nfs: 112;
   position: relative;
   width: calc(1100 * var(--u)); margin: calc(100 * var(--u)) auto 0;
   font-size: calc(var(--nfs) * var(--u));
