@@ -183,6 +183,19 @@ const HANDMADE_TEMPLATES = [
     sampleDaysAhead: 230,
   },
   {
+    id: 'family',
+    name: 'Создание семьи',
+    description: 'Видео-заставка: пара в зелёном вихре превращается в жениха и невесту, дальше — небесно-мятный сайт с «игровыми» окнами, карточками героев и шкалой «загрузки праздника».',
+    tags: ['Игра', 'Видео', 'Голубой', 'Зелёный', 'Анимация'],
+    colors: ['#a9cde8', '#2f9e48', '#1d3b5c'],
+    preview: '/invite/family/assets/preview.jpg',
+    defaultCover: '/invite/family/assets/cover.webp',
+    defaultGallery: [] as string[],
+    sampleBride: 'Полина',
+    sampleGroom: 'Кирилл',
+    sampleDaysAhead: 250,
+  },
+  {
     id: 'photobooth',
     name: 'Фотобудка',
     description: 'Чёрно-белая вечеринка: заставка-фотобудка печатает ленту ваших фото, дальше — сердце, пластинка и диско.',
@@ -348,9 +361,11 @@ const HANDMADE_TEMPLATES = [
    потом его место — по спросу. 01.12.26 по просьбе владельца «Айвори» и «Новый
    уровень» поменяли местами: «Айвори» третьим, «Новый уровень» шестым.
    03.12.26 по просьбе владельца «Бархат» поднят пятым, сразу за «Фотобудкой».
+   04.12.26 новый «Создание семьи» (видео-заставка владельца) — сразу за «Новым
+   уровнем», той же «игровой» темы; места выше не трогали.
    Шаблон не из списка (новый, из «Верстака») встаёт в конец. */
 const CATALOG_ORDER = [
-  'tenderness', 'powder', 'ivory', 'photobooth', 'velvet', 'strawberry', 'game', 'vitrage', 'calla', 'forest', 'garden-evening',
+  'tenderness', 'powder', 'ivory', 'photobooth', 'velvet', 'strawberry', 'game', 'family', 'vitrage', 'calla', 'forest', 'garden-evening',
   'sketch', 'vadimdarya', 'mediterranean', 'turquoise', 'garden-arch', 'angels', 'floral',
 ];
 const catalogRank = (id: string) => {
@@ -586,6 +601,7 @@ export const TEMPLATE_GREETING_KEY: Record<string, string> = {
   photobooth: 'greetingTitle',
   turquoise: 'greetingTitle',
   game: 'greetingTitle',
+  family: 'greetingTitle',
   velvet: 'greetingTitle',
   angels: 'greetingTitle',
   forest: 'greetingTitle',
@@ -687,6 +703,7 @@ const OWN_INTRO: Record<string, { value?: UniversalIntro; label: string; color?:
   strawberry:       { label: 'Анимация обложки', color: 'linear-gradient(160deg, #fde9ec, #e46a7c)' },
   turquoise:        { label: 'Анимация обложки', color: 'linear-gradient(160deg, #e3f2f1, #3aa7a1)' },
   game:             { label: 'Вращающийся кристалл', color: 'linear-gradient(160deg, #94b9ff, #ccfed8)' },
+  family:           { label: 'Видео-заставка',  color: 'linear-gradient(160deg, #79a7d6, #b0ddcf)' },
   velvet:           { label: 'Анимация обложки', color: 'linear-gradient(160deg, #6a1e2b, #2a0b12)' },
   tenderness:       { value: 'slide', label: INTRO_LABELS.slide },
   floral:           { value: 'flap',  label: INTRO_LABELS.flap },
@@ -731,6 +748,7 @@ const OWN_MARKER: Record<string, { key?: string; image: string; tile?: string }>
   strawberry:       { key: 'berry', image: markerImg('berry') },
   turquoise:        { key: 'gem',   image: markerImg('gem') },
   game:             { image: heartSwatch('#ffffff', HEART_D, '0 0 64 58'), tile: '#94b9ff' },
+  family:           { image: '/invite/family/assets/marker.svg', tile: '#dff1ec' },
   photobooth:       { image: '/invite/photobooth/assets/heart-white.webp', tile: '#3b3a38' },
 };
 
@@ -876,6 +894,19 @@ export const ICON_SETS: Record<string, string[]> = {
     '/invite/game/assets/st-phone.webp',
     '/invite/game/assets/st-kiss.webp',
     '/invite/game/assets/st-plumbob.webp',
+  ],
+  family: [
+    '/invite/family/assets/ic-glasses.svg',
+    '/invite/family/assets/ic-rings.svg',
+    '/invite/family/assets/ic-camera.svg',
+    '/invite/family/assets/ic-dinner.svg',
+    '/invite/family/assets/ic-cake.svg',
+    '/invite/family/assets/ic-sparkle.svg',
+    '/invite/family/assets/ic-music.svg',
+    '/invite/family/assets/ic-bouquet.svg',
+    '/invite/family/assets/ic-heart.svg',
+    '/invite/family/assets/ic-home.svg',
+    '/invite/family/assets/ic-plane.svg',
   ],
   photobooth: [
     '/invite/photobooth/assets/ic-clapper.webp',
@@ -1054,6 +1085,7 @@ const TEMPLATE_MUSIC: Record<string, string> = {
   photobooth: 'canon',
   turquoise: 'clair',
   game: 'canon',
+  family: 'canon',
   velvet: 'nocturne',
   angels: 'air',
   forest: 'thousand',
@@ -1665,6 +1697,117 @@ const HANDMADE_TEMPLATE_FIELDS: Record<string, TemplateSection[]> = {
       title: 'Завершение', icon: '💍',
       fields: [
         { id: 'closingTitle', type: 'text', label: 'Надпись над именами', hint: 'Пусто — без надписи', scope: 'custom', maxLength: 30 },
+      ],
+    },
+    MUSIC_SECTION,
+  ],
+
+  /* «Создание семьи»: своя заставка — видео владельца (пара превращается в жениха
+     и невесту, assets/intro-*.mp4); последний кадр ролика = фото обложки по умолчанию */
+  family: [
+    introSection('family'),
+    {
+      title: 'Обложка', icon: '🖼',
+      fields: [
+        { id: 'heroTitle',  type: 'text',  label: 'Надпись над именами', hint: 'Пусто — без надписи', scope: 'custom', maxLength: 32 },
+        { id: 'coverPhoto', type: 'image', label: 'Фото на обложке', hint: 'Без своего фото — последний кадр видео-заставки. Лучше вертикальное: на телефоне видна середина кадра', scope: 'data' },
+      ],
+    },
+    {
+      title: 'Приветствие', icon: '✍️',
+      fields: [
+        { id: 'greetPhoto',    type: 'image',    label: 'Фото в кружке уведомления', hint: 'Лучше квадратное, лица по центру', scope: 'custom' },
+        { id: 'greetMeta',     type: 'text',     label: 'Подпись под именами', hint: 'Пусто — без подписи', scope: 'custom', maxLength: 30 },
+        { id: 'greetingTitle', type: 'text',     label: 'Обращение', hint: 'По персональной ссылке здесь будет обращение к гостю', scope: 'custom', maxLength: 40 },
+        { id: 'inviteText',    type: 'textarea', label: 'Текст приглашения (абзацы с новой строки)', scope: 'data', maxLength: 300 },
+        { id: 'acceptButton',  type: 'text',     label: 'Кнопка к анкете', scope: 'custom', maxLength: 26 },
+        { id: 'calendarTitle', type: 'text',     label: 'Надпись над календарём', hint: 'Пусто — без надписи', scope: 'custom', maxLength: 24 },
+      ],
+    },
+    {
+      title: 'Жених и невеста', icon: '💑',
+      fields: [
+        { id: 'coupleTitle',   type: 'text',  label: 'Заголовок', scope: 'custom', maxLength: 28 },
+        { id: 'bridePhoto',    type: 'image', label: 'Невеста: фото', hint: 'Лучше квадратное, лицо по центру', scope: 'custom' },
+        { id: 'brideStatus',   type: 'text',  label: 'Невеста: статус', hint: 'Пусто — без статуса', scope: 'custom', maxLength: 18 },
+        { id: 'brideTraits',   type: 'text',  label: 'Невеста: черты через запятую', hint: 'До четырёх, например: Романтик, Творческая, Весёлая', scope: 'custom', maxLength: 60 },
+        { id: 'brideGoal',     type: 'text',  label: 'Невеста: стремление', scope: 'custom', maxLength: 40 },
+        { id: 'brideSkill',    type: 'text',  label: 'Невеста: навык 10/10', hint: 'Например: Обаяние', scope: 'custom', maxLength: 18 },
+        { id: 'relationLabel', type: 'text',  label: 'Подпись под сердцем между карточками', scope: 'custom', maxLength: 26 },
+        { id: 'groomPhoto',    type: 'image', label: 'Жених: фото', hint: 'Лучше квадратное, лицо по центру', scope: 'custom' },
+        { id: 'groomStatus',   type: 'text',  label: 'Жених: статус', hint: 'Пусто — без статуса', scope: 'custom', maxLength: 18 },
+        { id: 'groomTraits',   type: 'text',  label: 'Жених: черты через запятую', hint: 'До четырёх, например: Надёжный, Заботливый, Душа компании', scope: 'custom', maxLength: 60 },
+        { id: 'groomGoal',     type: 'text',  label: 'Жених: стремление', scope: 'custom', maxLength: 40 },
+        { id: 'groomSkill',    type: 'text',  label: 'Жених: навык 10/10', hint: 'Например: Романтика', scope: 'custom', maxLength: 18 },
+      ],
+    },
+    {
+      title: 'История пары', icon: '💞',
+      fields: [
+        { id: 'storyTitle',      type: 'text',     label: 'Заголовок', hint: 'Пусто — без заголовка', scope: 'custom', maxLength: 28 },
+        { id: 'storyPhoto1',     type: 'image',    label: 'Фото «было»', hint: 'Лучше вертикальное', scope: 'custom' },
+        { id: 'beforeLabel',     type: 'text',     label: 'Подпись к фото «было»', hint: 'Пусто — без подписи', scope: 'custom', maxLength: 18 },
+        { id: 'storyPhoto2',     type: 'image',    label: 'Фото «стало»', hint: 'Лучше вертикальное', scope: 'custom' },
+        { id: 'afterLabel',      type: 'text',     label: 'Подпись к фото «стало»', hint: 'Пусто — без подписи', scope: 'custom', maxLength: 18 },
+        { id: 'storyText',       type: 'textarea', label: 'Ваша история (абзацы с новой строки)', scope: 'custom', maxLength: 320 },
+        { id: 'milestonesTitle', type: 'text',     label: 'Заголовок достижений', hint: 'Пусто — без заголовка', scope: 'custom', maxLength: 28 },
+        { id: 'milestones',      type: 'textarea', label: 'Достижения пары', hint: 'Каждая строка: год | событие. Например: 2019 | Познакомились', scope: 'custom', maxLength: 320 },
+      ],
+    },
+    {
+      title: 'Место проведения', icon: '📍',
+      fields: [
+        { id: 'venueTitle', type: 'text', label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'venue', type: 'text', label: 'Место проведения', hint: 'Например: Усадьба Кусково', scope: 'data', maxLength: 50 },
+        MAP_ADDRESS, MAP_LINK,
+        { id: 'mapButton', type: 'text', label: 'Кнопка карты', hint: 'Видна, пока карта не построена', scope: 'custom', maxLength: 24 },
+      ],
+    },
+    {
+      title: 'Программа дня', icon: '⏱',
+      fields: [
+        { id: 'programTitle', type: 'text', label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'schedule', type: 'schedule', label: 'Пункты программы', scope: 'data', iconSet: 'family', withDesc: true },
+      ],
+    },
+    {
+      title: 'Дресс-код', icon: '👗',
+      fields: [
+        { id: 'dressTitle',      type: 'text',      label: 'Заголовок', scope: 'custom', maxLength: 24 },
+        { id: 'dressText',       type: 'textarea',  label: 'Описание дресс-кода', hint: 'Пусто — без текста', scope: 'custom', maxLength: 260 },
+        { id: 'dressCodeColors', type: 'colorList', label: 'Для неё: цвета платьев', scope: 'data' },
+        { id: 'menColors',       type: 'colorList', label: 'Для него: цвета костюмов', scope: 'custom' },
+      ],
+    },
+    {
+      title: 'Пожелания', icon: '💌',
+      fields: [
+        { id: 'wishTitle', type: 'text',     label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'story',     type: 'textarea', label: 'Пожелания по подаркам (абзацы с новой строки)', scope: 'data', maxLength: 360 },
+      ],
+    },
+    {
+      title: 'Советы гостям', icon: '💡',
+      fields: [
+        { id: 'tipsTitle', type: 'text',     label: 'Заголовок', hint: 'Пусто — без заголовка', scope: 'custom', maxLength: 30 },
+        { id: 'tips',      type: 'textarea', label: 'Подсказки', hint: 'Каждая строка — отдельная карточка, до шести', scope: 'custom', maxLength: 420 },
+      ],
+    },
+    {
+      title: 'Анкета гостя', icon: '📝',
+      fields: [
+        { id: 'surveyTitle', type: 'text',     label: 'Заголовок окна', scope: 'custom', maxLength: 32 },
+        { id: 'surveyText',  type: 'textarea', label: 'Текст-приглашение к анкете', scope: 'custom', maxLength: 160 },
+        { id: 'drinks',      type: 'drinks',   label: 'Список напитков', scope: 'custom' },
+      ],
+    },
+    {
+      title: 'Завершение', icon: '💍',
+      fields: [
+        { id: 'closingPhoto',   type: 'image', label: 'Фото', hint: 'Лучше вертикальное', scope: 'custom' },
+        { id: 'closingTitle',   type: 'text',  label: 'Надпись над именами', hint: 'Пусто — без надписи', scope: 'custom', maxLength: 32 },
+        { id: 'countdownTitle', type: 'text',  label: 'Заголовок таймера', scope: 'custom', maxLength: 30 },
+        { id: 'loadingText',    type: 'text',  label: 'Подпись шкалы', hint: 'Шкала заполняется к свадьбе', scope: 'custom', maxLength: 26 },
       ],
     },
     MUSIC_SECTION,
@@ -2913,6 +3056,81 @@ const HANDMADE_TEMPLATE_DEFAULTS: Record<string, TemplateDefaults> = {
       surveyText:     'Пожалуйста, подтвердите своё присутствие',
       closingTitle:   'Ваши,',
       countdownTitle: 'До свадьбы осталось',
+    },
+  },
+
+  family: {
+    inviteText: 'Мы прокачали наши отношения до максимального уровня — и теперь женимся! Будем счастливы, если в этот день вы будете рядом и разделите с нами радость, смех и танцы.',
+    venue: 'Усадьба Кусково',
+    venueAddress: 'Москва, ул. Юности, 2',
+    story:
+      'Лучший подарок для нас — ваше присутствие и хорошее настроение.\n' +
+      'Если захотите порадовать нас чем-то ещё, будем рады вкладу в копилку молодой семьи. Вместо цветов — бутылочка любимого вина: так праздник продлится дольше.',
+    schedule: [
+      { time: '15:00', title: 'Сбор гостей', icon: '/invite/family/assets/ic-glasses.svg' },
+      { time: '15:30', title: 'Торжественная регистрация', icon: '/invite/family/assets/ic-rings.svg' },
+      { time: '16:30', title: 'Фотосессия', icon: '/invite/family/assets/ic-camera.svg' },
+      { time: '17:30', title: 'Праздничный ужин', icon: '/invite/family/assets/ic-dinner.svg' },
+      { time: '21:00', title: 'Свадебный торт', icon: '/invite/family/assets/ic-cake.svg' },
+      { time: '23:00', title: 'Финал вечера', icon: '/invite/family/assets/ic-sparkle.svg' },
+    ],
+    dressCodeColors: ['#a9c9ee', '#a6dcc6', '#f4e6b8', '#cbbfe6', '#f3c6cf'],
+    drinks: [
+      { value: 'sparkling',  label: 'Шампанское' },
+      { value: 'white',      label: 'Белое вино' },
+      { value: 'red',        label: 'Красное вино' },
+      { value: 'cognac',     label: 'Коньяк или виски' },
+      { value: 'no_alcohol', label: 'Без алкоголя' },
+    ],
+    custom: {
+      heroTitle:       'Приглашение на свадьбу',
+      greetPhoto:      '/invite/family/assets/avatar.webp',
+      greetMeta:       'Новое приглашение',
+      greetingTitle:   'Дорогие гости!',
+      acceptButton:    'Принять приглашение',
+      calendarTitle:   'Сохраните дату',
+      coupleTitle:     'Главные герои',
+      bridePhoto:      '/invite/family/assets/bride.webp',
+      brideStatus:     'Невеста',
+      brideTraits:     'Романтик, Творческая, Весёлая',
+      brideGoal:       'Самая красивая свадьба',
+      brideSkill:      'Обаяние',
+      relationLabel:   'Родственные души',
+      groomPhoto:      '/invite/family/assets/groom.webp',
+      groomStatus:     'Жених',
+      groomTraits:     'Надёжный, Заботливый, Душа компании',
+      groomGoal:       'Сделать её счастливой',
+      groomSkill:      'Романтика',
+      storyTitle:      'Наша история',
+      storyPhoto1:     '/invite/family/assets/before.webp',
+      beforeLabel:     'Влюблённые',
+      storyPhoto2:     '/invite/family/assets/after.webp',
+      afterLabel:      'Молодожёны',
+      storyText:       'Всё началось с одной случайной встречи и разговора до самого утра. С тех пор мы проходим каждый уровень вместе — а самый главный этап ещё впереди.',
+      milestonesTitle: 'Достижения пары',
+      milestones:
+        '2019 | Познакомились на дне рождения друзей\n' +
+        '2021 | Первое путешествие вдвоём\n' +
+        '2024 | Завели общий дом и кота\n' +
+        '2026 | Предложение под звёздами',
+      venueTitle:      'Место встречи',
+      mapButton:       'Открыть карту',
+      programTitle:    'Программа дня',
+      dressTitle:      'Дресс-код',
+      dressText:       'Будем рады, если вы поддержите палитру праздника: небесно-голубой, мятный, сливочный и другие нежные пастельные оттенки.',
+      menColors:       ['#e8dcc6', '#9fb9d6', '#5d7d9b', '#2d3e57'],
+      wishTitle:       'Наши желания',
+      tipsTitle:       'Подсказки для гостей',
+      tips:
+        'Удобная обувь даёт +10 к танцам — танцевать будем до последней песни\n' +
+        'Самое трогательное случится в первые минуты — приходите чуть заранее\n' +
+        'Отмечайте нас на фото — соберём все кадры в семейный альбом',
+      surveyTitle:     'Ответ на приглашение',
+      surveyText:      'Пожалуйста, подтвердите своё присутствие до {{rsvpDate}}.',
+      closingPhoto:    '/invite/family/assets/closing.webp',
+      closingTitle:    'До встречи на свадьбе!',
+      countdownTitle:  'До свадьбы осталось',
+      loadingText:     'Загрузка праздника',
     },
   },
 

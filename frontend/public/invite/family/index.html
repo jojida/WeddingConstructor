@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Полина и Кирилл — приглашение на свадьбу</title>
+  <!-- Первый экран — видео-заставка пары (assets/intro-*.mp4): в обычной одежде,
+       вихрь из блёсток — и уже жених и невеста, поцелуй. Последний кадр видео =
+       фото обложки, поэтому после ролика обложка остаётся той же картинкой.
+       Заставки нет: в редакторе (там она играет по кнопке на обложке), при
+       intro=0 (не входит в тариф), при «меньше движения» и когда пара выбрала
+       вместо неё общий конверт (introStyle) — тогда сразу готовая обложка. -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search), h = document.documentElement;
+      var still = q.get('editing') === '1' || q.get('intro') === '0' ||
+        (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (still) h.classList.add('no-anim', 'hero-go');
+      else if (!/^(slide|flap|wax3d)$/.test(q.get('introStyle') || '')) h.classList.add('fm-intro-on');
+    })();
+  </script>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/google/a187b077090fe8ae3fd2.woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <noscript><style>
+    .hero-in, .rv, .rv-soft, .rv-pop > * { opacity: 1 !important; transform: none !important; }
+    .fm-intro { display: none !important; }
+  </style></noscript>
+  <!-- Анимация открытия в редакторе: кнопка показа на обложке -->
+  <script src="../assets/intro-preview.js"></script>
+</head>
+<body>
+  <!-- Заставка: своя шаблона (видео) или один из общих конвертов,
+       если пара выбрала его в редакторе (../assets/intro-choice.js) -->
+  <script src="../assets/intro-choice.js"></script>
+
+  <main class="invite" id="invite">
+
+    <!-- 1 — ОБЛОЖКА: последний кадр видео (или своё фото пары) на весь экран,
+         внизу — карточка-уведомление с именами и датой -->
+    <section class="cover" id="hero" data-wc-section="cover">
+      <picture class="cover__media">
+        <source id="coverWide" media="(min-aspect-ratio: 1/1)" srcset="assets/cover-wide.webp" />
+        <img class="cover__img" width="810" height="1080" src="assets/cover.webp" data-edit="coverPhoto" alt="Мы" fetchpriority="high" />
+      </picture>
+
+      <!-- ЗАСТАВКА: видео поверх обложки. У гостя видно с первого кадра (класс
+           fm-intro-on из <head>), в редакторе — слой по кнопке «▶ Посмотреть» -->
+      <div class="fm-intro" id="fmIntro" data-wc-section="envelope" aria-hidden="true">
+        <video class="fm-intro__video" id="fmVideo" muted playsinline webkit-playsinline disablepictureinpicture preload="none"></video>
+        <script>
+          // Ролик по форме экрана — сразу, чтобы видео начало грузиться раньше картинок
+          (function () {
+            if (!document.documentElement.classList.contains('fm-intro-on')) return;
+            var v = document.getElementById('fmVideo');
+            var kind = window.innerWidth >= window.innerHeight ? 'wide' : 'portrait';
+            v.setAttribute('data-kind', kind);
+            v.poster = 'assets/start-' + kind + '.webp';
+            v.preload = 'auto';
+            v.src = 'assets/intro-' + kind + '.mp4';
+          })();
+        </script>
+      </div>
+
+      <div class="cover__dock">
+        <div class="cover__panel hero-in hero-in--panel">
+          <span class="cover__badge" aria-hidden="true"><img width="64" height="64" src="assets/ic-rings.svg" alt="" /></span>
+          <p class="cover__label hero-in hero-in--1" data-edit="heroTitle">Приглашение на свадьбу</p>
+          <h1 class="cover__names hero-in hero-in--2" id="heroNames">
+            <span class="cover__name" data-name="bride">Полина</span>
+            <span class="cover__pair"><span class="cover__amp" aria-hidden="true">&amp;</span><span class="vh"> и </span><span class="cover__name" data-name="groom">Кирилл</span></span>
+          </h1>
+          <!-- дата — обязательный блок -->
+          <p class="cover__date hero-in hero-in--3" data-wc-section="date" data-edit="heroDate">
+            <span class="cover__day" id="heroDay">19 июня 2027</span>
+            <span class="cover__when" id="heroWhen">суббота, 15:00</span>
+          </p>
+        </div>
+      </div>
+      <button class="fm-replay" id="fmReplay" type="button" hidden data-wc-section="envelope" aria-label="Посмотреть заставку ещё раз">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </section>
+
+    <!-- 2 — ПРИВЕТСТВИЕ: уведомление «Новое приглашение» и календарь с датой -->
+    <section class="sec greet" id="greeting" data-wc-section="greeting">
+      <article class="note win rv-soft">
+        <header class="note__head">
+          <span class="note__ava"><img width="400" height="400" src="assets/avatar.webp" data-edit="greetPhoto" alt="Мы" loading="lazy" decoding="async" /></span>
+          <span class="note__who">
+            <span class="note__from"><span data-name="bride">Полина</span> и <span data-name="groom">Кирилл</span></span>
+            <span class="note__meta" data-edit="greetMeta">Новое приглашение</span>
+          </span>
+          <span class="note__ping" aria-hidden="true">1</span>
+        </header>
+        <h2 class="note__title" data-edit="greetingTitle">Дорогие гости!</h2>
+        <div class="txt note__text" data-edit="inviteText">
+          <p>Мы прокачали наши отношения до максимального уровня — и теперь женимся! Будем счастливы, если в этот день вы будете рядом и разделите с нами радость, смех и танцы.</p>
+        </div>
+        <a class="btn btn--green note__btn" id="acceptBtn" href="#rsvp" data-edit="acceptButton">Принять приглашение</a>
+      </article>
+
+      <div class="cal win rv-soft" data-wc-section="date" data-edit="calendar">
+        <p class="cal__title" data-edit="calendarTitle">Сохраните дату</p>
+        <p class="cal__month" id="calMonth">Июнь 2027</p>
+        <div class="cal__week" aria-hidden="true"><i>Пн</i><i>Вт</i><i>Ср</i><i>Чт</i><i>Пт</i><i>Сб</i><i>Вс</i></div>
+        <div class="cal__grid" id="calGrid" aria-hidden="true"></div>
+        <p class="cal__when" id="calWhen">Суббота, 19 июня, 15:00</p>
+      </div>
+    </section>
+
+    <!-- 3 — ГЛАВНЫЕ ГЕРОИ: карточки персонажей и шкала отношений между ними -->
+    <section class="sec couple" id="couple" data-wc-section="couple">
+      <h2 class="ttl rv" data-edit="coupleTitle">Главные герои</h2>
+      <div class="duo">
+        <article class="pc pc--bride win rv-soft">
+          <div class="pc__top">
+            <span class="pc__ava"><img width="300" height="300" src="assets/bride.webp" data-edit="bridePhoto" alt="Невеста" loading="lazy" decoding="async" /></span>
+            <span class="pc__id">
+              <span class="pc__name" data-name="bride">Полина</span>
+              <span class="pc__role" data-edit="brideStatus">Невеста</span>
+            </span>
+          </div>
+          <p class="pc__k">Черты характера</p>
+          <ul class="pc__traits" data-edit="brideTraits"><li>Романтик</li><li>Творческая</li><li>Весёлая</li></ul>
+          <p class="pc__k">Стремление</p>
+          <p class="pc__goal" data-edit="brideGoal">Самая красивая свадьба</p>
+          <p class="pc__k pc__k--skill"><span><span class="pc__skill-l">Навык: </span><span data-edit="brideSkill">Обаяние</span></span><b>10/10</b></p>
+          <span class="pc__skill" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </article>
+
+        <div class="rel rv">
+          <span class="rel__icon" aria-hidden="true"><img width="64" height="64" src="assets/ic-heart.svg" alt="" /></span>
+          <span class="rel__bar" aria-hidden="true"><i></i></span>
+          <p class="rel__label" data-edit="relationLabel">Родственные души</p>
+        </div>
+
+        <article class="pc pc--groom win rv-soft">
+          <div class="pc__top">
+            <span class="pc__ava"><img width="300" height="300" src="assets/groom.webp" data-edit="groomPhoto" alt="Жених" loading="lazy" decoding="async" /></span>
+            <span class="pc__id">
+              <span class="pc__name" data-name="groom">Кирилл</span>
+              <span class="pc__role" data-edit="groomStatus">Жених</span>
+            </span>
+          </div>
+          <p class="pc__k">Черты характера</p>
+          <ul class="pc__traits" data-edit="groomTraits"><li>Надёжный</li><li>Заботливый</li><li>Душа компании</li></ul>
+          <p class="pc__k">Стремление</p>
+          <p class="pc__goal" data-edit="groomGoal">Сделать её счастливой</p>
+          <p class="pc__k pc__k--skill"><span><span class="pc__skill-l">Навык: </span><span data-edit="groomSkill">Романтика</span></span><b>10/10</b></p>
+          <span class="pc__skill" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4 — ИСТОРИЯ: «было — стало» (кадры из видео), текст и достижения пары -->
+    <section class="sec story" id="story" data-wc-section="story">
+      <h2 class="ttl rv" data-edit="storyTitle">Наша история</h2>
+      <div class="ba rv-soft">
+        <figure class="ba__card ba__card--1">
+          <img width="700" height="875" src="assets/before.webp" data-edit="storyPhoto1" alt="Как всё начиналось" loading="lazy" decoding="async" />
+          <figcaption data-edit="beforeLabel">Влюблённые</figcaption>
+        </figure>
+        <span class="ba__swirl" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><defs><linearGradient id="baG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6f5a4" /><stop offset="1" stop-color="#2fa84f" /></linearGradient></defs>
+            <path d="M14 70C18 34 58 18 82 36c18 13 12 40-8 42-16 2-22-14-12-22" fill="none" stroke="url(#baG)" stroke-width="9" stroke-linecap="round" />
+            <path d="M93 25l9 14-16 4z" fill="#2fa84f" />
+            <path d="M24 22c.8 5 2.2 6.4 7 7.2-4.8.8-6.2 2.2-7 7.2-.8-5-2.2-6.4-7-7.2 4.8-.8 6.2-2.2 7-7.2zM98 78c.6 3.6 1.6 4.6 5 5.2-3.4.6-4.4 1.6-5 5.2-.6-3.6-1.6-4.6-5-5.2 3.4-.6 4.4-1.6 5-5.2z" fill="#fff" />
+          </svg>
+        </span>
+        <figure class="ba__card ba__card--2">
+          <img width="700" height="875" src="assets/after.webp" data-edit="storyPhoto2" alt="Свадьба" loading="lazy" decoding="async" />
+          <figcaption data-edit="afterLabel">Молодожёны</figcaption>
+        </figure>
+      </div>
+      <div class="txt txt--plain story__text rv" data-edit="storyText">
+        <p>Всё началось с одной случайной встречи и разговора до самого утра. С тех пор мы проходим каждый уровень вместе — а самый главный этап ещё впереди.</p>
+      </div>
+      <div class="ach win rv-soft">
+        <p class="ach__title" data-edit="milestonesTitle">Достижения пары</p>
+        <ol class="ach__list" data-edit="milestones">
+          <li><span class="ach__ic"><img src="assets/ic-heart.svg" alt="" width="64" height="64" /></span><span class="ach__y">2019</span><span class="ach__t">Познакомились на дне рождения друзей</span><span class="ach__ok" aria-hidden="true"></span></li>
+          <li><span class="ach__ic"><img src="assets/ic-plane.svg" alt="" width="64" height="64" /></span><span class="ach__y">2021</span><span class="ach__t">Первое путешествие вдвоём</span><span class="ach__ok" aria-hidden="true"></span></li>
+          <li><span class="ach__ic"><img src="assets/ic-home.svg" alt="" width="64" height="64" /></span><span class="ach__y">2024</span><span class="ach__t">Завели общий дом и кота</span><span class="ach__ok" aria-hidden="true"></span></li>
+          <li><span class="ach__ic"><img src="assets/ic-rings.svg" alt="" width="64" height="64" /></span><span class="ach__y">2026</span><span class="ach__t">Предложение под звёздами</span><span class="ach__ok" aria-hidden="true"></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5 — МЕСТО: окно участка — время, название, адрес и карта -->
+    <section class="sec venue" id="venue" data-wc-section="venue">
+      <h2 class="ttl rv" data-edit="venueTitle">Место встречи</h2>
+      <div class="lot win rv-soft">
+        <div class="lot__head">
+          <p class="lot__time">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M12 7v5.2l3.4 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span id="venueTime">15:00</span>
+          </p>
+          <p class="lot__name" data-edit="venue">Усадьба Кусково</p>
+          <p class="lot__addr" data-edit="venueAddress">Москва, ул. Юности, 2</p>
+        </div>
+        <!-- Карта места (Яндекс, ../assets/venue-map.js); пока адреса нет или
+             карта выключена в редакторе — рисованный план с меткой -->
+        <div class="lot__map" data-wc-section="map">
+          <svg class="lot__ph" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="220" fill="#d6efe1" />
+            <path d="M0 150C70 130 120 170 200 150s140-60 200-40V220H0z" fill="#c2e6d0" />
+            <path d="M-10 60C80 80 150 40 230 70s120 60 190 40" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" />
+            <path d="M120-10C130 60 110 140 150 230" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" />
+            <path d="M300-10c-10 70 10 150-20 240" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" />
+            <circle cx="62" cy="118" r="18" fill="#a9dcbc" /><circle cx="84" cy="104" r="13" fill="#a9dcbc" />
+            <circle cx="350" cy="160" r="20" fill="#a9dcbc" /><circle cx="330" cy="178" r="13" fill="#a9dcbc" />
+            <path d="M230 40h50v30h-50z" fill="#bcd7f2" opacity=".8" />
+            <ellipse cx="208" cy="152" rx="20" ry="6" fill="#22476f" opacity=".18" />
+            <path d="M208 150c-18-20-28-34-28-48a28 28 0 0 1 56 0c0 14-10 28-28 48z" fill="#3cb55a" stroke="#fff" stroke-width="4" />
+            <path d="M208 116c-6.5-4.6-10.4-8.2-10.4-12.6 0-3 2.3-5.3 5.3-5.3 2.2 0 4 1.2 5.1 3 1.1-1.8 2.9-3 5.1-3 3 0 5.3 2.3 5.3 5.3 0 4.4-3.9 8-10.4 12.6z" fill="#fff" />
+          </svg>
+          <div class="wc-map fm-map" data-wc-map hidden></div>
+        </div>
+        <a class="btn btn--green lot__btn" id="mapBtn" href="#" target="_blank" rel="noopener" data-edit="mapButton">Открыть карту</a>
+      </div>
+    </section>
+
+    <!-- 6 — ПРОГРАММА ДНЯ: шкала с сердцем, которое едет вниз за прокруткой -->
+    <section class="sec program" id="program" data-wc-section="schedule">
+      <h2 class="ttl rv" data-edit="programTitle">Программа дня</h2>
+      <div class="tl" id="tl">
+        <span class="tl__line" aria-hidden="true"></span>
+        <span class="tl__fill" id="tlFill" aria-hidden="true"></span>
+        <img class="tl__mark" id="tlMark" data-wc-marker="own" src="assets/marker.svg" alt="" width="64" height="58" />
+        <!-- пункты .tl__row строит script.js из расписания -->
+      </div>
+    </section>
+
+    <!-- 7 — ДРЕСС-КОД: гардероб с вкладками «Для неё / Для него», наряды в цветах палитры.
+         Неактивная вкладка скрыта visibility, а не display: редактор находит её поле -->
+    <section class="sec dress" id="dresscode" data-wc-section="dresscode">
+      <h2 class="ttl rv" data-edit="dressTitle">Дресс-код</h2>
+      <div class="txt txt--plain dress__text rv" data-edit="dressText">
+        <p>Будем рады, если вы поддержите палитру праздника: небесно-голубой, мятный, сливочный и другие нежные пастельные оттенки.</p>
+      </div>
+      <div class="ward win rv-soft">
+        <div class="ward__tabs" role="tablist" aria-label="Дресс-код гостей">
+          <button class="ward__tab is-active" type="button" role="tab" aria-selected="true" data-look="women">Для неё</button>
+          <button class="ward__tab" type="button" role="tab" aria-selected="false" data-look="men">Для него</button>
+        </div>
+        <div class="ward__panels">
+          <div class="ward__panel is-active" role="tabpanel" data-look="women">
+            <div class="rail rv-pop" data-edit="palette"><!-- платья строит script.js --></div>
+          </div>
+          <div class="ward__panel" role="tabpanel" data-look="men" aria-hidden="true">
+            <div class="rail rv-pop" data-edit="menColors"><!-- костюмы строит script.js --></div>
+          </div>
+        </div>
+      </div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <!-- плечики -->
+        <symbol id="hanger" viewBox="0 0 120 44">
+          <path d="M60 18v-4.5a5.5 5.5 0 1 0-5.5-5.5" fill="none" stroke="#8a97a8" stroke-width="3.4" stroke-linecap="round" />
+          <path d="M60 18L8 40h104z" fill="none" stroke="#8a97a8" stroke-width="3.4" stroke-linejoin="round" />
+        </symbol>
+        <!-- платье: лиф-сердечко на бретелях, юбка в пол; цвет — --c -->
+        <symbol id="gown" viewBox="0 0 200 300">
+          <g stroke="#1c2a44" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+            <path fill="none" d="M80 62L86 22M120 62L114 22" />
+            <path style="fill:var(--c)" d="M72 72C76 58 90 56 100 66C110 56 124 58 128 72L124 116C150 168 170 232 184 290C130 300 70 300 16 290C30 232 50 168 76 116Z" />
+            <path fill="none" d="M76 116C92 124 108 124 124 116" />
+            <path fill="none" stroke-width="2" opacity=".45" d="M100 126C98 180 96 240 96 294M88 124C78 180 64 240 54 292M112 124C122 180 136 240 146 292" />
+          </g>
+        </symbol>
+        <!-- костюм с бабочкой: пиджак — --c, бабочка — --b -->
+        <symbol id="suit" viewBox="0 0 257 308">
+          <g stroke="#1c2440" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+            <path style="fill:var(--c)" d="M 58 50 C 44 62 36 92 32 128 C 28 168 25 210 23 246 C 33 250 46 251 57 249 C 60 212 64 170 68 132 C 70 112 72 98 72 92 Z" />
+            <path style="fill:var(--c)" d="M 199 50 C 213 62 221 92 225 128 C 229 168 232 210 234 246 C 224 250 211 251 200 249 C 197 212 193 170 189 132 C 187 112 185 98 185 92 Z" />
+            <path style="fill:var(--c)" d="M 104 28 C 88 34 70 40 56 48 C 64 62 70 78 72 94 C 70 140 68 200 70 238 C 70 256 71 270 74 284 C 88 288 103 289 117 287 C 120 262 124 236 128.5 214 C 133 236 137 262 140 287 C 154 289 169 288 183 284 C 186 270 187 256 187 238 C 189 200 187 140 185 94 C 187 78 193 62 201 48 C 187 40 169 34 153 28 Z" />
+            <path fill="#fff" d="M 106 29 C 114 36 122 40 128.5 40 C 135 40 143 36 151 29 L 128.5 166 Z" />
+            <path fill="none" stroke-width="2.2" d="M 128.5 52 L 128.5 160" />
+            <path style="fill:var(--c)" d="M 105 29 L 89 70 L 97 75 L 85 84 C 98 112 112 142 124 170 L 128.5 166 C 120 122 113 76 105 29 Z" />
+            <path style="fill:var(--c)" d="M 152 29 L 168 70 L 160 75 L 172 84 C 159 112 145 142 133 170 L 128.5 166 C 137 122 144 76 152 29 Z" />
+            <path style="fill:var(--b)" d="M 122 42 C 114 33 103 28 96 31 C 92 39 92 49 96 57 C 103 59 114 54 122 48 Z" />
+            <path style="fill:var(--b)" d="M 135 42 C 143 33 154 28 161 31 C 165 39 165 49 161 57 C 154 59 143 54 135 48 Z" />
+            <rect style="fill:var(--b)" x="120.5" y="37" width="16" height="13" rx="4" />
+            <circle fill="#1c2440" stroke="none" cx="128.5" cy="184" r="4" />
+            <circle fill="#1c2440" stroke="none" cx="128.5" cy="203" r="4" />
+          </g>
+        </symbol>
+      </svg>
+    </section>
+
+    <!-- 8 — ПОЖЕЛАНИЯ: облачко мыслей и «желания» значками -->
+    <section class="sec wishes" id="wishes" data-wc-section="wishes">
+      <h2 class="ttl rv" data-edit="wishTitle">Наши желания</h2>
+      <div class="think rv-soft">
+        <div class="think__cloud win">
+          <div class="txt" data-edit="story">
+            <p>Лучший подарок для нас — ваше присутствие и хорошее настроение.</p>
+            <p>Если захотите порадовать нас чем-то ещё, будем рады вкладу в копилку молодой семьи. Вместо цветов — бутылочка любимого вина: так праздник продлится дольше.</p>
+          </div>
+        </div>
+        <span class="think__dot think__dot--1" aria-hidden="true"></span>
+        <span class="think__dot think__dot--2" aria-hidden="true"></span>
+      </div>
+      <div class="wants rv-pop" aria-hidden="true">
+        <span class="want"><img src="assets/ic-heart.svg" alt="" width="64" height="64" loading="lazy" decoding="async" /></span>
+        <span class="want"><img src="assets/ic-glasses.svg" alt="" width="64" height="64" loading="lazy" decoding="async" /></span>
+        <span class="want"><img src="assets/ic-plane.svg" alt="" width="64" height="64" loading="lazy" decoding="async" /></span>
+      </div>
+    </section>
+
+    <!-- 9 — ПОДСКАЗКИ ГОСТЯМ: как советы на экране загрузки -->
+    <section class="sec tips" id="tips" data-wc-section="forecast">
+      <h2 class="ttl rv" data-edit="tipsTitle">Подсказки для гостей</h2>
+      <ul class="tips__list" data-edit="tips">
+        <li class="tip win rv"><span class="tip__ic" aria-hidden="true"></span><span class="tip__t">Удобная обувь даёт +10 к танцам — танцевать будем до последней песни</span></li>
+        <li class="tip win rv"><span class="tip__ic" aria-hidden="true"></span><span class="tip__t">Самое трогательное случится в первые минуты — приходите чуть заранее</span></li>
+        <li class="tip win rv"><span class="tip__ic" aria-hidden="true"></span><span class="tip__t">Отмечайте нас на фото — соберём все кадры в семейный альбом</span></li>
+      </ul>
+    </section>
+
+    <!-- 10 — АНКЕТА: окно-диалог игры -->
+    <section class="sec rsvp" id="rsvp" data-wc-section="rsvp">
+      <div class="dlg win rv-soft">
+        <div class="dlg__bar"><span class="dlg__t" data-edit="surveyTitle">Ответ на приглашение</span><span class="dlg__x" aria-hidden="true">×</span></div>
+        <div class="dlg__body">
+          <p class="dlg__lead" data-edit="surveyText">Пожалуйста, подтвердите своё присутствие до 1 мая</p>
+          <form class="rsvp__form" id="rsvpForm" novalidate>
+            <input class="rsvp__name" type="text" name="guestName" placeholder="Ваше имя и фамилия" autocomplete="name" maxlength="120" />
+            <fieldset class="rsvp__group">
+              <legend>Вы придёте на праздник?</legend>
+              <label class="form-option"><input type="radio" name="attend" value="yes" /><span class="custom-radio"></span>Да, с радостью!</label>
+              <label class="form-option"><input type="radio" name="attend" value="no" /><span class="custom-radio"></span>К сожалению, не смогу</label>
+            </fieldset>
+            <fieldset class="rsvp__group" data-rsvp-count>
+              <legend>Сколько вас будет?</legend>
+              <div class="wc-count" data-wc-count>
+                <button type="button" class="wc-count__btn" data-step="-1" aria-label="Меньше">−</button>
+                <input class="wc-count__num" type="number" name="guestsCount" value="1" min="1" max="10" inputmode="numeric" aria-label="Сколько вас будет" />
+                <button type="button" class="wc-count__btn" data-step="1" aria-label="Больше">+</button>
+              </div>
+            </fieldset>
+            <fieldset class="rsvp__group" data-edit="drinks">
+              <legend>Что вы предпочитаете из напитков?</legend>
+              <label class="form-option"><span class="custom-check"></span><input type="checkbox" name="drink" value="sparkling" />Шампанское</label>
+              <label class="form-option"><span class="custom-check"></span><input type="checkbox" name="drink" value="white" />Белое вино</label>
+              <label class="form-option"><span class="custom-check"></span><input type="checkbox" name="drink" value="red" />Красное вино</label>
+              <label class="form-option"><span class="custom-check"></span><input type="checkbox" name="drink" value="cognac" />Коньяк или виски</label>
+              <label class="form-option"><span class="custom-check"></span><input type="checkbox" name="drink" value="no_alcohol" />Без алкоголя</label>
+            </fieldset>
+            <button class="btn btn--green btn--big rsvp__submit" type="submit">Отправить ответ</button>
+            <p class="rsvp__error" id="rsvpError" role="alert"></p>
+          </form>
+          <div class="rsvp__thanks" id="rsvpThanks" hidden>
+            <span class="rsvp__plus" aria-hidden="true">+100</span>
+            <p>Спасибо! Ваш ответ получен</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 — ФИНАЛ: фото, «до встречи», имена, таймер и «загрузка праздника» -->
+    <section class="sec fin" id="final" data-wc-section="closing">
+      <figure class="fin__ph rv-soft"><img width="700" height="875" src="assets/closing.webp" data-edit="closingPhoto" alt="Мы" loading="lazy" decoding="async" /></figure>
+      <p class="fin__title rv" data-edit="closingTitle">До встречи на свадьбе!</p>
+      <p class="fin__names rv"><span data-name="bride">Полина</span> <span class="fin__amp" aria-hidden="true">&amp;</span><span class="vh"> и </span> <span data-name="groom">Кирилл</span></p>
+      <div class="cd win rv" data-wc-section="countdown" aria-live="off">
+        <p class="cd__title" data-edit="countdownTitle">До свадьбы осталось</p>
+        <div class="cd__row">
+          <div class="cd__cell"><span class="cd__num" id="cdD">213</span><span class="cd__lbl" id="cdDl">дней</span></div>
+          <div class="cd__cell"><span class="cd__num" id="cdH">05</span><span class="cd__lbl" id="cdHl">часов</span></div>
+          <div class="cd__cell"><span class="cd__num" id="cdM">30</span><span class="cd__lbl" id="cdMl">минут</span></div>
+          <div class="cd__cell"><span class="cd__num" id="cdS">00</span><span class="cd__lbl" id="cdSl">секунд</span></div>
+        </div>
+        <div class="load">
+          <p class="load__txt"><span data-edit="loadingText">Загрузка праздника</span><b id="loadPct">42%</b></p>
+          <span class="load__bar" aria-hidden="true"><i id="loadFill"></i></span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../assets/preload.js"></script>
+  <script src="/invite/assets/sections.js"></script>
+  <script src="../assets/music.js"></script>
+  <script src="../assets/photo-frame.js"></script>
+  <script src="../assets/venue-map.js"></script>
+  <script src="../assets/rsvp-count.js"></script>
+  <script src="../assets/signature.js"></script>
+  <script src="../assets/brand.js"></script>
+  <script src="../assets/track-marker.js"></script>
+  <script src="script.js"></script>
+  <!-- мягкая прокрутка колесом мыши (общий модуль) -->
+  <script src="../assets/smooth-scroll.js"></script>
+</body>
+</html>

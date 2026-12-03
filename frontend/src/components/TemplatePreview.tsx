@@ -23,6 +23,7 @@ const StrawberryTemplate = dynamic(() => import('./StrawberryTemplate'));
 const PhotoboothTemplate = dynamic(() => import('./PhotoboothTemplate'));
 const TurquoiseTemplate = dynamic(() => import('./TurquoiseTemplate'));
 const GameTemplate = dynamic(() => import('./GameTemplate'));
+const FamilyTemplate = dynamic(() => import('./FamilyTemplate'));
 const VelvetTemplate = dynamic(() => import('./VelvetTemplate'));
 const VitrageTemplate = dynamic(() => import('./VitrageTemplate'));
 const StudioTemplate = dynamic(() => import('./StudioTemplate'));
@@ -109,6 +110,9 @@ function TemplateFrame({ data, apiBase, fullPage, slug, editing }: Props) {
   }
   if (data.templateId === 'game') {
     return <GameTemplate data={data} apiBase={apiBase} fullPage={fullPage} slug={slug} editing={editing} />;
+  }
+  if (data.templateId === 'family') {
+    return <FamilyTemplate data={data} apiBase={apiBase} fullPage={fullPage} slug={slug} editing={editing} />;
   }
   if (data.templateId === 'photobooth') {
     return <PhotoboothTemplate data={data} apiBase={apiBase} fullPage={fullPage} slug={slug} editing={editing} />;

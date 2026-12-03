@@ -22,6 +22,7 @@ const PALETTES: Record<string, Palette> = {
   photobooth:       { bg: '#fffaf2', ink: '#000000', accent: '#a83e3d' },
   turquoise:        { bg: '#eef6f6', ink: '#062456', accent: '#0e7c86' },
   game:             { bg: '#e6f0ff', ink: '#00498c', accent: '#ff01a1' },
+  family:           { bg: '#e7f4f1', ink: '#1d3b5c', accent: '#2f9e48' },
   velvet:           { bg: '#f4ece6', ink: '#3d0d17', accent: '#7a1f2e' },
   forest:           { bg: '#eef2ea', ink: '#2f3a2c', accent: '#6b7d5a' },
   'garden-evening': { bg: '#f6efe4', ink: '#3b3127', accent: '#b07b4f' },
