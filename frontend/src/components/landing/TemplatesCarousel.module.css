@@ -1,0 +1,99 @@
+/* Лента шаблонов на главной: видна одна карточка, остальные — прокруткой */
+.carousel { position: relative; }
+
+.track {
+  position: relative; /* offsetLeft карточек — от ленты */
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  /* перелистнули последнюю — браузер не уходит «назад» по истории */
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar { display: none; }
+/* мышь тянет ленту: прилипание выключено, иначе она не двигается за курсором */
+.dragging { scroll-snap-type: none; cursor: grabbing; }
+.dragging .slide { cursor: grabbing; }
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always; /* один жест — одна карточка, без пролёта через несколько */
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.name {
+  margin: 14px 0 0;
+  font-family: var(--font-playfair);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--on-surface);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.arrow {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  cursor: pointer;
+  transition: border-color .2s, background .2s, opacity .2s;
+}
+.arrow svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.arrow:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-container-low); }
+.arrow:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.arrow:disabled { opacity: .35; cursor: default; }
+
+.dots { display: flex; }
+/* видимая точка 8px, нажимается вся кнопка 24px */
+.dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(104, 93, 74, 0.28);
+  transition: width .25s cubic-bezier(.23, 1, .32, 1), background .25s;
+}
+.dotOn::before { width: 20px; background: var(--primary); }
+
+@media (max-width: 768px) {
+  .track { gap: 16px; }
+  .name { margin-top: 12px; font-size: 19px; }
+  .controls { margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow, .dot::before { transition: none; }
+}

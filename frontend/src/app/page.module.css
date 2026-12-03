@@ -310,31 +310,33 @@
 /* Отступы секций главной: 120px давали между блоками 240–300px пустоты (15.11.26) */
 .templatesSection { padding: 64px 0; }
 
-.sectionHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 64px;
+/* С 03.12.26 вместо сетки из всех шаблонов — лента на пять карточек
+   (components/landing/TemplatesCarousel) и кнопка «Все шаблоны».
+   Компьютер: справа лента, слева заголовок, имена и кнопка — по центру её высоты
+   (пустые строки 1fr сверху и снизу). Телефон и планшет — столбиком, ниже. */
+.templatesLayout {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 600px);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas:
+    ".     carousel"
+    "head  carousel"
+    "names carousel"
+    "cta   carousel"
+    ".     carousel";
+  column-gap: 64px;
 }
-.seeAllBtn {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--primary); text-decoration: none;
-  font-family: var(--font-inter);
-  transition: gap 0.2s;
-}
-.seeAllBtn:hover { gap: 12px; }
-.arrowIcon { transition: transform 0.2s; }
-.seeAllBtn:hover .arrowIcon { transform: translateX(4px); }
+.templatesHead { grid-area: head; margin-bottom: 28px; }
+.templatesCarousel { grid-area: carousel; min-width: 0; }
 
-/* Поля «свои имена» между заголовком раздела и карточками: отступ заголовка (64px)
-   делим пополам, чтобы поля читались как часть раздела, а не отдельный блок */
+/* Поля «свои имена» — под заголовком, имена сразу видны в ленте */
 .homeNames {
+  grid-area: names;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 18px;
-  margin: -32px 0 32px;
+  margin-bottom: 36px;
 }
 .homeNamesTitle {
   font-family: var(--font-inter);
@@ -350,31 +352,17 @@
 /* 16px — меньше iOS Safari увеличивает страницу при фокусе на поле */
 .homeNamesFields input { text-align: center; font-size: 16px; }
 
-.templatesScroll {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
+.templatesCta { grid-area: cta; }
 
-.templateScrollItem {
-  width: 100%;
-  display: block;
-  text-decoration: none;
-  color: inherit;
+@media (max-width: 900px) {
+  .templatesLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "head" "names" "carousel" "cta";
+  }
+  .templatesCarousel { justify-self: center; width: 100%; max-width: 600px; }
+  .templatesCta { margin-top: 28px; text-align: center; }
 }
-
-/* Карточка шаблона — витрина TemplateShowcase (открытка для печати + телефон),
-   название под ней */
-.mosaicTitle {
-  margin: 14px 4px 0;
-  font-family: var(--font-playfair);
-  font-size: 20px;
-  font-weight: 500;
-  color: var(--on-surface, #0e1d26);
-  line-height: 1.3;
-}
-
-.templatesCta { text-align: center; margin-top: 60px; }
 
 /* ── How It Works ────────────────────────────────────────────────────────────── */
 .howSection { padding: 64px 0; }
@@ -688,13 +676,12 @@
   .howStep:last-child .howCard { padding-bottom: 0; }
   .howCardRow { display: none; }
   .howMobileLabel { display: flex; align-items: center; margin-bottom: 6px; }
-  .templatesScroll { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .homeNames { margin: -24px 0 20px; gap: 8px; }
+  .templatesHead { margin-bottom: 20px; }
+  .homeNames { margin-bottom: 20px; gap: 8px; }
   .homeNamesTitle { font-size: 14px; }
   .homeNamesFields { grid-template-columns: 1fr 1fr; width: 100%; }
   .homeNamesFields input { padding: 10px 12px; }
-  /* Длинные названия («Средиземноморье») на узкой карточке переносятся */
-  .mosaicTitle { margin-top: 10px; font-size: 15px; line-height: 1.25; overflow-wrap: break-word; }
+  .templatesCta { margin-top: 22px; }
   .ctaBox { padding: 48px 24px; }
   .ctaTitle { font-size: 28px; }
   .footerGrid { grid-template-columns: 1fr; gap: 32px; }
