@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
 import { TEMPLATES, SITE_URL, VK_URL, YANDEX_REVIEWS_URL, LEGAL, PLANS, sampleWeddingDate, templateSampleDate } from '@/lib/constants';
@@ -9,8 +9,6 @@ import TemplateShowcase from '@/components/TemplateShowcase';
 import PrintInvitationsTeaser from '@/components/PrintInvitationsTeaser';
 import HeroPhone from '@/components/landing/HeroPhone';
 import FeatureDemo from '@/components/landing/FeatureDemo';
-import { NAME_MAX, withPreviewNames } from '@/lib/preview-names';
-import { usePreviewNames } from '@/lib/use-preview-names';
 import { reachGoal, GOAL } from '@/lib/metrika';
 import styles from './page.module.css';
 
@@ -167,25 +165,14 @@ const SAMPLE_DATA = {
   ],
 };
 
+/* На главной — два ряда шаблонов: 6 карточек на компьютере, 4 на телефоне (пятая и
+   шестая скрыты правилом в page.module.css), первые по CATALOG_ORDER. Остальные —
+   в каталоге: туда ведут «Смотреть все» и «Показать все шаблоны» (с 03.12.26; до этого
+   кнопка раскрывала карточки прямо здесь). Полей «свои имена» на главной нет —
+   они в каталоге (lib/use-preview-names.ts). */
+const HOME_TEMPLATES = 6;
+
 function TemplatesSection() {
-  // Свои имена во всех превью — те же поля и хранение, что в каталоге (lib/use-preview-names.ts)
-  const { groomRef, brideRef, shown, setName } = usePreviewNames('home');
-
-  // С 03.12.26 сначала видно два ряда — 6 карточек на компьютере, 4 на телефоне
-  // (.templatesScroll:not([data-all]) в page.module.css), остальные — по «Показать все
-  // шаблоны». Скрытые карточки в разметке есть (ссылки на демо видны поисковикам), но
-  // их миниатюры не грузятся, пока карточку не покажут (LazyMount).
-  const [showAll, setShowAll] = useState(false);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const expand = () => {
-    setShowAll(true);
-    // Кнопка исчезает — фокус на первую открывшуюся карточку, без прокрутки
-    requestAnimationFrame(() => {
-      const first = window.matchMedia('(max-width: 768px)').matches ? 4 : 6;
-      (gridRef.current?.children[first] as HTMLElement | undefined)?.focus({ preventScroll: true });
-    });
-  };
-
   return (
     <section id="examples" className={styles.templatesSection}>
       <div className={styles.sectionInner}>
@@ -199,21 +186,8 @@ function TemplatesSection() {
           </Link>
         </div>
 
-        <div className={styles.homeNames} data-animate data-delay="100">
-          <div className={styles.homeNamesTitle} id="home-names-title">Посмотрите шаблоны со своими именами</div>
-          <div className={styles.homeNamesFields} role="group" aria-labelledby="home-names-title">
-            <input ref={groomRef} className="input-field" aria-label="Имя жениха" placeholder="Имя жениха" autoComplete="off"
-              maxLength={NAME_MAX} defaultValue="" onChange={e => setName('groom', e.target.value)} />
-            <input ref={brideRef} className="input-field" aria-label="Имя невесты" placeholder="Имя невесты" autoComplete="off"
-              maxLength={NAME_MAX} defaultValue="" onChange={e => setName('bride', e.target.value)} />
-          </div>
-        </div>
-
-        {/* Раскрытие — атрибутом data-all, не className: при смене className React
-            стирает класс is-visible, который ставит AnimationObserver, и сетка пропадает */}
-        <div ref={gridRef} id="home-templates" className={styles.templatesScroll}
-          data-animate data-delay="150" data-all={showAll ? '' : undefined}>
-          {TEMPLATES.map((tpl) => (
+        <div className={styles.templatesScroll} data-animate data-delay="150">
+          {TEMPLATES.slice(0, HOME_TEMPLATES).map((tpl) => (
             // Нажатие на шаблон — его просмотр (демо) в новой вкладке, как «Посмотреть»
             // в каталоге; оттуда «Выбрать этот шаблон» ведёт в редактор. С 16.11.26
             // карточка вела сразу в анкету редактора — владелец вернул просмотр 27.11.26
@@ -221,7 +195,7 @@ function TemplatesSection() {
               onClick={() => reachGoal(GOAL.templatePreview, { template: tpl.name, from: 'home' })}>
               {/* Слева открытка для печати, справа телефон — TemplateShowcase */}
               <TemplateShowcase
-                data={withPreviewNames(templateCardData(SAMPLE_DATA, tpl, templateSampleDate(tpl)), shown)}
+                data={templateCardData(SAMPLE_DATA, tpl, templateSampleDate(tpl))}
                 apiBase={process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}
               />
               <h3 className={styles.mosaicTitle}>{tpl.name}</h3>
@@ -230,11 +204,7 @@ function TemplatesSection() {
         </div>
 
         <div className={styles.templatesCta}>
-          {showAll
-            ? <Link href="/templates" className="btn-primary">Выбрать шаблон</Link>
-            : <button type="button" className="btn-primary" onClick={expand} aria-controls="home-templates" aria-expanded="false">
-                Показать все шаблоны
-              </button>}
+          <Link href="/templates" className="btn-primary">Показать все шаблоны</Link>
         </div>
       </div>
     </section>

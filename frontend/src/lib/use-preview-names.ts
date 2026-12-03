@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { reachGoal, GOAL } from './metrika';
 import { NO_NAMES, readPreviewNames, writePreviewNames, type PreviewNames } from './preview-names';
 
-/** Поля «Имя жениха» / «Имя невесты» и имена для превью шаблонов (каталог, главная).
+/** Поля «Имя жениха» / «Имя невесты» и имена для превью шаблонов в каталоге
+    (на главной полей нет с 03.12.26).
 
     Поля неуправляемые (defaultValue + ref): страница приходит с сервера, и на
     медленном интернете человек начинает печатать раньше, чем она оживёт. Управляемые
