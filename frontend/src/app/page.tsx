@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
 import { TEMPLATES, SITE_URL, VK_URL, YANDEX_REVIEWS_URL, LEGAL, PLANS, sampleWeddingDate, templateSampleDate } from '@/lib/constants';
@@ -171,21 +171,6 @@ function TemplatesSection() {
   // Свои имена во всех превью — те же поля и хранение, что в каталоге (lib/use-preview-names.ts)
   const { groomRef, brideRef, shown, setName } = usePreviewNames('home');
 
-  // С 03.12.26 сначала видно два ряда — 6 карточек на компьютере, 4 на телефоне
-  // (.templatesScroll:not([data-all]) в page.module.css), остальные — по «Показать все
-  // шаблоны». Скрытые карточки в разметке есть (ссылки на демо видны поисковикам), но
-  // их миниатюры не грузятся, пока карточку не покажут (LazyMount).
-  const [showAll, setShowAll] = useState(false);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const expand = () => {
-    setShowAll(true);
-    // Кнопка исчезает — фокус на первую открывшуюся карточку, без прокрутки
-    requestAnimationFrame(() => {
-      const first = window.matchMedia('(max-width: 768px)').matches ? 4 : 6;
-      (gridRef.current?.children[first] as HTMLElement | undefined)?.focus({ preventScroll: true });
-    });
-  };
-
   return (
     <section id="examples" className={styles.templatesSection}>
       <div className={styles.sectionInner}>
@@ -209,10 +194,7 @@ function TemplatesSection() {
           </div>
         </div>
 
-        {/* Раскрытие — атрибутом data-all, не className: при смене className React
-            стирает класс is-visible, который ставит AnimationObserver, и сетка пропадает */}
-        <div ref={gridRef} id="home-templates" className={styles.templatesScroll}
-          data-animate data-delay="150" data-all={showAll ? '' : undefined}>
+        <div className={styles.templatesScroll} data-animate data-delay="150">
           {TEMPLATES.map((tpl) => (
             // Нажатие на шаблон — его просмотр (демо) в новой вкладке, как «Посмотреть»
             // в каталоге; оттуда «Выбрать этот шаблон» ведёт в редактор. С 16.11.26
@@ -230,11 +212,7 @@ function TemplatesSection() {
         </div>
 
         <div className={styles.templatesCta}>
-          {showAll
-            ? <Link href="/templates" className="btn-primary">Выбрать шаблон</Link>
-            : <button type="button" className="btn-primary" onClick={expand} aria-controls="home-templates" aria-expanded="false">
-                Показать все шаблоны
-              </button>}
+          <Link href="/templates" className="btn-primary">Выбрать шаблон</Link>
         </div>
       </div>
     </section>
