@@ -347,9 +347,10 @@ const HANDMADE_TEMPLATES = [
    «Витража»: оба осенне-зимние; «Клубника» — 18.11.26, сразу после «Пудры»),
    потом его место — по спросу. 01.12.26 по просьбе владельца «Айвори» и «Новый
    уровень» поменяли местами: «Айвори» третьим, «Новый уровень» шестым.
+   03.12.26 по просьбе владельца «Бархат» поднят пятым, сразу за «Фотобудкой».
    Шаблон не из списка (новый, из «Верстака») встаёт в конец. */
 const CATALOG_ORDER = [
-  'tenderness', 'powder', 'ivory', 'photobooth', 'strawberry', 'game', 'vitrage', 'velvet', 'calla', 'forest', 'garden-evening',
+  'tenderness', 'powder', 'ivory', 'photobooth', 'velvet', 'strawberry', 'game', 'vitrage', 'calla', 'forest', 'garden-evening',
   'sketch', 'vadimdarya', 'mediterranean', 'turquoise', 'garden-arch', 'angels', 'floral',
 ];
 const catalogRank = (id: string) => {
