@@ -5,12 +5,13 @@ import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
 import { TEMPLATES, SITE_URL, VK_URL, YANDEX_REVIEWS_URL, LEGAL, PLANS, sampleWeddingDate, templateSampleDate } from '@/lib/constants';
 import { templateCardData } from '@/lib/template-card';
+import TemplateShowcase from '@/components/TemplateShowcase';
 import PrintInvitationsTeaser from '@/components/PrintInvitationsTeaser';
 import HeroPhone from '@/components/landing/HeroPhone';
 import FeatureDemo from '@/components/landing/FeatureDemo';
-import TemplatesCarousel from '@/components/landing/TemplatesCarousel';
 import { NAME_MAX, withPreviewNames } from '@/lib/preview-names';
 import { usePreviewNames } from '@/lib/use-preview-names';
+import { reachGoal, GOAL } from '@/lib/metrika';
 import styles from './page.module.css';
 
 // ─── Header ───────────────────────────────────────────────────────────────────
@@ -166,27 +167,21 @@ const SAMPLE_DATA = {
   ],
 };
 
-// Шаблонов в ленте на главной — первые по порядку каталога (CATALOG_ORDER в constants.ts),
-// остальные — по кнопке «Все шаблоны» (03.12.26: вместо сетки из всех шаблонов)
-const HOME_TEMPLATES = 5;
-
 function TemplatesSection() {
   // Свои имена во всех превью — те же поля и хранение, что в каталоге (lib/use-preview-names.ts)
   const { groomRef, brideRef, shown, setName } = usePreviewNames('home');
-  const items = TEMPLATES.slice(0, HOME_TEMPLATES).map((tpl) => ({
-    id: tpl.id,
-    name: tpl.name,
-    data: withPreviewNames(templateCardData(SAMPLE_DATA, tpl, templateSampleDate(tpl)), shown),
-  }));
 
-  // Компьютер: слева заголовок, имена и «Все шаблоны», справа лента.
-  // Телефон: заголовок, имена, лента, кнопка — столбиком (page.module.css, .templatesLayout)
   return (
     <section id="examples" className={styles.templatesSection}>
-      <div className={`${styles.sectionInner} ${styles.templatesLayout}`}>
-        <div className={styles.templatesHead} data-animate>
-          <span className={styles.sectionLabel}>Избранные стили</span>
-          <h2 className={styles.sectionTitle}>Шаблоны сайтов-приглашений на свадьбу</h2>
+      <div className={styles.sectionInner}>
+        <div className={styles.sectionHeader} data-animate>
+          <div>
+            <span className={styles.sectionLabel}>Избранные стили</span>
+            <h2 className={styles.sectionTitle}>Шаблоны сайтов-приглашений на свадьбу</h2>
+          </div>
+          <Link href="/templates" className={styles.seeAllBtn}>
+            Смотреть все <span className={styles.arrowIcon}>→</span>
+          </Link>
         </div>
 
         <div className={styles.homeNames} data-animate data-delay="100">
@@ -199,15 +194,25 @@ function TemplatesSection() {
           </div>
         </div>
 
-        {/* Нажатие на шаблон — его просмотр (демо) в новой вкладке, как «Посмотреть»
-            в каталоге; оттуда «Выбрать этот шаблон» ведёт в редактор. С 16.11.26
-            карточка вела сразу в анкету редактора — владелец вернул просмотр 27.11.26 */}
-        <div className={styles.templatesCarousel} data-animate data-delay="150">
-          <TemplatesCarousel items={items} apiBase={process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'} />
+        <div className={styles.templatesScroll} data-animate data-delay="150">
+          {TEMPLATES.map((tpl) => (
+            // Нажатие на шаблон — его просмотр (демо) в новой вкладке, как «Посмотреть»
+            // в каталоге; оттуда «Выбрать этот шаблон» ведёт в редактор. С 16.11.26
+            // карточка вела сразу в анкету редактора — владелец вернул просмотр 27.11.26
+            <Link key={tpl.id} href={`/demo/${tpl.id}`} target="_blank" className={styles.templateScrollItem}
+              onClick={() => reachGoal(GOAL.templatePreview, { template: tpl.name, from: 'home' })}>
+              {/* Слева открытка для печати, справа телефон — TemplateShowcase */}
+              <TemplateShowcase
+                data={withPreviewNames(templateCardData(SAMPLE_DATA, tpl, templateSampleDate(tpl)), shown)}
+                apiBase={process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}
+              />
+              <h3 className={styles.mosaicTitle}>{tpl.name}</h3>
+            </Link>
+          ))}
         </div>
 
         <div className={styles.templatesCta}>
-          <Link href="/templates" className="btn-primary">Все шаблоны</Link>
+          <Link href="/templates" className="btn-primary">Выбрать шаблон</Link>
         </div>
       </div>
     </section>
