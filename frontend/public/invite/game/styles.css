@@ -278,7 +278,7 @@ ul { padding: 0; list-style: none; }
 .cover__names {
   --nfs: 140;
   position: absolute; z-index: 3;
-  left: calc(70 * var(--u)); top: calc(280 * var(--u)); width: calc(1150 * var(--u));
+  left: calc(70 * var(--u)); top: calc(140 * var(--u)); width: calc(1150 * var(--u));
   /* «Невеста» / «& Жених»: столбец по ширине длинной строки — по центру, строки от его левого края */
   display: grid; justify-content: center; justify-items: start;
   font-weight: 400;
@@ -304,7 +304,7 @@ ul { padding: 0; list-style: none; }
 /* Дата бусинами: день.месяц, ниже год */
 .beads {
   position: absolute; z-index: 3;
-  left: calc(946 * var(--u)); top: calc(760 * var(--u));
+  left: calc(1000 * var(--u)); top: calc(620 * var(--u));
   transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: calc(14 * var(--u));
 }
@@ -326,15 +326,17 @@ ul { padding: 0; list-style: none; }
    ближе друг к другу: кристаллы над их головами, правый — ниже бусин даты */
 .gem { position: absolute; z-index: 2; width: calc(145 * var(--u)); animation: bob 2.8s ease-in-out infinite alternate; }
 .gem img { display: block; width: 100%; height: auto; filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(20, 120, 40, .3)); }
-.gem--1 { left: calc(445 * var(--u)); top: calc(862 * var(--u)); }
-.gem--2 { left: calc(647 * var(--u)); top: calc(968 * var(--u)); animation-delay: -1.3s; }
+.gem--1 { left: calc(495 * var(--u)); top: calc(722 * var(--u)); }
+.gem--2 { left: calc(697 * var(--u)); top: calc(828 * var(--u)); animation-delay: -1.3s; }
 
 /* Главное фото — пара персонажами (без фона), крупно, по пояс: ниже пояса —
-   окно состояния (.hud), фото под ним тает, чтобы не выглядывать снизу */
+   окно состояния (.hud), фото под ним тает, чтобы не выглядывать снизу.
+   Сдвиг вправо 50u: пара на снимке левее его середины (справа фата) — так
+   сами фигуры по центру экрана */
 .cover__photo {
   position: absolute; z-index: 1;
-  left: calc(183 * var(--u)); width: calc(1000 * var(--u));
-  top: calc(1190 * var(--u)); bottom: 0;
+  left: calc(233 * var(--u)); width: calc(1000 * var(--u));
+  top: calc(1050 * var(--u)); bottom: 0;
 }
 .cover__photo img {
   display: block; width: 100%; height: 100%;
@@ -356,10 +358,10 @@ ul { padding: 0; list-style: none; }
   color: var(--navy); white-space: nowrap;
 }
 .bub:empty { display: none; }
-.bub--l1 { left: calc(26 * var(--u)); top: calc(1100 * var(--u)); }
-.bub--l2 { left: calc(26 * var(--u)); top: calc(1290 * var(--u)); }
-.bub--r1 { right: calc(26 * var(--u)); top: calc(1120 * var(--u)); }
-.bub--r2 { right: calc(26 * var(--u)); top: calc(1316 * var(--u)); }
+.bub--l1 { left: calc(26 * var(--u)); top: calc(960 * var(--u)); }
+.bub--l2 { left: calc(26 * var(--u)); top: calc(1150 * var(--u)); }
+.bub--r1 { right: calc(26 * var(--u)); top: calc(980 * var(--u)); }
+.bub--r2 { right: calc(26 * var(--u)); top: calc(1176 * var(--u)); }
 
 /* Окно состояния пары: три панели, как в игре */
 .hud {

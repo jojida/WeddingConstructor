@@ -162,10 +162,10 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
     color: '#00498c', whiteSpace: 'nowrap',
   };
   const bubbles: [string, string, CSSProperties][] = [
-    [status('status1', '🥰 В предвкушении'), 'l1', { left: u(26), top: u(1100) }],
-    [status('status2', '✨ Счастливы'), 'l2', { left: u(26), top: u(1290) }],
-    [status('status3', 'Молодожёны 🤵'), 'r1', { right: u(26), top: u(1120) }],
-    [status('status4', 'Влюблены 💞'), 'r2', { right: u(26), top: u(1316) }],
+    [status('status1', '🥰 В предвкушении'), 'l1', { left: u(26), top: u(960) }],
+    [status('status2', '✨ Счастливы'), 'l2', { left: u(26), top: u(1150) }],
+    [status('status3', 'Молодожёны 🤵'), 'r1', { right: u(26), top: u(980) }],
+    [status('status4', 'Влюблены 💞'), 'r2', { right: u(26), top: u(1176) }],
   ];
   const photo = !data.coverPhoto ? `${A}couple-wedding.webp`
     : data.coverPhoto.startsWith('/uploads') ? `${apiBase}${data.coverPhoto}` : data.coverPhoto;
@@ -203,7 +203,7 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
         {label ? (
           <p style={abs(0, 78, { width: u(1366), textAlign: 'center', fontFamily: "'PT Serif', Georgia, serif", fontSize: u(48), lineHeight: u(60), color: '#fff' })}>{label}</p>
         ) : null}
-        <div style={abs(70, 280, {
+        <div style={abs(70, 140, {
           width: u(1150), fontSize: u(nfs), lineHeight: u(nfs * 1.3), transform: 'rotate(-7deg)',
           display: 'grid', justifyContent: 'center', justifyItems: 'start',
         })}>
@@ -213,16 +213,16 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
           </span>
         </div>
         {y && m && d ? (
-          <div style={abs(946, 760, { transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: u(14) })}>
+          <div style={abs(1000, 620, { transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: u(14) })}>
             {row(`${pad(d)}.${pad(m)}`)}
             {row(String(y))}
           </div>
         ) : null}
-        <img src={`${A}plumbob.webp`} alt="" style={abs(445, 862, { width: u(145), height: 'auto' })} />
-        <img src={`${A}plumbob.webp`} alt="" style={abs(647, 968, { width: u(145), height: 'auto' })} />
-        <img src={photo} alt="" style={abs(183, 1190, {
-          width: u(1000), height: u(1156), objectFit: 'cover', objectPosition: '50% 0',
-          WebkitMaskImage: `linear-gradient(180deg, #000 ${u(956)}, transparent ${u(1106)})`, maskImage: `linear-gradient(180deg, #000 ${u(956)}, transparent ${u(1106)})`,
+        <img src={`${A}plumbob.webp`} alt="" style={abs(495, 722, { width: u(145), height: 'auto' })} />
+        <img src={`${A}plumbob.webp`} alt="" style={abs(697, 828, { width: u(145), height: 'auto' })} />
+        <img src={photo} alt="" style={abs(233, 1050, {
+          width: u(1000), height: u(1296), objectFit: 'cover', objectPosition: '50% 0',
+          WebkitMaskImage: `linear-gradient(180deg, #000 ${u(1096)}, transparent ${u(1246)})`, maskImage: `linear-gradient(180deg, #000 ${u(1096)}, transparent ${u(1246)})`,
         })} />
         {bubbles.map(([text, k, pos]) => text ? <p key={k} style={{ ...bub, ...pos }}>{text}</p> : null)}
         {/* окно состояния (.hud) — текст в нём не меняется, поэтому картинкой: assets/hud.webp
