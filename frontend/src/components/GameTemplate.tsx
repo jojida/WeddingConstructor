@@ -135,10 +135,11 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
   }
 
   /* ── Карточка-превью: обложка из тех же слоёв, что на странице (координаты
-     макета 1366px): небо, неоновые имена под наклоном, дата бусинами, кристаллы
-     и пара. Единица — с запасом «на вылет»: обложка (2346) всегда заполняет
-     карточку целиком, без полей — в высоком телефоне до самого низа, в открытке
-     низ пары обрезается. */
+     макета 1366px): небо, неоновые имена под наклоном, дата бусинами, кристаллы,
+     пара по пояс, сообщения вокруг неё и окно состояния внизу. Единица — от
+     ширины: сообщения и окно стоят у краёв, срез по бокам их резал бы. В открытке
+     низ (окно и пара ниже груди) обрезается, в телефоне выше обложки снизу
+     остаётся небо. */
   const A = '/invite/game/assets/';
   const u = (n: number) => `calc(${n} * var(--e))`;
   const abs = (x: number, y: number, extra: CSSProperties = {}): CSSProperties => ({ position: 'absolute', left: u(x), top: u(y), margin: 0, ...extra });
@@ -150,6 +151,22 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
   const nfs = Math.min(140, 1040 / Math.max(bride.length * 0.55 + 0.32, groom.length * 0.55 + 2.6, 1));
   const [y, m, d] = (data.weddingDate || '').split('-').map(Number);
   const label = typeof custom.heroTitle === 'string' ? custom.heroTitle.trim() : 'Приглашаем на свадьбу';
+  const status = (k: string, def: string) => typeof custom[k] === 'string' ? (custom[k] as string).trim() : def;
+  // .bub в styles.css шаблона
+  const bub: CSSProperties = {
+    position: 'absolute', margin: 0, padding: `${u(18)} ${u(34)}`,
+    border: `${u(4)} solid #fff`, borderRadius: 999,
+    background: 'linear-gradient(180deg, #ffffff 0%, #e3efff 100%)',
+    boxShadow: `0 ${u(10)} ${u(24)} rgba(0,50,120,.22), inset 0 0 0 ${u(3)} #9ccaf7`,
+    fontFamily: "'Open Sans', Arial, sans-serif", fontWeight: 700, fontSize: u(36), lineHeight: u(46),
+    color: '#00498c', whiteSpace: 'nowrap',
+  };
+  const bubbles: [string, string, CSSProperties][] = [
+    [status('status1', '🥰 В предвкушении'), 'l1', { left: u(26), top: u(1100) }],
+    [status('status2', '✨ Счастливы'), 'l2', { left: u(26), top: u(1290) }],
+    [status('status3', 'Молодожёны 🤵'), 'r1', { right: u(26), top: u(1120) }],
+    [status('status4', 'Влюблены 💞'), 'r2', { right: u(26), top: u(1316) }],
+  ];
   const photo = !data.coverPhoto ? `${A}couple-wedding.webp`
     : data.coverPhoto.startsWith('/uploads') ? `${apiBase}${data.coverPhoto}` : data.coverPhoto;
   const neon: CSSProperties = {
@@ -179,7 +196,7 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
     <div style={{
       position: 'relative', width: '100%', height: '100%', overflow: 'hidden',
       background: 'linear-gradient(180deg, #94b9ff 0%, #ccfed8 100%)',
-      containerType: 'size', ['--e' as string]: 'max(100cqw / 1366, 100cqh / 2346)',
+      containerType: 'size', ['--e' as string]: 'calc(100cqw / 1366)',
     } as CSSProperties}>
       <style>{CARD_FONTS}</style>
       <div style={{ position: 'absolute', left: '50%', top: 0, width: u(1366), height: u(2346), transform: 'translateX(-50%)' }}>
@@ -201,12 +218,16 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
             {row(String(y))}
           </div>
         ) : null}
-        <img src={`${A}plumbob.webp`} alt="" style={abs(469, 896, { width: u(145), height: 'auto' })} />
-        <img src={`${A}plumbob.webp`} alt="" style={abs(677, 982, { width: u(145), height: 'auto' })} />
-        <img src={photo} alt="" style={abs(222, 1240, {
-          width: u(909), height: u(1106), objectFit: 'contain', objectPosition: '50% 100%',
-          WebkitMaskImage: 'linear-gradient(180deg, #000 86%, transparent 100%)', maskImage: 'linear-gradient(180deg, #000 86%, transparent 100%)',
+        <img src={`${A}plumbob.webp`} alt="" style={abs(445, 862, { width: u(145), height: 'auto' })} />
+        <img src={`${A}plumbob.webp`} alt="" style={abs(647, 968, { width: u(145), height: 'auto' })} />
+        <img src={photo} alt="" style={abs(183, 1190, {
+          width: u(1000), height: u(1156), objectFit: 'cover', objectPosition: '50% 0',
+          WebkitMaskImage: `linear-gradient(180deg, #000 ${u(956)}, transparent ${u(1106)})`, maskImage: `linear-gradient(180deg, #000 ${u(956)}, transparent ${u(1106)})`,
         })} />
+        {bubbles.map(([text, k, pos]) => text ? <p key={k} style={{ ...bub, ...pos }}>{text}</p> : null)}
+        {/* окно состояния (.hud) — текст в нём не меняется, поэтому картинкой: assets/hud.webp
+            снят со страницы шаблона во всю ширину обложки, от 2016u до её низа; поменяли .hud — переснять */}
+        <img src={`${A}hud.webp`} alt="" style={abs(0, 2016, { width: u(1366), height: 'auto' })} />
       </div>
     </div>
   );

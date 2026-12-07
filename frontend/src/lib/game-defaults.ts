@@ -15,7 +15,7 @@ export const GAME_OLD_DEFAULTS: Record<string, [string, string]> = {
   brideStatLabel: ['Красота', 'Обаяние'],
   groomStatLabel: ['Харизма', 'Романтика'],
 };
-const GAME_NEW_FIELDS = ['coupleTitle', 'brideGoal', 'groomGoal', 'tips'];
+const GAME_NEW_FIELDS = ['coupleTitle', 'brideGoal', 'groomGoal', 'tips', 'status1', 'status2', 'status3', 'status4'];
 
 export function withGameDefaults<T extends { customData?: Record<string, unknown> }>(data: T): T {
   const cd = (data.customData || {}) as Record<string, unknown>;

@@ -64,6 +64,7 @@
     var cover = Math.max(box.w / w, box.h / h), contain = Math.min(box.w / w, box.h / h);
     var minVis = cfg.minVis || 0.72;
     var s = box.w / (w * cover) >= minVis && box.h / (h * cover) >= minVis ? cover : contain;
+    if (cfg.fitW) s = Math.min(s, box.w / cfg.fitW);   // пара целиком по ширине: лучше небо сверху, чем срезанные плечи
     var dw = w * s, dh = h * s;
     var px = cfg.pos ? cfg.pos[0] : 0.5, py = cfg.pos ? cfg.pos[1] : 0.5;
     var left = dw < box.w ? (box.w - dw) / 2
@@ -79,6 +80,7 @@
 
     var root = document.createElement('div');
     root.className = 'gm-vid';
+    if (cfg.bg) root.style.background = cfg.bg;      // цвет верха кадра: небо над узким кадром без шва
     root.setAttribute('aria-hidden', 'true');
     var frame = document.createElement('div');
     frame.className = 'gm-vid__frame';

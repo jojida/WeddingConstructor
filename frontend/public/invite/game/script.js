@@ -730,7 +730,7 @@
      ждём не дольше 1,5 с; страница сама по себе (без них) — образец. */
   var SAMPLE_VIDEO = {
     portrait: { src: 'assets/intro-portrait.mp4', poster: 'assets/intro-start-portrait.webp', clean: 'assets/intro-clean-portrait.webp', w: 810, h: 1080,
-      gems: [[220, 56, 68, 132], [388, 144, 65, 128]], track: [[0, 328], [1.5, 330], [2.3, 375], [4.2, 390]], minVis: 0.5 },
+      gems: [[220, 56, 68, 132], [388, 144, 65, 128]], track: [[0, 328], [1.5, 330], [2.3, 375], [4.2, 390]], minVis: 0.5, fitW: 660, bg: '#6d9eb2' },
     wide: { src: 'assets/intro-wide.mp4', poster: 'assets/intro-start-wide.webp', clean: 'assets/intro-clean-wide.webp', w: 1600, h: 900,
       gems: [[687, 46, 57, 112], [827, 120, 54, 106]], pos: [0.5, 0.5], minVis: 0.5 }
   };
@@ -1017,6 +1017,7 @@
     setParagraphs('meetText', d.meetText);
     setOptText('collageTitle', d.collageTitle);
 
+    ['status1', 'status2', 'status3', 'status4'].forEach(function (k) { setOptText(k, d[k]); });
     setOptText('coupleTitle', d.coupleTitle);
     setOptText('brideHead', d.brideHead);
     setOptText('groomHead', d.groomHead);

@@ -1587,6 +1587,10 @@ const HANDMADE_TEMPLATE_FIELDS: Record<string, TemplateSection[]> = {
       fields: [
         { id: 'heroTitle',  type: 'text',  label: 'Надпись над именами', hint: 'Пусто — без надписи', scope: 'custom', maxLength: 32 },
         { id: 'coverPhoto', type: 'image', label: 'Главное фото — пара персонажами', hint: 'Лучше вертикальное, где хорошо видны лица', scope: 'data', aiCharacter: true },
+        { id: 'status1',    type: 'text',  label: 'Сообщение у пары слева сверху', hint: 'Короткие подписи вокруг пары, можно с эмодзи. Пусто — без сообщения', scope: 'custom', maxLength: 20 },
+        { id: 'status2',    type: 'text',  label: 'Сообщение слева снизу', hint: 'Пусто — без сообщения', scope: 'custom', maxLength: 20 },
+        { id: 'status3',    type: 'text',  label: 'Сообщение справа сверху', hint: 'Пусто — без сообщения', scope: 'custom', maxLength: 20 },
+        { id: 'status4',    type: 'text',  label: 'Сообщение справа снизу', hint: 'Пусто — без сообщения', scope: 'custom', maxLength: 20 },
       ],
     },
     {
@@ -3015,6 +3019,10 @@ const HANDMADE_TEMPLATE_DEFAULTS: Record<string, TemplateDefaults> = {
     ],
     custom: {
       heroTitle:      'Приглашаем на свадьбу',
+      status1:        '🥰 В предвкушении',
+      status2:        '✨ Счастливы',
+      status3:        'Молодожёны 🤵',
+      status4:        'Влюблены 💞',
       greetingTitle:  'Дорогие гости!',
       venueTitle:     'Место',
       storyTitle:     'История любви',
