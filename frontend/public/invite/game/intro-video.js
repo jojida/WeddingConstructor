@@ -27,7 +27,10 @@
 
    API (script.js):
      WCIntroVideo.stage(layer, cfg) → st | null
-       layer — .gm-intro; cfg — { src, poster, clean, w, h, gems, pos: [x, y], minVis }
+       layer — .gm-intro; cfg — { src, poster, clean, w, h, gems, pos: [x, y], minVis, track }
+       track — где пара по ходу ролика: [[секунда, x в кадре], …]; кадр плавно
+               держит её посередине экрана (в образце пара стоит левее середины
+               и к концу съезжает вправо)
        st.ready     — Promise: постер готов, видео может играть (не дольше 3,5 с)
        st.posterOk  — постер загружен: без него видео не начинаем
        st.posterReady — Promise: постер загружен (или не загрузился)
@@ -47,14 +50,25 @@
   var STALL_MAX = 3000;     // мс: застряло посреди
   var TAIL = 4;             // с: запас к длине ролика на всякий случай
 
-  function layout(box, cfg) {
+  function trackAt(track, t) {
+    var i = 1;
+    while (i < track.length && track[i][0] < t) i++;
+    var a = track[i - 1], b = track[i];
+    if (!b) return a[1];
+    var k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
+    return a[1] + (b[1] - a[1]) * k * k * (3 - 2 * k);
+  }
+
+  function layout(box, cfg, t) {
     var w = cfg.w, h = cfg.h;
     var cover = Math.max(box.w / w, box.h / h), contain = Math.min(box.w / w, box.h / h);
     var minVis = cfg.minVis || 0.72;
     var s = box.w / (w * cover) >= minVis && box.h / (h * cover) >= minVis ? cover : contain;
     var dw = w * s, dh = h * s;
     var px = cfg.pos ? cfg.pos[0] : 0.5, py = cfg.pos ? cfg.pos[1] : 0.5;
-    var left = dw < box.w ? (box.w - dw) / 2 : (box.w - dw) * px;
+    var left = dw < box.w ? (box.w - dw) / 2
+      : cfg.track ? Math.min(0, Math.max(box.w - dw, box.w / 2 - trackAt(cfg.track, t || 0) * s))   // пара — посередине, без пустых полос
+      : (box.w - dw) * px;
     var top = dh < box.h ? box.h - dh : (box.h - dh) * py;    // узкий кадр — по низу: пара стоит на краю экрана
     return { s: s, left: left, top: top, w: dw, h: dh, bandX: dw < box.w - 1, bandY: dh < box.h - 1 };
   }
@@ -99,7 +113,7 @@
       if (st.dead) return;
       var r = layer.getBoundingClientRect();
       var box = { w: r.width || window.innerWidth, h: r.height || window.innerHeight };
-      var L = st.lay = layout(box, cfg);
+      var L = st.lay = layout(box, cfg, video.currentTime);
       frame.style.left = L.left + 'px';
       frame.style.top = L.top + 'px';
       frame.style.width = L.w + 'px';
@@ -176,6 +190,7 @@
       var len = isFinite(video.duration) && video.duration > 0 ? video.duration : 8;
       later(function () { finish('cap'); }, (len + TAIL) * 1000);
       st.halt = function () { done = true; off(); };        // убрать без растворения
+      if (cfg.track) (function follow() { if (!done && !st.dead) { place(); requestAnimationFrame(follow); } })();
       var p;
       try { video.currentTime = 0; p = video.play(); } catch (e) { finish('blocked'); return; }
       // «Экономия заряда» на iPhone и т.п. запрещают даже беззвучное — сразу к обложке
