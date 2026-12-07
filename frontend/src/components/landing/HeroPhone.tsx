@@ -16,9 +16,10 @@ const POSTER = `${A}/invite-poster.webp`;
 /* Позиции и размеры — в % от сцены (сцена держит пропорцию 560×720),
    поэтому раскладка одинаково работает на любой ширине. Раскладка своя, не
    как у Digital Yes (у них лебеди в верхнем углу, конверт слева, кольца
-   справа): особняк и купидон сверху, лебеди — внизу справа. */
+   справа): голуби и купидон сверху, лебеди — внизу справа.
+   deco-mansion.webp и deco-key.webp не ставить: на них подпись фотостока. */
 const DECO: { src: string; x: number; y: number; w: number; dur: number; delay: number; rot: number; mobile?: boolean }[] = [
-  { src: 'deco-mansion.webp',   x: 0,  y: 5,  w: 31, dur: 9,   delay: 0.15, rot: 0,  mobile: true },
+  { src: 'deco-doves.webp',     x: 0,  y: 5,  w: 28, dur: 9,   delay: 0.15, rot: 0,  mobile: true },
   { src: 'deco-cupid.webp',     x: 76, y: 1,  w: 22, dur: 7.6, delay: 0.3,  rot: 5,  mobile: true },
   { src: 'deco-bouquet.webp',   x: 0,  y: 35, w: 25, dur: 8.4, delay: 0.45, rot: -5, mobile: true },
   { src: 'deco-champagne.webp', x: 80, y: 32, w: 17, dur: 6.9, delay: 0.6,  rot: 7 },
