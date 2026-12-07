@@ -232,6 +232,7 @@
       var D = Math.floor(left / 86400), H = Math.floor(left % 86400 / 3600),
           M = Math.floor(left % 3600 / 60), S = left % 60;
       put(els.d, String(D)); put(els.h, pad(H)); put(els.m, pad(M)); put(els.s, pad(S));
+      if (els.d) els.d.classList.toggle('is-long', D >= 1000);   // четыре цифры — мельче
       put(els.dl, plural(D, 'день', 'дня', 'дней'));
       put(els.hl, plural(H, 'час', 'часа', 'часов'));
       put(els.ml, plural(M, 'минута', 'минуты', 'минут'));
