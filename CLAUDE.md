@@ -40,5 +40,12 @@ localhost:3000/invite/floral/
   src/studio/assets/ingest.ts). Векторные маски (<mask> без <image>) в Safari
   работают, их трогать не нужно.
 
+## Карта кода (graphify)
+graphify-out/ — граф кода проекта, обновляется сам при старте сессии
+(хук SessionStart в .claude/settings.local.json, `graphify update .`, без ИИ).
+Для вопросов «где определено / кто вызывает / как связано» сначала граф:
+`graphify def NAME`, `graphify callers NAME`, `graphify importers FILE`,
+`graphify query "вопрос"`, обзор — graphify-out/GRAPH_REPORT.md.
+
 ## Деплой
 git add . && git commit -m "описание" && git push

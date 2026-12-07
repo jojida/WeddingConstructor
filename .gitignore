@@ -38,3 +38,6 @@ backend/.test-tmp/
 **/.npm-cache/
 .checks/
 .claude/settings.local.json
+
+# graphify: локальная карта кода (обновляется хуком SessionStart)
+graphify-out/
