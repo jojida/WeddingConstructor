@@ -10,7 +10,9 @@ import { isAdvancedPlan, LEGAL, PLANS } from '@/lib/constants';
 import { freeLosses } from '@/lib/free-losses';
 import { reachGoal, GOAL } from '@/lib/metrika';
 import { ownPlace, quotePlace } from '@/lib/own-place';
+import { Check } from 'lucide-react';
 import styles from './page.module.css';
+import card from '@/components/PlanCard.module.css';
 
 /* ЮKassa возвращает покупателя на return_url ЛЮБЫМ исходом — и после успешной
    оплаты, и после отмены. Поэтому страница не имеет права поздравлять сразу:
@@ -72,25 +74,41 @@ function UpgradeOffer({ inviteId }: { inviteId: string }) {
         Всё появится на этом же сайте — ссылка для гостей не изменится.
         Разовая оплата, без подписки.
       </p>
+      {/* Карточки — как в блоке цен на главной (components/PlanCard.module.css) */}
       <div className={styles.upgradeGrid}>
-        {plans.map(plan => (
-          <div key={plan.id} className={`${styles.upgradeCard} ${plan.popular ? styles.upgradeCardPopular : ''}`}>
-            {plan.badge && <div className={styles.upgradeBadge}>{plan.badge}</div>}
-            <div className={styles.upgradeName}>{plan.name}</div>
-            <div className={styles.upgradePrice}>{plan.price.toLocaleString('ru-RU')} ₽</div>
-            <ul className={styles.upgradeList}>
-              {UPGRADE_HIGHLIGHTS[plan.id].map(t => <li key={t}>{t}</li>)}
-            </ul>
-            <Link
-              href={`/payment?id=${encodeURIComponent(inviteId)}&plan=${plan.id}`}
-              className={plan.popular ? 'btn-primary' : 'btn-outline'}
-              style={{ width: '100%', textAlign: 'center', textDecoration: 'none' }}
-              onClick={() => reachGoal(GOAL.upgradeClick, { from: 'publish_success', plan: plan.id })}
-            >
-              Выбрать «{plan.name}»
-            </Link>
-          </div>
-        ))}
+        {plans.map(plan => {
+          // «Всё из «Премиум»» у «Максимума» — заголовок списка, как на главной
+          const [first, ...rest] = UPGRADE_HIGHLIGHTS[plan.id];
+          const inherits = first.startsWith('Всё из');
+          return (
+            <div key={plan.id} className={card.card} data-tone={plan.popular ? 'popular' : 'max'}>
+              {plan.badge && <span className={card.planChip}>{plan.badge}</span>}
+              <div className={card.planName}>{plan.name}</div>
+              <div className={card.planPrice}>
+                {plan.price.toLocaleString('ru-RU')}<span className={card.planCurrency}>&nbsp;₽</span>
+              </div>
+              <div className={card.planPeriod}>{plan.period}</div>
+              <Link
+                href={`/payment?id=${encodeURIComponent(inviteId)}&plan=${plan.id}`}
+                className={card.planBtn}
+                onClick={() => reachGoal(GOAL.upgradeClick, { from: 'publish_success', plan: plan.id })}
+              >
+                Выбрать «{plan.name}»
+              </Link>
+              <div className={card.planIncl}>
+                <p className={card.planInclTitle}>{inherits ? `${first}, а также` : 'Что добавится'}</p>
+                <ul className={card.planFeatures}>
+                  {(inherits ? rest : UPGRADE_HIGHLIGHTS[plan.id]).map(t => (
+                    <li key={t} className={card.planFeature}>
+                      <Check className={card.planCheck} size={16} strokeWidth={2.2} aria-hidden="true" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          );
+        })}
       </div>
       <p className={styles.upgradeNote}>
         Можно решить позже — тариф подключается в кабинете в любой момент.

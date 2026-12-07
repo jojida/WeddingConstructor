@@ -1,5 +1,6 @@
 /* Карточки тарифов (12.26, по образцу владельца) — общие для блока цен на
-   главной и страницы «Выберите тариф» (/payment). У каждой свой материал:
+   главной, «Выберите тариф» (/payment) и предложения доплаты на «Сайт
+   опубликован» (/payment/success). У каждой свой материал:
    тёплая бумага у «Бесплатного», шампань с искрами у «Премиума», холодная
    карточка с голубым свечением у «Максимума». Тон задаёт data-tone: на главной
    класс карточки менять нельзя (на ней data-animate), и transform карточки
@@ -113,6 +114,24 @@
   font-family: var(--font-inter); font-size: 13.5px; line-height: 1.45;
   color: var(--muted);
 }
+/* Кнопка тарифа — на главной и «Сайт опубликован»; на /payment вместо неё отметка выбора */
+.planBtn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 54px; margin-top: 24px; padding: 0 20px;
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  color: var(--ink);
+  font-family: var(--font-inter); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
+  text-decoration: none;
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.25s;
+}
+.planBtn:hover { background: var(--ink); color: #fff; }
+.planBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.card[data-tone='popular'] .planBtn {
+  border-color: #5f1d2b; background: #5f1d2b; color: #fff;
+  box-shadow: 0 16px 30px -14px rgba(95, 29, 43, 0.65);
+}
+.card[data-tone='popular'] .planBtn:hover { border-color: #4b1621; background: #4b1621; transform: translateY(-1px); }
 .planIncl {
   flex: 1;
   width: 100%;

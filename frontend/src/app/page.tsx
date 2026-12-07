@@ -250,7 +250,7 @@ function Pricing() {
                   {plan.price.toLocaleString('ru-RU')}<span className={card.planCurrency}>&nbsp;₽</span>
                 </p>
                 <p className={card.planPeriod}>{plan.period}</p>
-                <Link href="/templates" className={styles.planBtn}>
+                <Link href="/templates" className={card.planBtn}>
                   {plan.price === 0 ? 'Начать бесплатно' : 'Создать приглашение'}
                 </Link>
                 <div className={card.planIncl}>

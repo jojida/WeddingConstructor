@@ -479,25 +479,7 @@
   color: var(--on-surface-variant, #7d766c);
 }
 
-/* Сами карточки — в components/PlanCard.module.css (общие с /payment).
-   Здесь только кнопка: на странице оплаты её нет, там выбор радиокнопкой. */
-.planBtn {
-  display: flex; align-items: center; justify-content: center;
-  width: 100%; min-height: 54px; margin-top: 24px; padding: 0 20px;
-  border: 1.5px solid var(--ink); border-radius: 999px;
-  color: var(--ink);
-  font-family: var(--font-inter); font-size: 12px; font-weight: 700;
-  letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
-  text-decoration: none;
-  transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.25s;
-}
-.planBtn:hover { background: var(--ink); color: #fff; }
-.planBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-[data-tone='popular'] .planBtn {
-  border-color: #5f1d2b; background: #5f1d2b; color: #fff;
-  box-shadow: 0 16px 30px -14px rgba(95, 29, 43, 0.65);
-}
-[data-tone='popular'] .planBtn:hover { border-color: #4b1621; background: #4b1621; transform: translateY(-1px); }
+/* Карточки и их кнопки — в components/PlanCard.module.css (общие с /payment и /payment/success) */
 @media (max-width: 900px) {
   .pricingGrid { grid-template-columns: minmax(0, 480px); justify-content: center; gap: 18px; }
 }

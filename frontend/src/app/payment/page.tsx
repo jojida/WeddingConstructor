@@ -238,7 +238,7 @@ function PaymentContent() {
                 </div>
                 <div className={card.planPeriod}>{plan.period}</div>
                 <div className={card.planIncl}>
-                  <p className={card.planInclTitle}>{inherits ? `${first}, а также` : 'Что входит'}</p>
+                  <p className={card.planInclTitle}>{inherits ? `${first}, а также` : 'Что входит'}</p>
                   <ul className={card.planFeatures}>
                     {(inherits ? rest : plan.features).map(f => (
                       <li key={f} className={card.planFeature}>
