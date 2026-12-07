@@ -321,17 +321,19 @@ ul { padding: 0; list-style: none; }
 }
 .beads i.dot { width: calc(42 * var(--u)); height: calc(46 * var(--u)); font-size: 0; }
 
-/* Кристаллы, как в макете: плавают вверх-вниз, не вращаются */
+/* Кристаллы, как в макете: плавают вверх-вниз, не вращаются. С 07.12.26 на
+   обложке по умолчанию пара из видео-заставки — жених и невеста целуются, головы
+   ближе друг к другу: кристаллы над их головами, правый — ниже бусин даты */
 .gem { position: absolute; z-index: 2; width: calc(145 * var(--u)); animation: bob 2.8s ease-in-out infinite alternate; }
 .gem img { display: block; width: 100%; height: auto; filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(20, 120, 40, .3)); }
-.gem--1 { left: calc(423 * var(--u)); top: calc(769 * var(--u)); }
-.gem--2 { left: calc(804 * var(--u)); top: calc(1012 * var(--u)); animation-delay: -1.3s; }
+.gem--1 { left: calc(469 * var(--u)); top: calc(896 * var(--u)); }
+.gem--2 { left: calc(677 * var(--u)); top: calc(982 * var(--u)); animation-delay: -1.3s; }
 
 /* Главное фото — пара персонажами (без фона), снизу растворяется в небе */
 .cover__photo {
   position: absolute; z-index: 1;
   left: calc(222 * var(--u)); width: calc(909 * var(--u));
-  top: calc(1139 * var(--u)); bottom: 0;
+  top: calc(1240 * var(--u)); bottom: 0;
 }
 .cover__photo img {
   display: block; width: 100%; height: 100%;
@@ -395,6 +397,35 @@ html.gm-crystal .gem--1.hero-in { transform: translateY(calc(-14 * var(--u))); }
 html.gm-crystal .gem--2.hero-in { transform: translateY(calc(14 * var(--u))); }
 html.gm-crystal.gm-landed .gem.hero-in { opacity: 1; transition: opacity .3s ease; animation: bob 2.8s ease-in-out infinite alternate; }
 html.gm-crystal.gm-landed .gem--2.hero-in { animation-direction: alternate-reverse; }
+
+/* Видео после кристалла (intro-video.js): лежит под небом заставки — небо тает
+   во время полёта, и кристалл садится на кристаллы первого кадра. Кадр
+   ставит скрипт (известно, где на экране кристаллы); видео 9:16 на широком
+   экране — колонкой, края кадра растворяются в небе того же цвета */
+.gm-vid { position: absolute; inset: 0; overflow: hidden; background: var(--sky); visibility: hidden; }
+.gm-vid.is-on { visibility: visible; }
+.gm-vid__frame { position: absolute; left: 0; top: 0; }
+.gm-vid__poster, .gm-vid__clean, .gm-vid__video { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
+/* в полёте — кадр без кристаллов над головами; кристалл сел — настоящий первый кадр */
+.gm-vid.is-landed .gm-vid__clean { visibility: hidden; }
+.gm-vid__video { opacity: 0; }
+.gm-vid.is-playing .gm-vid__video { opacity: 1; }
+.gm-vid__video::-webkit-media-controls { display: none !important; }
+.gm-vid__frame.is-band-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.gm-vid__frame.is-band-y {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%);
+  mask-image: linear-gradient(180deg, transparent, #000 10%);
+}
+/* кристалл сел — небо заставки больше не нужно (его сброс после кристалла не должен закрыть видео) */
+.gm-intro.is-video .gm-intro__sky { visibility: hidden; }
+/* видео тает в обложку */
+.gm-intro.is-out { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .8s ease, visibility 0s linear .8s; }
+/* тает с лёгким приближением — «входим» в приглашение (уменьшение показало бы края кадра) */
+.gm-vid { transform-origin: 50% 40%; }
+.gm-intro.is-out .gm-vid { transform: scale(1.06); transition: transform .8s cubic-bezier(.4, 0, .6, 1); }
 
 /* ============================================================
    2 — ДОРОГИЕ ГОСТИ · ФОТО В КРУГЕ · МЕСТО (макет: 2346–5717)
@@ -580,6 +611,19 @@ html.gm-crystal.gm-landed .gem--2.hero-in { animation-direction: alternate-rever
   color: var(--ink2);
   overflow-wrap: anywhere;
 }
+/* «Главные герои» (из «Создания семьи»): заголовок раздела, подпись к чертам
+   характера и «Стремление» под фото — в том же оформлении карточки */
+.cards__title { max-width: calc(1000 * var(--u)); margin: 0 auto calc(100 * var(--u)); }
+.card__cap {
+  padding: calc(30 * var(--u)) calc(44 * var(--u)) 0;
+  font-family: var(--f-text); font-weight: 700; font-size: calc(30 * var(--u)); line-height: 1.2;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); opacity: .8;
+}
+.card__cap:has(+ .card__tags:empty) { display: none; }
+.card__cap + .card__tags { padding-top: calc(16 * var(--u)); }
+.card__goal { display: grid; gap: calc(14 * var(--u)); padding: calc(34 * var(--u)) calc(44 * var(--u)) 0; }
+.card__goal .card__goal-v { justify-content: center; text-align: center; font-weight: 800; }
+.card__goal:has(.card__goal-v:empty) { display: none; }
 .card__body { display: flex; gap: calc(40 * var(--u)); padding: calc(40 * var(--u)) calc(44 * var(--u)) 0; }
 /* Фото в «пиксельной» двойной рамке, как в макете */
 .card__frame {
@@ -711,9 +755,30 @@ html.gm-crystal.gm-landed .gem--2.hero-in { animation-direction: alternate-rever
    6 — ПОЖЕЛАНИЯ ПО ПОДАРКАМ (макет: 2239–4608)
    ============================================================ */
 .wishes { --bg: linear-gradient(180deg, #ffb3e7 0%, #fde3de 55%, #fbfed8 100%); padding: calc(90 * var(--u)) calc(120 * var(--u)) calc(160 * var(--u)); text-align: center; }
-.wishes__cash { display: block; width: calc(317 * var(--u)); height: auto; margin: 0 auto; }
+.wishes__gem { display: block; width: calc(240 * var(--u)); height: auto; margin: 0 auto; }
 .wishes__title { max-width: calc(860 * var(--u)); margin: calc(80 * var(--u)) auto 0; }
-.wishes__text { max-width: calc(900 * var(--u)); margin-top: calc(110 * var(--u)); color: var(--navy); font-size: calc(46 * var(--u)); line-height: calc(70 * var(--u)); }
+/* Подсказки для гостей: каждая — окошко игры с номером-«уровнем» */
+.tips { display: grid; gap: calc(40 * var(--u)); max-width: calc(1040 * var(--u)); margin: calc(100 * var(--u)) auto 0; text-align: left; }
+.tips:empty { display: none; }
+.tip {
+  display: flex; align-items: center; gap: calc(34 * var(--u));
+  padding: calc(30 * var(--u)) calc(44 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u));
+  border: calc(5 * var(--u)) solid #fff;
+  border-radius: calc(36 * var(--u));
+  background: linear-gradient(180deg, #fff3fb 0%, #fff 100%);
+  box-shadow: 0 calc(14 * var(--u)) calc(30 * var(--u)) rgba(176, 71, 159, .18), inset 0 0 0 calc(3 * var(--u)) #f4b7e6;
+}
+.tip__n {
+  flex: none; display: flex; align-items: center; justify-content: center;
+  width: calc(100 * var(--u)); height: calc(100 * var(--u));
+  border: calc(4 * var(--u)) solid #fff;
+  border-radius: calc(26 * var(--u));
+  background: linear-gradient(180deg, #b0479f 0%, #8e3284 100%);
+  box-shadow: 0 calc(5 * var(--u)) 0 #6b2f6d;
+  font-family: var(--f-head); font-weight: 700; font-size: calc(46 * var(--u)); line-height: 1;
+  color: #fff;
+}
+.tip__t { min-width: 0; font-family: var(--f-text); font-weight: 600; font-size: calc(44 * var(--u)); line-height: calc(62 * var(--u)); color: var(--navy); overflow-wrap: anywhere; }
 .wishes__deco { position: relative; height: calc(780 * var(--u)); margin: calc(120 * var(--u)) calc(-120 * var(--u)) 0; }
 .wd { position: absolute; height: auto; }
 .wd--note { left: calc(206 * var(--u)); top: calc(20 * var(--u)); width: calc(263 * var(--u)); }

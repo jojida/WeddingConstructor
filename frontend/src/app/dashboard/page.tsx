@@ -7,7 +7,7 @@ import api from '@/lib/api';
 import { writeStorage } from '@/lib/browser-storage';
 import { useAuthStore } from '@/store/auth';
 import Navbar from '@/components/Navbar';
-import { TEMPLATES, guestsWord, hasRsvp } from '@/lib/constants';
+import { ALL_TEMPLATES, guestsWord, hasRsvp } from '@/lib/constants';
 import styles from './page.module.css';
 
 interface Invite {
@@ -29,7 +29,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
    Загрузки лежат на бэкенде, ассеты шаблонов — на этом же домене. */
 function coverUrl(invite: Invite): string {
   const raw = invite.coverPhoto
-    || TEMPLATES.find(t => t.id === invite.templateId)?.defaultCover
+    || ALL_TEMPLATES.find(t => t.id === invite.templateId)?.defaultCover
     || '';
   if (!raw) return '';
   if (/^https?:\/\//.test(raw) || raw.startsWith('/invite/')) return raw;

@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
       has: [{ type: 'host', value: 'www.weddingcraft.ru' }],
       destination: 'https://weddingcraft.ru/:path*',
       statusCode: 301,
+    }, {
+      // «Создание семьи» слит с «Новым уровнем» (HIDDEN_TEMPLATES в src/lib/constants.ts)
+      source: '/demo/family',
+      destination: '/demo/game',
+      statusCode: 301,
     }];
   },
   /* В разработке Next пропускает к себе только localhost. Для работы со

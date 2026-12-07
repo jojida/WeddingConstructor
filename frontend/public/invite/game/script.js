@@ -292,6 +292,20 @@
     });
   }
 
+  // Подсказки для гостей: каждая строка — карточка с номером, до шести; пусто — без списка
+  function applyTips(value) {
+    if (typeof value !== 'string') return;
+    var box = document.querySelector('[data-edit="tips"]');
+    if (!box || box.getAttribute('data-sig') === value) return;
+    box.setAttribute('data-sig', value);
+    var shown = !!box.querySelector('.tip.in');
+    var list = value.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 6);
+    box.innerHTML = list.map(function (t, i) {
+      return '<li class="tip rv' + (shown ? ' in' : '') + '"><span class="tip__n" aria-hidden="true">' + (i + 1) + '</span><span class="tip__t">' + escapeHtml(t) + '</span></li>';
+    }).join('');
+    observeReveal(box);
+  }
+
   // Бегущая строка: текст повторяется, пока не заполнит две ширины окна
   function applyTicker(value) {
     var track = document.getElementById('ticker');
@@ -708,6 +722,92 @@
      вокруг. */
   var CRYSTAL = { el: null, ctl: null };
 
+  /* ─── Видео после кристалла (intro-video.js) ──────────
+     Кристалл садится на кристаллы над головами пары в первом кадре видео,
+     видео играет и тает в обложку. Видео — своё у пары (customData.introVideo:
+     «Оживить персонажей» на «Максимуме») или образец, пока на обложке пара по
+     умолчанию. Что показывать, решают первые данные страницы (wc:data) — их
+     ждём не дольше 1,5 с; страница сама по себе (без них) — образец. */
+  var SAMPLE_VIDEO = {
+    portrait: { src: 'assets/intro-portrait.mp4', poster: 'assets/intro-start-portrait.webp', clean: 'assets/intro-clean-portrait.webp', w: 810, h: 1080,
+      gems: [[220, 56, 68, 132], [388, 144, 65, 128]], pos: [0.52, 0.5], minVis: 0.5 },
+    wide: { src: 'assets/intro-wide.mp4', poster: 'assets/intro-start-wide.webp', clean: 'assets/intro-clean-wide.webp', w: 1600, h: 900,
+      gems: [[687, 46, 57, 112], [827, 120, 54, 106]], pos: [0.5, 0.5], minVis: 0.5 }
+  };
+  var VIDEO = { want: 'sample', st: null, on: false, off: false, ending: false, seen: null };
+  var dataSeen = new Promise(function (res) {
+    VIDEO.seen = res;
+    if (!window.parent || window.parent === window) res();
+    setTimeout(res, 1500);
+  });
+
+  // Адрес видео/кадра пары: свои загрузки (/uploads/… — с сервера API) или https
+  function mediaUrl(u) {
+    if (typeof u !== 'string' || !u || /[<>"\s\\]/.test(u)) return '';
+    if (/^https:\/\//i.test(u)) return u;
+    if (u.charAt(0) === '/' && u.charAt(1) !== '/') return u.indexOf('/invite/') === 0 ? u : (STATE.apiBase || '') + u;
+    return '';
+  }
+  function videoFromData(v) {
+    if (!v || typeof v !== 'object') return null;
+    var src = mediaUrl(v.src), poster = mediaUrl(v.poster), clean = mediaUrl(v.clean), w = +v.w, h = +v.h;
+    var gems = Array.isArray(v.gems) ? v.gems.filter(function (g) {
+      return Array.isArray(g) && g.length === 4 && g.every(function (n) { return typeof n === 'number' && isFinite(n); });
+    }).slice(0, 2) : [];
+    if (!src || !poster || !(w > 0) || !(h > 0) || !gems.length) return null;
+    // кадр 9:16 на небе обложки: обрезаем низ, а не кристаллы над головами
+    return { src: src, poster: poster, clean: clean, w: w, h: h, gems: gems, pos: [0.5, 0.35], minVis: 0.72 };
+  }
+  function noteVideo(d) {
+    var own = videoFromData(d.introVideo);
+    var cover = typeof d.coverPhoto === 'string' ? d.coverPhoto.trim() : '';
+    VIDEO.want = own || (!cover || cover.indexOf('/invite/game/') === 0 ? 'sample' : null);
+    // в редакторе — кадр заранее в кэше: кнопка показа сразу с видео
+    if (EDITING && own) { [own.poster, own.clean].forEach(function (u) { if (u) { var im = new Image(); im.src = u; } }); }
+    if (VIDEO.seen) VIDEO.seen();
+  }
+
+  function makeStage() {
+    if (VIDEO.st) VIDEO.st.destroy();
+    VIDEO.st = null;
+    var cfg = VIDEO.want;
+    if (!cfg || VIDEO.off || REDUCED || !window.WCIntroVideo || !CRYSTAL.el) return null;
+    if (cfg === 'sample') {
+      var r = CRYSTAL.el.getBoundingClientRect();
+      cfg = (r.width || window.innerWidth) >= (r.height || window.innerHeight) ? SAMPLE_VIDEO.wide : SAMPLE_VIDEO.portrait;
+    }
+    VIDEO.st = window.WCIntroVideo.stage(CRYSTAL.el, cfg);
+    return VIDEO.st;
+  }
+  // Гость: решаем по данным и готовим видео, пока кристалл вращается
+  function prepVideo() {
+    return dataSeen.then(function () { var st = makeStage(); return st ? st.ready : null; });
+  }
+  // Полёт начался: видео есть и первый кадр готов — небо тает уже над ним
+  function useVideo() {
+    var st = VIDEO.st;
+    if (!st || VIDEO.off || !VIDEO.want || !st.posterOk) { dropVideo(); return false; }
+    VIDEO.on = true;
+    st.show();
+    return true;
+  }
+  function dropVideo() {
+    if (VIDEO.st) VIDEO.st.destroy();
+    VIDEO.st = null;
+    VIDEO.on = false;
+    if (CRYSTAL.el) CRYSTAL.el.classList.remove('is-video', 'is-out');
+  }
+  function crystalTargets() { return VIDEO.on && VIDEO.st ? VIDEO.st.targets() : gemTargets(); }
+  // Видео кончилось (или гость коснулся экрана) — тает, под ним собирается обложка
+  function endVideo() {
+    if (VIDEO.ending) return;
+    VIDEO.ending = true;
+    ROOT.classList.remove('gm-crystal');      // кристаллы обложки — обычным падением сверху
+    startHero();
+    if (CRYSTAL.el) CRYSTAL.el.classList.add('is-out');
+    setTimeout(function () { VIDEO.ending = false; dropVideo(); dropIntro(); }, 820);
+  }
+
   // Куда садятся копии кристалла: картинки кристаллов обложки
   function gemTargets() {
     return Array.prototype.map.call(document.querySelectorAll('.gem--1 img, .gem--2 img'), function (img) {
@@ -727,13 +827,21 @@
   function playCrystal() {
     var ctl = window.WCCrystal.intro(CRYSTAL.el, {
       mode: REDUCED ? 'reduced' : 'guest',
-      ready: coverReady(),
-      targets: gemTargets,
-      onFlight: function () { if (!REDUCED) startHero(); },
-      onLand: function () { ROOT.classList.add('gm-landed'); },
-      onDone: function () { CRYSTAL.ctl = null; dropIntro(); }
+      ready: REDUCED ? coverReady() : Promise.all([coverReady(), prepVideo()]),
+      targets: crystalTargets,
+      onFlight: function () { if (!REDUCED && !useVideo()) startHero(); },
+      onLand: function () {
+        if (VIDEO.on) { CRYSTAL.el.classList.add('is-video'); VIDEO.st.land(); }
+        else ROOT.classList.add('gm-landed');
+      },
+      onDone: function () {
+        CRYSTAL.ctl = null;
+        if (VIDEO.on && VIDEO.st) VIDEO.st.play(endVideo, true);
+        else dropIntro();
+      }
     });
     if (!ctl) {                                   // ни WebGL, ни canvas — сразу обложка
+      dropVideo();
       dropIntro();
       ROOT.classList.add('gm-landed');
       if (!REDUCED) coverReady().then(startHero);
@@ -742,26 +850,54 @@
     CRYSTAL.ctl = ctl;
   }
 
-  // Редактор: тот же показ слоем на обложке; обложка под ним — в начало
+  // Редактор: тот же показ слоем на обложке (с видео, если оно есть); обложка
+  // под ним — в начало
   function previewCrystal(done) {
     var ip = window.WCIntroPreview;
     if (CRYSTAL.ctl) CRYSTAL.ctl.stop();
+    CRYSTAL.ctl = null;
+    dropVideo();
     ROOT.classList.add('no-anim', 'gm-crystal');
     ROOT.classList.remove('hero-go', 'gm-landed');
     void ROOT.offsetWidth;
     ip.show(true);
-    CRYSTAL.ctl = window.WCCrystal.intro(CRYSTAL.el, {
-      mode: 'editor',
-      targets: gemTargets,
-      onFlight: function () { ROOT.classList.remove('no-anim'); void ROOT.offsetWidth; startHero(); },
-      onLand: function () { ROOT.classList.add('gm-landed'); },
-      onDone: function () { CRYSTAL.ctl = null; ip.show(false); done(); }
-    });
-    if (!CRYSTAL.ctl) {
-      ip.show(false);
-      ROOT.classList.add('gm-landed');
-      replayHero(done);
-    }
+    var build = function () { ROOT.classList.remove('no-anim'); void ROOT.offsetWidth; startHero(); };
+    var close = function () { CRYSTAL.ctl = null; dropVideo(); ip.show(false); done(); };
+    var melt = function () {
+      if (VIDEO.ending) return;
+      VIDEO.ending = true;
+      ROOT.classList.remove('gm-crystal');
+      build();
+      CRYSTAL.el.classList.add('is-out');
+      setTimeout(function () { VIDEO.ending = false; close(); }, 820);
+    };
+    var go = function () {
+      CRYSTAL.ctl = window.WCCrystal.intro(CRYSTAL.el, {
+        mode: 'editor',
+        targets: crystalTargets,
+        onFlight: function () { if (!useVideo()) build(); },
+        onLand: function () {
+          if (VIDEO.on) { CRYSTAL.el.classList.add('is-video'); VIDEO.st.land(); }
+          else ROOT.classList.add('gm-landed');
+        },
+        onDone: function () {
+          CRYSTAL.ctl = null;
+          if (VIDEO.on && VIDEO.st) VIDEO.st.play(melt, false);
+          else close();
+        }
+      });
+      if (!CRYSTAL.ctl) {
+        dropVideo();
+        ip.show(false);
+        ROOT.classList.add('gm-landed');
+        replayHero(done);
+      }
+    };
+    // первый кадр видео — до старта кристалла (обычно уже в кэше), не дольше 1,5 с
+    var st = makeStage();
+    if (st && !st.posterOk) {
+      Promise.race([st.posterReady, new Promise(function (res) { setTimeout(res, 1500); })]).then(go);
+    } else go();
   }
   // Редактор выбрал раздел «Заставка» — кристалл на обложке медленно вращается
   function peekCrystal() {
@@ -811,15 +947,42 @@
   // С общим конвертом вместо кристалла WCEnvelope — его, не трогаем
   if (!(window.WCIntroChoice && window.WCIntroChoice.swapped)) window.WCEnvelope = {
     setEnabled: function (on) {
-      if (on || EDITING || !CRYSTAL.ctl) return;
-      CRYSTAL.ctl.finish();
+      if (on || EDITING) return;
+      VIDEO.off = true;
+      if (CRYSTAL.ctl) { CRYSTAL.ctl.finish(); return; }
+      if (VIDEO.on) { dropVideo(); ROOT.classList.add('gm-landed'); startHero(); dropIntro(); }
     }
   };
 
   /* ─── Применение данных ───────────────────────────── */
+  // Тексты по умолчанию до 07.12.26 (до слияния с «Созданием семьи»): черновики
+  // хранят их как есть — показываем новые. Свои тексты пары не трогаем.
+  // Тот же список — в src/lib/game-defaults.ts (поля редактора)
+  var OLD_DEFAULTS = {
+    wishTitle: ['Пожелания по подаркам', 'Подсказки для гостей'],
+    ticker: ['Любовь на максимум', 'Родственные души'],
+    brideTraits: ['Королева, Эффектная, Яркая', 'Романтик, Творческая, Весёлая'],
+    groomTraits: ['Брутальный, Надёжный, Красивый', 'Надёжный, Заботливый, Душа компании'],
+    brideStatLabel: ['Красота', 'Обаяние'],
+    groomStatLabel: ['Харизма', 'Романтика']
+  };
+  function freshDefaults(d) {
+    var out = null;
+    Object.keys(OLD_DEFAULTS).forEach(function (k) {
+      if (d[k] !== OLD_DEFAULTS[k][0]) return;
+      out = out || Object.assign({}, d);
+      out[k] = OLD_DEFAULTS[k][1];
+      // «Красота: 100%» → «Обаяние: 10/10» — значение меняем вместе с подписью
+      var v = k.replace('Label', 'Value');
+      if (v !== k && d[v] === '100%') out[v] = '10/10';
+    });
+    return out || d;
+  }
+
   function applyData(d) {
     if (window.WCSections) WCSections.apply(d);
     if (!d) return;
+    d = freshDefaults(d);
     if (typeof d.apiBase === 'string') STATE.apiBase = d.apiBase;
     if (typeof d.slug === 'string' && d.slug) STATE.slug = d.slug;
     if (typeof d.guestToken === 'string' && d.guestToken) STATE.guestToken = d.guestToken;
@@ -854,6 +1017,7 @@
     setParagraphs('meetText', d.meetText);
     setOptText('collageTitle', d.collageTitle);
 
+    setOptText('coupleTitle', d.coupleTitle);
     setOptText('brideHead', d.brideHead);
     setOptText('groomHead', d.groomHead);
     applyTraits('brideTraits', d.brideTraits);
@@ -866,6 +1030,8 @@
     setOptText('groomStatValue', d.groomStatValue);
     applyMeter('brideStatValue');
     applyMeter('groomStatValue');
+    setOptText('brideGoal', d.brideGoal);
+    setOptText('groomGoal', d.groomGoal);
     if (typeof d.ticker === 'string') applyTicker(d.ticker);
 
     setRichText('menuTitle', d.menuTitle);
@@ -876,8 +1042,8 @@
     setParagraphs('detailsText', d.detailsText);
     setOptText('moodTime', d.moodTime);
 
-    setRichText('wishTitle', d.wishTitle);
-    setParagraphs('story', d.story);
+    setOptText('wishTitle', d.wishTitle);
+    applyTips(d.tips);
     setRichText('programTitle', d.programTitle);
 
     setOptText('funTitle', d.funTitle);
@@ -930,7 +1096,7 @@
   window.addEventListener('message', function (e) {
     if (e.origin !== window.location.origin || e.source !== window.parent) return;
     var msg = e.data;
-    if (msg && msg.type === 'wc:data' && msg.payload) applyData(msg.payload);
+    if (msg && msg.type === 'wc:data' && msg.payload) { applyData(msg.payload); noteVideo(msg.payload); }
   });
 
   function init() {

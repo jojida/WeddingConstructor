@@ -172,11 +172,11 @@ const HANDMADE_TEMPLATES = [
   {
     id: 'game',
     name: 'Новый уровень',
-    description: 'Свадьба в стиле любимой компьютерной игры: имена неоном, кристаллы, пара персонажами, карточки жениха и невесты и «облачка» с картинками.',
-    tags: ['Игра', 'Яркий', 'Неон', 'Персонажи', 'Анимация'],
+    description: 'Свадьба в стиле любимой компьютерной игры: кристалл раздваивается над парой персонажей, и видео превращает их в жениха и невесту. Имена неоном, карточки героев с чертами характера и стремлением, подсказки для гостей.',
+    tags: ['Игра', 'Видео', 'Персонажи', 'Неон', 'Анимация'],
     colors: ['#94b9ff', '#12ffff', '#ff01a1'],
     preview: '/invite/game/assets/preview.jpg',
-    defaultCover: '/invite/game/assets/couple.webp',
+    defaultCover: '/invite/game/assets/couple-wedding.webp',
     defaultGallery: [] as string[],
     sampleBride: 'Алиса',
     sampleGroom: 'Максим',
@@ -362,10 +362,11 @@ const HANDMADE_TEMPLATES = [
    уровень» поменяли местами: «Айвори» третьим, «Новый уровень» шестым.
    03.12.26 по просьбе владельца «Бархат» поднят пятым, сразу за «Фотобудкой».
    04.12.26 новый «Создание семьи» (видео-заставка владельца) — сразу за «Новым
-   уровнем», той же «игровой» темы; места выше не трогали.
+   уровнем», той же «игровой» темы; места выше не трогали. 07.12.26 он слит
+   с «Новым уровнем» и из каталога убран (HIDDEN_TEMPLATES).
    Шаблон не из списка (новый, из «Верстака») встаёт в конец. */
 const CATALOG_ORDER = [
-  'tenderness', 'powder', 'ivory', 'photobooth', 'velvet', 'strawberry', 'game', 'family', 'vitrage', 'calla', 'forest', 'garden-evening',
+  'tenderness', 'powder', 'ivory', 'photobooth', 'velvet', 'strawberry', 'game', 'vitrage', 'calla', 'forest', 'garden-evening',
   'sketch', 'vadimdarya', 'mediterranean', 'turquoise', 'garden-arch', 'angels', 'floral',
 ];
 const catalogRank = (id: string) => {
@@ -373,10 +374,22 @@ const catalogRank = (id: string) => {
   return i < 0 ? CATALOG_ORDER.length : i;
 };
 
-export const TEMPLATES = [
+/* Шаблоны вне каталога и выбора: сайты на них работают, новые не создаются —
+   новый сайт по ссылке ?template=<скрытый> получает шаблон-замену. «Создание
+   семьи» 07.12.26 слит с «Новым уровнем»: его видео стало заставкой «Нового
+   уровня», карточки героев и подсказки гостям — разделами; /demo/family ведёт на
+   /demo/game (next.config.ts). */
+export const HIDDEN_TEMPLATES: Record<string, string> = { family: 'game' };
+/** Шаблон нового сайта: скрытый заменяется своим преемником */
+export const templateForNewSite = (id: string) => HIDDEN_TEMPLATES[id] || id;
+
+/** Все шаблоны, со скрытыми, — для поиска по id: сайт на скрытом шаблоне работает */
+export const ALL_TEMPLATES = [
   ...HANDMADE_TEMPLATES.filter((t) => !STUDIO_TEMPLATES.some((s) => s.id === t.id)),
   ...STUDIO_TEMPLATES,
 ].sort((a, b) => catalogRank(a.id) - catalogRank(b.id));
+/** Каталог и выбор шаблона */
+export const TEMPLATES = ALL_TEMPLATES.filter((t) => !(t.id in HIDDEN_TEMPLATES));
 
 export const _TEMPLATES_LEGACY = [
   {
@@ -702,7 +715,7 @@ const OWN_INTRO: Record<string, { value?: UniversalIntro; label: string; color?:
   powder:           { label: 'Анимация обложки', color: 'linear-gradient(160deg, #f6e4dd, #d8b3a7)' },
   strawberry:       { label: 'Анимация обложки', color: 'linear-gradient(160deg, #fde9ec, #e46a7c)' },
   turquoise:        { label: 'Анимация обложки', color: 'linear-gradient(160deg, #e3f2f1, #3aa7a1)' },
-  game:             { label: 'Вращающийся кристалл', color: 'linear-gradient(160deg, #94b9ff, #ccfed8)' },
+  game:             { label: 'Кристалл и видео', color: 'linear-gradient(160deg, #94b9ff, #ccfed8)' },
   family:           { label: 'Видео-заставка',  color: 'linear-gradient(160deg, #79a7d6, #b0ddcf)' },
   velvet:           { label: 'Анимация обложки', color: 'linear-gradient(160deg, #6a1e2b, #2a0b12)' },
   tenderness:       { value: 'slide', label: INTRO_LABELS.slide },
@@ -1615,19 +1628,22 @@ const HANDMADE_TEMPLATE_FIELDS: Record<string, TemplateSection[]> = {
     {
       title: 'Жених и невеста', icon: '💑',
       fields: [
+        { id: 'coupleTitle',    type: 'text',  label: 'Заголовок', hint: 'Пусто — без заголовка', scope: 'custom', maxLength: 28 },
         { id: 'bridePhoto',     type: 'image', label: 'Невеста: фото', hint: 'Лучше вертикальное', scope: 'custom' },
         { id: 'brideHead',      type: 'text',  label: 'Невеста: надпись в шапке карточки', hint: 'Пусто — без надписи', scope: 'custom', maxLength: 20 },
-        { id: 'brideTraits',    type: 'text',  label: 'Невеста: черты через запятую', hint: 'До трёх, например: Королева, Эффектная, Яркая', scope: 'custom', maxLength: 60 },
+        { id: 'brideTraits',    type: 'text',  label: 'Невеста: черты характера через запятую', hint: 'До четырёх, например: Романтик, Творческая, Весёлая', scope: 'custom', maxLength: 60 },
         { id: 'brideStatus',    type: 'text',  label: 'Невеста: статус', scope: 'custom', maxLength: 18 },
-        { id: 'brideStatLabel', type: 'text',  label: 'Невеста: характеристика', hint: 'Например: Красота', scope: 'custom', maxLength: 14 },
-        { id: 'brideStatValue', type: 'text',  label: 'Невеста: значение', hint: 'Например: 100% — по нему заполняется полоска', scope: 'custom', maxLength: 10 },
+        { id: 'brideStatLabel', type: 'text',  label: 'Невеста: навык', hint: 'Например: Обаяние', scope: 'custom', maxLength: 14 },
+        { id: 'brideStatValue', type: 'text',  label: 'Невеста: уровень навыка', hint: 'Например: 10/10 или 100% — по нему заполняется полоска', scope: 'custom', maxLength: 10 },
+        { id: 'brideGoal',      type: 'text',  label: 'Невеста: стремление', hint: 'Пусто — без строки', scope: 'custom', maxLength: 40 },
         { id: 'ticker',         type: 'text',  label: 'Бегущая строка между карточками', hint: 'Пусто — без строки', scope: 'custom', maxLength: 40 },
         { id: 'groomPhoto',     type: 'image', label: 'Жених: фото', hint: 'Лучше вертикальное', scope: 'custom' },
         { id: 'groomHead',      type: 'text',  label: 'Жених: надпись в шапке карточки', hint: 'Пусто — без надписи', scope: 'custom', maxLength: 20 },
-        { id: 'groomTraits',    type: 'text',  label: 'Жених: черты через запятую', hint: 'До трёх, например: Брутальный, Надёжный, Красивый', scope: 'custom', maxLength: 60 },
+        { id: 'groomTraits',    type: 'text',  label: 'Жених: черты характера через запятую', hint: 'До четырёх, например: Надёжный, Заботливый, Душа компании', scope: 'custom', maxLength: 60 },
         { id: 'groomStatus',    type: 'text',  label: 'Жених: статус', scope: 'custom', maxLength: 18 },
-        { id: 'groomStatLabel', type: 'text',  label: 'Жених: характеристика', hint: 'Например: Харизма', scope: 'custom', maxLength: 14 },
-        { id: 'groomStatValue', type: 'text',  label: 'Жених: значение', hint: 'Например: 100% — по нему заполняется полоска', scope: 'custom', maxLength: 10 },
+        { id: 'groomStatLabel', type: 'text',  label: 'Жених: навык', hint: 'Например: Романтика', scope: 'custom', maxLength: 14 },
+        { id: 'groomStatValue', type: 'text',  label: 'Жених: уровень навыка', hint: 'Например: 10/10 или 100% — по нему заполняется полоска', scope: 'custom', maxLength: 10 },
+        { id: 'groomGoal',      type: 'text',  label: 'Жених: стремление', hint: 'Пусто — без строки', scope: 'custom', maxLength: 40 },
       ],
     },
     {
@@ -1648,10 +1664,10 @@ const HANDMADE_TEMPLATE_FIELDS: Record<string, TemplateSection[]> = {
       ],
     },
     {
-      title: 'Пожелания', icon: '💌',
+      title: 'Подсказки для гостей', icon: '💡',
       fields: [
-        { id: 'wishTitle', type: 'text',     label: 'Заголовок', scope: 'custom', maxLength: 30 },
-        { id: 'story',     type: 'textarea', label: 'Пожелания по подаркам (абзацы с новой строки)', scope: 'data', maxLength: 320 },
+        { id: 'wishTitle', type: 'text',     label: 'Заголовок', hint: 'Пусто — без заголовка', scope: 'custom', maxLength: 30 },
+        { id: 'tips',      type: 'textarea', label: 'Подсказки', hint: 'Каждая строка — отдельная карточка, до шести', scope: 'custom', maxLength: 420 },
       ],
     },
     {
@@ -2725,7 +2741,7 @@ function withSectionControls(templateId: string, sections: TemplateSection[]): T
     'Фото в рамке': templateId === 'floral' ? 'closing' : 'photos',
     'Фото в рамке (приветствие)': 'photos', 'Место проведения': 'venue', 'Локация': 'venue',
     'Программа дня': 'schedule', 'Расписание': 'schedule', 'Дресс-код': 'dresscode',
-    'Пожелания': 'wishes', 'Пожелания и детали': 'wishes', 'Анкета гостя': 'rsvp',
+    'Пожелания': 'wishes', 'Пожелания и детали': 'wishes', 'Подсказки для гостей': 'wishes', 'Анкета гостя': 'rsvp',
     'Организатор': 'organizer', 'Завершение': 'closing', 'Финальное фото': 'closing',
     'Фотоколлаж': 'closing', 'Музыка': 'music',
     'Детали праздника': 'forecast', 'Наш вечер': 'menu', 'Меню': 'menu',
@@ -3017,19 +3033,22 @@ const HANDMADE_TEMPLATE_DEFAULTS: Record<string, TemplateDefaults> = {
       collage5:       '/invite/game/assets/c5.jpg',
       collage6:       '/invite/game/assets/c6.jpg',
       collage7:       '/invite/game/assets/c7.jpg',
+      coupleTitle:    'Главные герои',
       bridePhoto:     '/invite/game/assets/bride.jpg',
       brideHead:      'Счастье +100',
-      brideTraits:    'Королева, Эффектная, Яркая',
+      brideTraits:    'Романтик, Творческая, Весёлая',
       brideStatus:    'Невеста',
-      brideStatLabel: 'Красота',
-      brideStatValue: '100%',
-      ticker:         'Любовь на максимум',
+      brideStatLabel: 'Обаяние',
+      brideStatValue: '10/10',
+      brideGoal:      'Самая красивая свадьба',
+      ticker:         'Родственные души',
       groomPhoto:     '/invite/game/assets/groom.jpg',
       groomHead:      'Счастье +100',
-      groomTraits:    'Брутальный, Надёжный, Красивый',
+      groomTraits:    'Надёжный, Заботливый, Душа компании',
       groomStatus:    'Жених',
-      groomStatLabel: 'Харизма',
-      groomStatValue: '100%',
+      groomStatLabel: 'Романтика',
+      groomStatValue: '10/10',
+      groomGoal:      'Сделать её счастливой',
       menuTitle:      'Меню',
       menuText:       'Меню у нас — на любой вкус! Если есть любимые блюда или что-то нельзя — дайте знать заранее. После подтверждения всё будет по красоте: пройдёте короткий опросик и выберете, что поесть и что попить.',
       moodHead:       'Радость +10',
@@ -3037,7 +3056,11 @@ const HANDMADE_TEMPLATE_DEFAULTS: Record<string, TemplateDefaults> = {
       moodNote:       '(от приглашения на праздник)',
       detailsText:    'Вкусная еда, любимая музыка и танцы до утра заметно поднимают настроение всем гостям. Не забудьте удобную обувь!',
       moodTime:       'Весь вечер',
-      wishTitle:      'Пожелания по подаркам',
+      wishTitle:      'Подсказки для гостей',
+      tips:
+        'Удобная обувь даёт +10 к танцам — танцевать будем до последней песни\n' +
+        'Самое трогательное случится в первые минуты — приходите чуть заранее\n' +
+        'Отмечайте нас на фото — соберём все кадры в семейный альбом',
       programTitle:   'Свадебное расписание',
       funTitle:       'Максимум эмоций!',
       funText:        '«Горько!» — кричать обязательно! Чем громче, тем веселее. Мы за поцелуи, смех и настоящий праздник! Так что не молчите — поддержите атмосферу!',

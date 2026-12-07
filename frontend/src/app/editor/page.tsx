@@ -16,8 +16,9 @@ import { isPlanSectionLocked, rsvpVisibleLimit } from '@/lib/plans';
 import { isSectionEnabled } from '@/lib/section-visibility';
 import { withSketchDemoPhotos } from '@/lib/sketch-demo-photos';
 import { withSketchLocation } from '@/lib/sketch-location';
+import { withGameDefaults } from '@/lib/game-defaults';
 import { useAuthStore } from '@/store/auth';
-import { TEMPLATES, TEMPLATE_FIELDS, TEMPLATE_DEFAULTS, ICON_SETS, BUILTIN_GALLERY, RSVP_QUESTIONS, PLANS, TemplateField, TemplateSection, ScheduleItem, DrinkOption, ChatMessage, templateCustomDefaults, templateMusic, musicLibraryFor, musicTrackByUrl } from '@/lib/constants';
+import { TEMPLATES, ALL_TEMPLATES, templateForNewSite, TEMPLATE_FIELDS, TEMPLATE_DEFAULTS, ICON_SETS, BUILTIN_GALLERY, RSVP_QUESTIONS, PLANS, TemplateField, TemplateSection, ScheduleItem, DrinkOption, ChatMessage, templateCustomDefaults, templateMusic, musicLibraryFor, musicTrackByUrl } from '@/lib/constants';
 import TemplatePreview from '@/components/TemplatePreview';
 import { reachGoal, GOAL } from '@/lib/metrika';
 import { ownPlace, quotePlace } from '@/lib/own-place';
@@ -147,7 +148,8 @@ function EditorContent() {
   const router        = useRouter();
   const { user, loading: authLoading } = useAuthStore();
 
-  const templateIdFromUrl = searchParams.get('template') || 'vadimdarya';
+  // Скрытый шаблон (HIDDEN_TEMPLATES) новому сайту не достаётся — его преемник
+  const templateIdFromUrl = templateForNewSite(searchParams.get('template') || 'vadimdarya');
   const idFromUrl         = searchParams.get('id');
 
   const [step,          setStep]          = useState<'setup' | 'editor'>(idFromUrl ? 'editor' : 'setup');
@@ -180,7 +182,7 @@ function EditorContent() {
   const dressPhotoRef      = useRef<HTMLInputElement>(null);
   const pendingSetupRef    = useRef<Partial<InviteData> | null>(null);
 
-  const template = TEMPLATES.find(t => t.id === data.templateId) || TEMPLATES[0];
+  const template = ALL_TEMPLATES.find(t => t.id === data.templateId) || TEMPLATES[0];
   const apiBase  = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
   // Опубликованный сайт правится как обычно — разница только в том, что
   // изменения тут же видят гости, о чём предупреждает полоса над редактором.
@@ -314,7 +316,7 @@ function EditorContent() {
     goalSentRef.current = true;
     reachGoal(GOAL.editorOpen, {
       template: idFromUrl ? 'уже созданное приглашение'
-        : TEMPLATES.find(t => t.id === templateIdFromUrl)?.name || templateIdFromUrl,
+        : ALL_TEMPLATES.find(t => t.id === templateIdFromUrl)?.name || templateIdFromUrl,
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -515,8 +517,10 @@ function EditorContent() {
       // возвращается. Опубликованным сайтам музыку сами не добавляем.
       const published = prev.status === 'paid' || prev.status === 'published';
       const cd = prev.templateId === 'sketch' && !published ? withSketchDemoPhotos(currentCd) : currentCd;
-      // «Скетч»: место из первого шага — в поле «Место проведения», а не внутри текста
-      const fixLocation = (d: InviteData) => (prev.templateId === 'sketch' && !published ? withSketchLocation(d) : d);
+      // «Скетч»: место из первого шага — в поле «Место проведения», а не внутри текста.
+      // «Новый уровень»: прежние тексты по умолчанию — на новые (сайт их уже показывает)
+      const fixLegacy = (d: InviteData) => (prev.templateId === 'sketch' && !published ? withSketchLocation(d)
+        : prev.templateId === 'game' ? withGameDefaults(d) : d);
       const seedMusic = () => prev.musicUrl || (published ? '' : templateMusic(prev.templateId));
       if (cd.__seededTemplate === prev.templateId) {
         let next = cd === currentCd ? prev : { ...prev, customData: cd };
@@ -529,7 +533,7 @@ function EditorContent() {
         if (!cd.__musicSeeded) {
           next = { ...next, musicUrl: seedMusic(), customData: { ...cd, __musicSeeded: true } };
         }
-        return fixLocation(next);
+        return fixLegacy(next);
       }
       // wasOther — данные пришли от ДРУГОГО шаблона → сбрасываем на дефолты текущего
       const wasOther = !!cd.__seededTemplate && cd.__seededTemplate !== prev.templateId;
@@ -557,7 +561,7 @@ function EditorContent() {
       const musicUrl = !cd.__musicSeeded ? seedMusic()
         : (wasOther && prev.musicUrl === templateMusic(cd.__seededTemplate)) ? templateMusic(prev.templateId)
           : prev.musicUrl;
-      return fixLocation({
+      return fixLegacy({
         ...prev,
         musicUrl,
         inviteText: (!wasOther && prev.inviteText && prev.inviteText !== EMPTY.inviteText)

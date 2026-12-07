@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
-import { TEMPLATES, SITE_URL, VK_URL, YANDEX_REVIEWS_URL, LEGAL, PLANS, sampleWeddingDate, templateSampleDate } from '@/lib/constants';
+import { TEMPLATES, ALL_TEMPLATES, SITE_URL, VK_URL, YANDEX_REVIEWS_URL, LEGAL, PLANS, sampleWeddingDate, templateSampleDate } from '@/lib/constants';
 import { templateCardData } from '@/lib/template-card';
 import TemplateShowcase from '@/components/TemplateShowcase';
 import PrintInvitationsTeaser from '@/components/PrintInvitationsTeaser';
@@ -510,7 +510,7 @@ function ReviewsSection() {
 
         <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', justifyContent: 'center' }}>
           {reviews.map((r, i) => {
-            const template = TEMPLATES.find(t => t.id === r.templateId)?.name;
+            const template = ALL_TEMPLATES.find(t => t.id === r.templateId)?.name;
             return (
               <div key={`${r.names}-${i}`} style={card}>
                 <div style={{ color: '#c9a96e', fontSize: 15, letterSpacing: 2, marginBottom: 10 }} aria-label={`Оценка ${r.rating} из 5`}>

@@ -1,5 +1,5 @@
 import type { InviteData } from '@/components/TemplatePreview';
-import { TEMPLATES, TEMPLATE_DEFAULTS, templateSampleDate, templateCustomDefaults, demoMapPoint, templateMusic } from './constants';
+import { TEMPLATES, ALL_TEMPLATES, TEMPLATE_DEFAULTS, templateSampleDate, templateCustomDefaults, demoMapPoint, templateMusic } from './constants';
 
 /* Приглашение-пример шаблона: имена-образцы, тексты, фото, программа дня и
    мелодия из его дизайна. Его показывают живое демо (/demo/<id>) и превью на
@@ -30,7 +30,7 @@ const SAMPLE = {
 
 /** weddingDate — по умолчанию своя дата-пример шаблона (templateSampleDate). */
 export function demoInviteData(templateId: string, weddingDate?: string): InviteData {
-  const template = TEMPLATES.find(t => t.id === templateId) || TEMPLATES[0];
+  const template = ALL_TEMPLATES.find(t => t.id === templateId) || TEMPLATES[0];
   const tpl = template as typeof template & { sampleBride?: string; sampleGroom?: string };
   const date = weddingDate || templateSampleDate(template);
   /* Реальный контент шаблона (тексты, фото и расписание с НАСТОЯЩИМИ

@@ -150,7 +150,7 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
   const nfs = Math.min(140, 1040 / Math.max(bride.length * 0.55 + 0.32, groom.length * 0.55 + 2.6, 1));
   const [y, m, d] = (data.weddingDate || '').split('-').map(Number);
   const label = typeof custom.heroTitle === 'string' ? custom.heroTitle.trim() : 'Приглашаем на свадьбу';
-  const photo = !data.coverPhoto ? `${A}couple.webp`
+  const photo = !data.coverPhoto ? `${A}couple-wedding.webp`
     : data.coverPhoto.startsWith('/uploads') ? `${apiBase}${data.coverPhoto}` : data.coverPhoto;
   const neon: CSSProperties = {
     display: 'block', whiteSpace: 'nowrap',
@@ -201,10 +201,10 @@ export default function GameTemplate({ data, apiBase, fullPage, slug, editing }:
             {row(String(y))}
           </div>
         ) : null}
-        <img src={`${A}plumbob.webp`} alt="" style={abs(423, 769, { width: u(145), height: 'auto' })} />
-        <img src={`${A}plumbob.webp`} alt="" style={abs(804, 1012, { width: u(145), height: 'auto' })} />
-        <img src={photo} alt="" style={abs(222, 1139, {
-          width: u(909), height: u(1207), objectFit: 'contain', objectPosition: '50% 100%',
+        <img src={`${A}plumbob.webp`} alt="" style={abs(469, 896, { width: u(145), height: 'auto' })} />
+        <img src={`${A}plumbob.webp`} alt="" style={abs(677, 982, { width: u(145), height: 'auto' })} />
+        <img src={photo} alt="" style={abs(222, 1240, {
+          width: u(909), height: u(1106), objectFit: 'contain', objectPosition: '50% 100%',
           WebkitMaskImage: 'linear-gradient(180deg, #000 86%, transparent 100%)', maskImage: 'linear-gradient(180deg, #000 86%, transparent 100%)',
         })} />
       </div>

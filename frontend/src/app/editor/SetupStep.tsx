@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, X } from 'lucide-react';
 import TemplatePreview, { type InviteData as PreviewData } from '@/components/TemplatePreview';
-import { TEMPLATES } from '@/lib/constants';
+import { TEMPLATES, ALL_TEMPLATES } from '@/lib/constants';
 import { readPreviewNames } from '@/lib/preview-names';
 import { DEVICE_OPTIONS, DeviceSwitch, FullPreview, useMediaQuery, type FullPreviewMode, type PreviewDevice } from './PreviewDevice';
 import SitePreview from './SitePreview';
@@ -45,7 +45,7 @@ export default function SetupStep({ templateId, initialData, previewBase, apiBas
   /** Анкету открыли из редактора («Имена и дата»): крестик возвращает туда. Без него — к шаблонам */
   onClose?: () => void;
 }) {
-  const template = TEMPLATES.find(t => t.id === templateId) || TEMPLATES[0];
+  const template = ALL_TEMPLATES.find(t => t.id === templateId) || TEMPLATES[0];
   // Имена, вписанные в каталоге шаблонов (lib/preview-names.ts), — сразу в анкету:
   // человек уже видел их в приглашении, второй раз набирать незачем. Анкета
   // рисуется только в браузере (редактор сперва проверяет черновик), так что

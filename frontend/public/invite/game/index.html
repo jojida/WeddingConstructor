@@ -22,7 +22,7 @@
     })();
   </script>
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/google/80b935e653c6426a8780.woff2" crossorigin />
-  <link rel="preload" as="image" href="assets/couple.webp" />
+  <link rel="preload" as="image" href="assets/couple-wedding.webp" />
   <link rel="stylesheet" href="styles.css" />
   <noscript><style>
     .hero-in, .rv, .rv-soft, .rv-pop > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
@@ -37,9 +37,12 @@
   <script src="../assets/intro-choice.js"></script>
 
   <!-- ЗАСТАВКА «КРИСТАЛЛ»: объёмный кристалл вращается на небе обложки, потом
-       летит на место левого кристалла обложки, и обложка собирается вокруг
-       (crystal.js). Платная (intro=0 — нет), в редакторе — слой на обложке
-       по кнопке «▶ Посмотреть, как откроется» -->
+       раздваивается и садится на кристаллы над головами пары в первом кадре
+       видео; видео (пара превращается в жениха и невесту) тает в обложку
+       (crystal.js + intro-video.js). Видео — своё у пары («Оживить персонажей»,
+       «Максимум») или образец, пока на обложке пара по умолчанию; без видео
+       кристалл садится прямо на кристаллы обложки. Платная (intro=0 — нет),
+       в редакторе — слой на обложке по кнопке «▶ Посмотреть, как откроется» -->
   <div class="gm-intro" id="gmIntro" data-wc-section="envelope" aria-hidden="true">
     <div class="gm-intro__sky"></div>
   </div>
@@ -62,7 +65,7 @@
       <span class="gem gem--1 hero-in hero-in--gem"><img width="145" height="300" src="assets/plumbob.webp" alt="" /></span>
       <span class="gem gem--2 hero-in hero-in--gem2"><img width="145" height="300" src="assets/plumbob.webp" alt="" /></span>
       <div class="cover__photo hero-in hero-in--photo">
-        <img width="865" height="1180" src="assets/couple.webp" data-edit="coverPhoto" alt="Мы" fetchpriority="high" />
+        <img width="644" height="878" src="assets/couple-wedding.webp" data-edit="coverPhoto" alt="Мы" fetchpriority="high" />
       </div>
     </section>
 
@@ -130,25 +133,29 @@
       </div>
     </section>
 
-    <!-- 4 — НЕВЕСТА И ЖЕНИХ: карточки персонажей, между ними бегущая строка -->
+    <!-- 4 — ГЛАВНЫЕ ГЕРОИ: карточки персонажей (черты характера, стремление,
+         навык — из «Создания семьи»), между ними бегущая строка -->
     <section class="cards" id="couple" data-wc-section="couple" data-bottom="#c8f9dc">
       <svg class="wave wave--up" viewBox="0 0 1366 90" preserveAspectRatio="none" aria-hidden="true">
         <path class="wave__fill" d="M0 0H1366V84C1180 80 1050 62 930 32C850 16 760 10 683 10C600 10 520 16 440 32C320 58 180 80 0 84Z" />
         <path class="wave__line" d="M0 84C180 80 320 58 440 32C520 16 600 10 683 10C760 10 850 16 930 32C1050 62 1180 80 1366 84" />
       </svg>
+      <h2 class="hg hg--white cards__title rv" data-edit="coupleTitle">Главные герои</h2>
       <article class="card card--bride rv-soft">
         <header class="card__bar"><span class="card__head" data-edit="brideHead">Счастье +100</span><span class="card__btns" aria-hidden="true"><i>–</i><i>□</i><i>×</i></span></header>
-        <div class="card__tags" data-edit="brideTraits"><span>Королева</span><span>Эффектная</span><span>Яркая</span></div>
+        <p class="card__cap">Черты характера</p>
+        <div class="card__tags" data-edit="brideTraits"><span>Романтик</span><span>Творческая</span><span>Весёлая</span></div>
         <div class="card__body">
           <div class="card__frame"><img width="700" height="875" src="assets/bride.jpg" data-edit="bridePhoto" alt="Невеста" loading="lazy" decoding="async" /></div>
           <div class="card__info">
             <p class="card__lbl">Имя</p>
             <p class="card__field card__name" data-name="bride">Алиса</p>
             <p class="card__field"><span class="card__k">Статус:</span><span class="card__v" data-edit="brideStatus">Невеста</span></p>
-            <p class="card__field card__field--stat"><span class="card__k"><span data-edit="brideStatLabel">Красота</span>:</span><span class="card__v" data-edit="brideStatValue">100%</span></p>
+            <p class="card__field card__field--stat"><span class="card__k"><span data-edit="brideStatLabel">Обаяние</span>:</span><span class="card__v" data-edit="brideStatValue">10/10</span></p>
             <span class="card__meter" aria-hidden="true"><i data-meter="brideStatValue"></i></span>
           </div>
         </div>
+        <div class="card__goal"><p class="card__lbl">Стремление</p><p class="card__field card__goal-v" data-edit="brideGoal">Самая красивая свадьба</p></div>
         <footer class="card__foot">
           <button class="card__icon card__icon--star" type="button" aria-label="Звезда">★</button>
           <button class="card__icon card__icon--heart" type="button" aria-label="Сердце">♥</button>
@@ -157,22 +164,24 @@
       </article>
 
       <div class="ticker" aria-hidden="true">
-        <div class="ticker__track" id="ticker"><span data-edit="ticker">Любовь на максимум</span></div>
+        <div class="ticker__track" id="ticker"><span data-edit="ticker">Родственные души</span></div>
       </div>
 
       <article class="card card--groom rv-soft">
         <header class="card__bar"><span class="card__head" data-edit="groomHead">Счастье +100</span><span class="card__btns" aria-hidden="true"><i>–</i><i>□</i><i>×</i></span></header>
-        <div class="card__tags" data-edit="groomTraits"><span>Брутальный</span><span>Надёжный</span><span>Красивый</span></div>
+        <p class="card__cap">Черты характера</p>
+        <div class="card__tags" data-edit="groomTraits"><span>Надёжный</span><span>Заботливый</span><span>Душа компании</span></div>
         <div class="card__body">
           <div class="card__frame"><img width="700" height="875" src="assets/groom.jpg" data-edit="groomPhoto" alt="Жених" loading="lazy" decoding="async" /></div>
           <div class="card__info">
             <p class="card__lbl">Имя</p>
             <p class="card__field card__name" data-name="groom">Максим</p>
             <p class="card__field"><span class="card__k">Статус:</span><span class="card__v" data-edit="groomStatus">Жених</span></p>
-            <p class="card__field card__field--stat"><span class="card__k"><span data-edit="groomStatLabel">Харизма</span>:</span><span class="card__v" data-edit="groomStatValue">100%</span></p>
+            <p class="card__field card__field--stat"><span class="card__k"><span data-edit="groomStatLabel">Романтика</span>:</span><span class="card__v" data-edit="groomStatValue">10/10</span></p>
             <span class="card__meter" aria-hidden="true"><i data-meter="groomStatValue"></i></span>
           </div>
         </div>
+        <div class="card__goal"><p class="card__lbl">Стремление</p><p class="card__field card__goal-v" data-edit="groomGoal">Сделать её счастливой</p></div>
         <footer class="card__foot">
           <button class="card__icon card__icon--star" type="button" aria-label="Звезда">★</button>
           <button class="card__icon card__icon--heart" type="button" aria-label="Сердце">♥</button>
@@ -208,14 +217,16 @@
       </section>
     </div>
 
-    <!-- 6 — ПОЖЕЛАНИЯ ПО ПОДАРКАМ -->
+    <!-- 6 — ПОДСКАЗКИ ДЛЯ ГОСТЕЙ (из «Создания семьи»; раньше здесь были
+         пожелания по подаркам): каждая строка — карточка-окно игры -->
     <section class="wishes" id="wishes" data-wc-section="wishes" data-bottom="#fffbd6">
-      <img width="317" height="281" class="wishes__cash rv-soft" src="assets/st-cash.webp" alt="" loading="lazy" decoding="async" />
-      <h2 class="hg hg--white wishes__title rv" data-edit="wishTitle">Пожелания по подаркам</h2>
-      <div class="txt wishes__text rv" data-edit="story">
-        <p>Лучший подарок — видеть вас рядом в наш главный день.</p>
-        <p>Букеты — это мило, но мы боимся, что не успеем уделить им должного внимания. Зато бутылочка любимого вина или вклад в наши будущие путешествия и мечты попадут точно в цель.</p>
-      </div>
+      <img width="283" height="312" class="wishes__gem rv-soft" src="assets/st-plumbob.webp" alt="" loading="lazy" decoding="async" />
+      <h2 class="hg hg--white wishes__title rv" data-edit="wishTitle">Подсказки для гостей</h2>
+      <ul class="tips" data-edit="tips">
+        <li class="tip rv"><span class="tip__n" aria-hidden="true">1</span><span class="tip__t">Удобная обувь даёт +10 к танцам — танцевать будем до последней песни</span></li>
+        <li class="tip rv"><span class="tip__n" aria-hidden="true">2</span><span class="tip__t">Самое трогательное случится в первые минуты — приходите чуть заранее</span></li>
+        <li class="tip rv"><span class="tip__n" aria-hidden="true">3</span><span class="tip__t">Отмечайте нас на фото — соберём все кадры в семейный альбом</span></li>
+      </ul>
       <div class="wishes__deco" aria-hidden="true">
         <img width="263" height="195" class="wd wd--note" src="assets/st-note.webp" alt="" loading="lazy" decoding="async" />
         <img width="379" height="373" class="wd wd--palm" src="assets/bubble-palm.webp" alt="" loading="lazy" decoding="async" />
@@ -392,6 +403,7 @@
   <script src="../assets/brand.js"></script>
   <script src="../assets/track-marker.js"></script>
   <script src="crystal.js"></script>
+  <script src="intro-video.js"></script>
   <script src="script.js"></script>
   <!-- мягкая прокрутка колесом мыши (общий модуль) -->
   <script src="../assets/smooth-scroll.js"></script>
