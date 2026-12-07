@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
+import { Check } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
 import { TEMPLATES, ALL_TEMPLATES, SITE_URL, VK_URL, YANDEX_REVIEWS_URL, LEGAL, PLANS, sampleWeddingDate, templateSampleDate } from '@/lib/constants';
@@ -228,35 +229,43 @@ function Pricing() {
     <section id="pricing" className={styles.pricingSection}>
       <div className={styles.sectionInner}>
         <div className={styles.howHeader} data-animate>
-          <h2 className={styles.sectionTitle}>Простые и честные цены</h2>
+          <h2 className={styles.sectionTitle}>Простые и <em className={styles.pricingAccent}>честные</em> цены</h2>
           <p className={styles.howSubtitle}>
             Есть бесплатный тариф. Платные — без подписок и продлений.
           </p>
         </div>
 
         <div className={`${styles.pricingGrid} ${PLANS.length === 1 ? styles.pricingGridSingle : ''}`}>
-          {PLANS.map((plan, i) => (
-            <div key={i} className={`${styles.pricingCard} ${plan.popular ? styles.pricingCardPopular : ''}`} data-animate data-delay={String(i * 100)}>
-              {plan.popular && <div className={styles.popularBadge}>{plan.badge || 'Популярный'}</div>}
-              <div className={styles.planName}>{plan.name}</div>
-              <div className={styles.planPriceRow}>
-                <span className={styles.planCurrency}>₽</span>
-                <span className={styles.planPrice}>{plan.price.toLocaleString('ru-RU')}</span>
+          {PLANS.map((plan, i) => {
+            // Платный тариф начинается со строки «Всё из …» — она становится заголовком списка
+            const [first, ...rest] = plan.features;
+            const inherits = first.startsWith('Всё из');
+            const tone = plan.price === 0 ? 'free' : plan.popular ? 'popular' : 'max';
+            return (
+              <div key={plan.id} className={styles.pricingCard} data-tone={tone} data-animate data-delay={String(i * 100)}>
+                <span className={styles.planChip}>{plan.badge || 'Старт'}</span>
+                <h3 className={styles.planName}>{plan.name}</h3>
+                <p className={styles.planPrice}>
+                  {plan.price.toLocaleString('ru-RU')}<span className={styles.planCurrency}>&nbsp;₽</span>
+                </p>
+                <p className={styles.planPeriod}>{plan.period}</p>
+                <Link href="/templates" className={styles.planBtn}>
+                  {plan.price === 0 ? 'Начать бесплатно' : 'Создать приглашение'}
+                </Link>
+                <div className={styles.planIncl}>
+                  <p className={styles.planInclTitle}>{inherits ? `${first}, а также` : 'Что входит'}</p>
+                  <ul className={styles.planFeatures}>
+                    {(inherits ? rest : plan.features).map((f) => (
+                      <li key={f} className={styles.planFeature}>
+                        <Check className={styles.planCheck} size={16} strokeWidth={2.2} aria-hidden="true" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              <div className={styles.planPeriod}>{plan.period}</div>
-              <ul className={styles.planFeatures}>
-                {plan.features.map((f) => (
-                  <li key={f} className={styles.planFeature}>
-                    <span className={styles.planCheck}>✓</span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Link href="/templates" className={plan.popular ? styles.planBtnPrimary : styles.planBtnOutline}>
-                Начать
-              </Link>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <p className={styles.pricingNote} data-animate>

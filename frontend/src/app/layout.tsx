@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 // проброшены в CSS-переменные --font-* в globals.css. Подтягивают все субсеты,
 // включая кириллицу, через unicode-range.
 import "@fontsource-variable/playfair-display";
+// Курсив Playfair — названия тарифов на главной (без него браузер рисует ложный наклон)
+import "@fontsource-variable/playfair-display/wght-italic.css";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/raleway";
 import "@fontsource/great-vibes";

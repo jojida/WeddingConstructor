@@ -453,13 +453,15 @@
 
 /* ── Pricing ─────────────────────────────────────────────────────────────────── */
 .pricingSection { padding: 64px 0; }
-/* Три тарифа: сколько влезет по ширине — три, два или один.
-   Так не приходится держать по правилу на каждую ширину экрана. */
+.pricingSection .sectionTitle { text-wrap: balance; }
+/* «честные» — тем же курсивом и винным, что названия тарифов */
+.pricingAccent { font-style: italic; color: #5f1d2b; }
+/* Три тарифа в ряд, «Премиум» чуть шире; до 900px — столбиком */
 .pricingGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 20px;
-  max-width: 1020px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 22px;
+  max-width: 1140px;
   margin: 0 auto;
   align-items: stretch;
 }
@@ -477,80 +479,169 @@
   color: var(--on-surface-variant, #7d766c);
 }
 
+/* Карточки тарифов (12.26, по образцу владельца): у каждой свой материал —
+   тёплая бумага у «Бесплатного», шампань с искрами у «Премиума», холодная
+   карточка с голубым свечением у «Максимума». Тон задаёт data-tone: класс
+   карточки не меняется (на ней data-animate). Подъём при наведении не делаем:
+   transform карточки держит общий [data-animate]. */
 .pricingCard {
-  display: flex; flex-direction: column;
-  background: var(--surface-container-lowest);
-  border: 1px solid rgba(206,197,186,0.4);
-  border-radius: 20px;
-  padding: 36px 32px;
+  --ink: #5f1d2b;
+  --text: #4b3f38;
+  --muted: #6f625a;
+  --line: #ebe1d6;
+  --panel: rgba(255, 255, 255, 0.72);
+  --panel-line: #efe6dc;
+  --check: #5f1d2b;
   position: relative;
-  transition: transform 0.4s cubic-bezier(0.23,1,0.32,1), box-shadow 0.4s;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 30px 28px 28px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #fffcf8;
+  box-shadow: 0 24px 48px -34px rgba(74, 46, 26, 0.35);
 }
-.pricingCard:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(14,29,38,0.08); }
-.pricingCardPopular {
-  border-color: var(--secondary-dim);
-  box-shadow: 0 8px 40px rgba(124,84,84,0.12);
-  transform: scale(1.03);
+.pricingCard[data-tone='popular'] {
+  --ink: #2b1d17;
+  --text: #46372d;
+  --muted: #6a4a33;
+  --line: rgba(173, 125, 79, 0.35);
+  --panel: rgba(255, 252, 246, 0.62);
+  --panel-line: rgba(255, 255, 255, 0.8);
+  margin-top: -18px;
+  padding-top: 40px;
+  background: linear-gradient(168deg, #f8eddc 0%, #f1dfc6 55%, #ead3b5 100%);
+  box-shadow: 0 32px 60px -30px rgba(120, 78, 38, 0.45);
 }
-.pricingCardPopular:hover { transform: scale(1.03) translateY(-4px); }
-.popularBadge {
-  position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
-  padding: 6px 20px;
-  background: linear-gradient(135deg, var(--secondary-dim), var(--secondary));
-  border-radius: 50px;
-  color: #fff;
-  font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-  font-family: var(--font-inter);
-  white-space: nowrap;
-  box-shadow: 0 4px 16px rgba(124,84,84,0.3);
+.pricingCard[data-tone='max'] {
+  --ink: #1f2c47;
+  --text: #3a4560;
+  --muted: #55617a;
+  --line: #dfe6f1;
+  --panel: rgba(255, 255, 255, 0.78);
+  --panel-line: #e6ecf5;
+  --check: #2f4570;
+  background:
+    radial-gradient(85% 55% at 92% 0%, rgba(178, 204, 248, 0.75), rgba(178, 204, 248, 0) 70%),
+    #f6f8fc;
+  box-shadow: 0 24px 48px -34px rgba(31, 44, 71, 0.4);
+}
+/* Искры в «Премиуме»: три слоя точек медленно поднимаются; 240px — общее кратное
+   высот плиток (120, 80, 240), поэтому петля без рывка */
+.pricingCard[data-tone='popular']::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: calc(100% + 240px);
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.3px, transparent 2.2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 2.2px, transparent 3.2px);
+  background-size: 96px 120px, 150px 80px, 210px 240px;
+  background-position: 14px 22px, 70px 6px, 132px 96px;
+  animation: planDust 26s linear infinite;
+}
+@keyframes planDust { to { transform: translateY(-240px); } }
+
+.planChip {
+  display: inline-flex; align-items: center;
+  min-height: 26px; padding: 0 12px;
+  border: 1px solid #d8c8b8; border-radius: 999px;
+  color: #6b5448;
+  font-family: var(--font-inter); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
+}
+.pricingCard[data-tone='popular'] .planChip {
+  border: 0; color: #fff;
+  background: linear-gradient(135deg, #9d6b3e, #85572f);
+  box-shadow: 0 6px 14px -6px rgba(133, 87, 47, 0.6);
+}
+.pricingCard[data-tone='max'] .planChip {
+  border: 0; color: #fff;
+  background: linear-gradient(135deg, #2e3f62, #1f2c47);
 }
 .planName {
+  margin-top: 22px;
   font-family: var(--font-playfair);
-  font-size: 22px; font-weight: 500;
-  color: var(--on-surface);
-  text-align: center;
-  margin-bottom: 20px;
+  font-style: italic;
+  font-size: clamp(32px, 3.1vw, 42px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
-.planPriceRow { display: flex; align-items: flex-start; justify-content: center; gap: 4px; }
-.planCurrency { font-size: 22px; font-weight: 600; color: var(--primary); margin-top: 8px; font-family: var(--font-inter); }
 .planPrice {
-  font-family: var(--font-playfair);
-  font-size: 52px; font-weight: 400;
-  color: var(--primary);
-  line-height: 1;
+  margin-top: 16px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(52px, 5vw, 68px);
+  font-weight: 400;
+  line-height: 0.95;
+  font-variant-numeric: oldstyle-nums;
+  color: #5f1d2b;
 }
-.planPeriod { text-align: center; font-size: 13px; color: var(--on-surface-variant); margin: 6px 0 24px; font-family: var(--font-inter); }
-.planFeatures { list-style: none; margin-bottom: 28px; display: flex; flex-direction: column; gap: 12px; }
-.planFeature { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--on-surface-variant); font-family: var(--font-inter); }
-.planCheck {
-  width: 20px; height: 20px; border-radius: 50%;
-  background: var(--primary-container);
+/* старостильный ноль похож на букву «о» — у «0 ₽» цифры прописные */
+.pricingCard[data-tone='free'] .planPrice { font-variant-numeric: lining-nums; }
+/* Цена «Максимума» — холодный синий, в тон голубому свечению карточки */
+.pricingCard[data-tone='max'] .planPrice { color: #3a5283; }
+.planCurrency { font-size: 0.62em; }
+.planPeriod {
+  margin-top: 10px;
+  font-family: var(--font-inter); font-size: 13.5px; line-height: 1.45;
+  color: var(--muted);
+}
+.planBtn {
   display: flex; align-items: center; justify-content: center;
-  color: var(--primary); font-size: 11px; font-weight: 700;
-  flex-shrink: 0;
+  width: 100%; min-height: 54px; margin-top: 24px; padding: 0 20px;
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  color: var(--ink);
+  font-family: var(--font-inter); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
+  text-decoration: none;
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.25s;
 }
-.pricingCard > a { margin-top: auto; }
-.planBtnPrimary {
-  display: block; width: 100%; padding: 14px;
-  background: var(--charcoal); color: #fff;
-  border-radius: 50px; text-align: center;
-  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  text-decoration: none; font-family: var(--font-inter);
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 16px rgba(54,69,79,0.2);
+.planBtn:hover { background: var(--ink); color: #fff; }
+.planBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pricingCard[data-tone='popular'] .planBtn {
+  border-color: #5f1d2b; background: #5f1d2b; color: #fff;
+  box-shadow: 0 16px 30px -14px rgba(95, 29, 43, 0.65);
 }
-.planBtnPrimary:hover { opacity: 0.88; transform: translateY(-2px); }
-.planBtnOutline {
-  display: block; width: 100%; padding: 14px;
-  background: transparent;
-  border: 1.5px solid rgba(206,197,186,0.6);
-  color: var(--primary);
-  border-radius: 50px; text-align: center;
-  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  text-decoration: none; font-family: var(--font-inter);
-  transition: all 0.3s ease;
+.pricingCard[data-tone='popular'] .planBtn:hover { border-color: #4b1621; background: #4b1621; transform: translateY(-1px); }
+.planIncl {
+  flex: 1;
+  width: 100%;
+  margin-top: 22px;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--panel-line);
+  border-radius: 18px;
+  background: var(--panel);
 }
-.planBtnOutline:hover { border-color: var(--primary); background: var(--primary-container); }
+.planInclTitle {
+  margin-bottom: 12px;
+  font-family: var(--font-inter); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.5;
+  text-wrap: balance;
+  color: #5f1d2b;
+}
+.pricingCard[data-tone='max'] .planInclTitle { color: #33456b; }
+.planFeatures { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.planFeature {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-family: var(--font-inter); font-size: 14px; line-height: 1.45;
+  color: var(--text);
+}
+.planCheck { flex-shrink: 0; margin-top: 2px; color: var(--check); }
+@media (max-width: 900px) {
+  .pricingGrid { grid-template-columns: minmax(0, 480px); justify-content: center; gap: 18px; }
+  .pricingCard[data-tone='popular'] { margin-top: 0; padding-top: 30px; }
+}
+@media (max-width: 480px) {
+  .pricingCard { padding: 26px 20px 22px; border-radius: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pricingCard[data-tone='popular']::after { animation: none; }
+}
 
 /* ── CTA Section ─────────────────────────────────────────────────────────────── */
 .ctaSection { padding: 64px 0; }
@@ -664,7 +755,6 @@
   .heroHeadline { font-size: 52px; }
   .footerGrid { grid-template-columns: 1fr 1fr; gap: 40px; }
   .pricingNote { padding: 0 20px; }
-  .pricingCardPopular { transform: scale(1); }
 }
 
 @media (max-width: 768px) {
