@@ -1,53 +1,52 @@
-/* «Выберите тариф» (12.26) — светлая, как главная и «Сайт опубликован», с теми же
-   карточками, что в блоке цен на главной (components/PlanCard.module.css).
-   До этого страница была тёмной. */
+/* «Выберите тариф» (12.26) — тёмная, как была до переделки (владелец: «раньше экран
+   был тёмный»), с теми же карточками, что в блоке цен на главной, в тёмном
+   варианте (components/PlanCard.module.css, класс .dark). */
 .page {
   min-height: 100vh;
   padding: 40px 24px 80px;
   position: relative;
-  background: var(--background);
+  background: var(--inverse-surface);
 }
-/* Мягкий свет шампани сверху — в тон карточке «Премиум» */
+/* Тёплый свет сверху — в тон карточке «Премиум» */
 .bg {
   position: absolute; top: 0; left: 0; right: 0; height: 620px;
-  background: radial-gradient(60% 100% at 50% 0%, rgba(241, 223, 198, 0.55), rgba(241, 223, 198, 0) 72%);
+  background: radial-gradient(60% 100% at 50% 0%, rgba(233, 197, 142, 0.12), rgba(233, 197, 142, 0) 72%);
   pointer-events: none;
 }
 .container { position: relative; max-width: 1140px; margin: 0 auto; }
 .back {
   display: inline-block; margin-bottom: 28px;
-  color: #6f625a; text-decoration: none;
+  color: #a9b3bb; text-decoration: none;
   font-size: 14px; transition: color 0.2s; font-family: var(--font-inter);
 }
-.back:hover { color: #5f1d2b; }
-.back:focus-visible { outline: 2px solid #5f1d2b; outline-offset: 3px; border-radius: 4px; }
+.back:hover { color: #e9c58e; }
+.back:focus-visible { outline: 2px solid #e9c58e; outline-offset: 3px; border-radius: 4px; }
 
 .header { text-align: center; margin-bottom: 28px; }
 .logo {
   font-family: var(--font-playfair); font-size: 20px; font-weight: 400;
-  color: var(--primary); margin-bottom: 18px;
+  color: var(--primary-fixed-dim); margin-bottom: 18px;
 }
 .title {
   font-family: var(--font-playfair); font-size: clamp(34px, 4.4vw, 48px); font-weight: 400;
-  line-height: 1.1; letter-spacing: -0.01em; color: #2b1d17; margin-bottom: 12px;
+  line-height: 1.1; letter-spacing: -0.01em; color: #f6efe6; margin-bottom: 12px;
   text-wrap: balance;
 }
-/* «тариф» — тем же курсивом и винным, что «честные» в блоке цен на главной */
-.titleAccent { font-style: italic; color: #5f1d2b; }
-.subtitle { font-size: 16px; line-height: 1.5; color: #6f625a; font-family: var(--font-inter); text-wrap: balance; }
+/* «тариф» — курсивом, как «честные» на главной; в темноте не винный, а золото шампани */
+.titleAccent { font-style: italic; color: #e9c58e; }
+.subtitle { font-size: 16px; line-height: 1.5; color: #b9c1c8; font-family: var(--font-inter); text-wrap: balance; }
 
 /* Чьё приглашение публикуем — табличка с именами пары */
 .invitePreview {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   width: fit-content; max-width: 100%;
   margin: 0 auto 44px; padding: 10px 24px 10px 18px;
-  background: #fffcf8;
-  border: 1px solid #ebe1d6;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(233, 197, 142, 0.25);
   border-radius: 999px;
-  box-shadow: 0 14px 30px -24px rgba(74, 46, 26, 0.45);
 }
-.inviteIcon { flex-shrink: 0; color: #5f1d2b; fill: rgba(95, 29, 43, 0.12); }
-.inviteName { font-family: var(--font-playfair); font-style: italic; font-size: 20px; line-height: 1.3; color: #2b1d17; }
+.inviteIcon { flex-shrink: 0; color: #e9c58e; fill: rgba(233, 197, 142, 0.15); }
+.inviteName { font-family: var(--font-playfair); font-style: italic; font-size: 20px; line-height: 1.3; color: #f6efe6; }
 
 /* Три тарифа в ряд, «Премиум» чуть шире — как на главной; до 900px столбиком */
 .plans {
@@ -65,7 +64,7 @@
   .plans { grid-template-columns: minmax(0, 480px); justify-content: center; gap: 18px; }
 }
 
-/* Выбор — рамка цвета карточки поверх её тени (--shadow из PlanCard).
+/* Выбор — светлая рамка цвета текста карточки поверх её тени (--shadow из PlanCard).
    Состояния через .plan.X: у .card та же специфичность, а порядок CSS-файлов
    в сборке не гарантирован. */
 .plan {
@@ -84,7 +83,7 @@
   width: 26px; height: 26px; flex-shrink: 0;
   border: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent);
   border-radius: 50%;
-  color: #fff;
+  color: #1d2630;
   transition: background-color 0.2s, border-color 0.2s;
 }
 .planActive .radio { background: var(--ink); border-color: var(--ink); }
@@ -92,37 +91,44 @@
 /* Место и адрес перед оплатой — если их нет или там пример из шаблона */
 .place {
   max-width: 640px; margin: 0 auto 28px; padding: 24px 26px;
-  background: #fffcf8;
-  border: 1px solid #ebe1d6;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 22px;
-  box-shadow: 0 24px 48px -34px rgba(74, 46, 26, 0.35);
 }
-.placeTitle { font-family: var(--font-playfair); font-style: italic; font-size: 24px; line-height: 1.2; color: #2b1d17; margin-bottom: 6px; }
-.placeHint { font-size: 13.5px; line-height: 1.5; color: #6f625a; font-family: var(--font-inter); margin-bottom: 16px; }
+.placeTitle { font-family: var(--font-playfair); font-style: italic; font-size: 24px; line-height: 1.2; color: #f6efe6; margin-bottom: 6px; }
+.placeHint { font-size: 13.5px; line-height: 1.5; color: #b9c1c8; font-family: var(--font-inter); margin-bottom: 16px; }
 .placeFields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.placeLabel { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #4b3f38; font-family: var(--font-inter); }
-.place input[aria-invalid='true'] { border-color: #b3261e; }
-.placeError { margin-top: 10px; font-size: 13px; color: #b3261e; font-family: var(--font-inter); }
+.placeLabel { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #dfe4e8; font-family: var(--font-inter); }
+.place input[aria-invalid='true'] { border-color: #ffb4ab; }
+.placeError { margin-top: 10px; font-size: 13px; color: #ffb4ab; font-family: var(--font-inter); }
 @media (max-width: 560px) {
   .place { padding: 20px 18px; }
   .placeFields { grid-template-columns: 1fr; }
 }
 
+/* «Применить» промокод — светлый контур: глобальный .btn-outline рассчитан на светлый фон */
+.promo .promoBtn { color: #f6efe6; border-color: rgba(233, 197, 142, 0.55); }
+.promo .promoBtn:hover { background: rgba(255, 255, 255, 0.08); }
+
 .payBtn { text-align: center; }
-/* Кнопка оплаты — винная, как «Создать приглашение» у «Премиума» на главной.
+/* Кнопка оплаты — золото шампани, как бейдж «Популярный» в тёмной карточке.
    Два класса — чтобы перебить глобальный .btn-primary при любом порядке CSS. */
 .payBtn .payButton {
   min-height: 58px; max-width: 100%;
   padding: 14px clamp(28px, 5vw, 64px);
-  background: #5f1d2b;
+  background: #e9c58e;
+  color: #2b1d12;
   font-size: 13px; font-weight: 700; letter-spacing: 0.14em; line-height: 1.35;
   white-space: normal;
-  box-shadow: 0 16px 30px -14px rgba(95, 29, 43, 0.65);
+  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.6);
 }
-.payBtn .payButton:hover:not(:disabled) { opacity: 1; background: #4b1621; box-shadow: 0 20px 36px -16px rgba(95, 29, 43, 0.7); }
-.payBtn .payButton:focus-visible { outline: 2px solid #5f1d2b; outline-offset: 3px; }
-.payNote { margin-top: 16px; font-size: 13px; line-height: 1.55; color: #6f625a; font-family: var(--font-inter); }
-.noteIcon { display: inline-block; vertical-align: -2px; margin-right: 6px; color: #5f1d2b; }
+.payBtn .payButton:hover:not(:disabled) { opacity: 1; background: #f1d3a3; box-shadow: 0 20px 36px -16px rgba(0, 0, 0, 0.65); }
+.payBtn .payButton:focus-visible { outline: 2px solid #e9c58e; outline-offset: 3px; }
+.payNote { margin-top: 16px; font-size: 13px; line-height: 1.55; color: #a9b3bb; font-family: var(--font-inter); }
+.noteIcon { display: inline-block; vertical-align: -2px; margin-right: 6px; color: #e9c58e; }
 
-.center { display: flex; align-items: center; justify-content: center; min-height: 100vh; color: var(--on-surface); font-family: var(--font-inter); }
-.center a { color: #5f1d2b; text-decoration: underline; }
+.center {
+  display: flex; align-items: center; justify-content: center; min-height: 100vh;
+  background: var(--inverse-surface); color: #f6efe6; font-family: var(--font-inter);
+}
+.center a { color: #e9c58e; text-decoration: underline; }

@@ -218,7 +218,7 @@ function PaymentContent() {
               <div
                 key={plan.id}
                 id={`plan-${plan.id}`}
-                className={`${card.card} ${styles.plan} ${selected ? styles.planActive : ''} ${unavailable ? styles.planUnavailable : ''}`}
+                className={`${card.card} ${card.dark} ${styles.plan} ${selected ? styles.planActive : ''} ${unavailable ? styles.planUnavailable : ''}`}
                 data-tone={plan.price === 0 ? 'free' : plan.popular ? 'popular' : 'max'}
                 role="radio" aria-checked={selected} aria-label={`Тариф «${plan.name}», ${plan.price} рублей`}
                 aria-disabled={unavailable}
@@ -283,7 +283,7 @@ function PaymentContent() {
           </div>
         )}
 
-        <div style={{ display: freePublication || alreadyConnected ? 'none' : 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', margin: '18px 0 22px', flexWrap: 'wrap' }}>
+        <div className={styles.promo} style={{ display: freePublication || alreadyConnected ? 'none' : 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', margin: '18px 0 22px', flexWrap: 'wrap' }}>
           <input
             id="promo-input"
             className="input-field"
@@ -297,7 +297,7 @@ function PaymentContent() {
             type="button"
             onClick={applyPromo}
             disabled={promoChecking || !promoInput.trim()}
-            className="btn-outline"
+            className={`btn-outline ${styles.promoBtn}`}
             style={{ padding: '0 20px', alignSelf: 'stretch', opacity: promoInput.trim() ? 1 : 0.5 }}
           >
             {promoChecking ? 'Проверка…' : promo ? `−${promo.percent}% ✓` : 'Применить'}
@@ -314,7 +314,7 @@ function PaymentContent() {
                 : `${published ? 'Доплатить' : 'Оплатить'} ${due.toLocaleString('ru-RU')} ₽`}
           </button>
           {promo && !freePublication && !alreadyConnected && (
-            <p className={styles.payNote} style={{ color: '#2e7d32' }}>
+            <p className={styles.payNote} style={{ color: '#9ed3a8' }}>
               Промокод {promo.code}: скидка {promo.percent}% применена
             </p>
           )}
