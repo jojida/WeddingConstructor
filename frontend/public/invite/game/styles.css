@@ -343,7 +343,7 @@ ul { padding: 0; list-style: none; }
   mask-image: linear-gradient(180deg, #000 calc(100% - 200 * var(--u)), transparent calc(100% - 50 * var(--u)));
 }
 
-/* Сообщения вокруг пары (образец владельца 08.12.26) */
+/* Сообщения вокруг пары (образец владельца 07.12.26) */
 .bub {
   position: absolute; z-index: 3;
   margin: 0; padding: calc(18 * var(--u)) calc(34 * var(--u));
