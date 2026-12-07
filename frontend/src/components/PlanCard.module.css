@@ -5,8 +5,7 @@
    карточка с голубым свечением у «Максимума». Тон задаёт data-tone: на главной
    класс карточки менять нельзя (на ней data-animate), и transform карточки
    там держит общий [data-animate] — поэтому подъёма при наведении нет.
-   --shadow отдельной переменной: на /payment к нему добавляется рамка выбора.
-   На тёмной /payment к .card добавляется .dark (в конце файла). */
+   --shadow отдельной переменной: на /payment к нему добавляется рамка выбора. */
 .card {
   --ink: #5f1d2b;
   --text: #4b3f38;
@@ -168,63 +167,3 @@
 @media (prefers-reduced-motion: reduce) {
   .card[data-tone='popular']::after { animation: none; }
 }
-
-/* ── Тёмный вариант: класс .dark рядом с .card (страница «Выберите тариф»).
-   Та же карточка, материалы в темноте: дымчатая бумага, коньячная шампань
-   с искрами, полночь с голубым свечением. Правила стоят после светлых и той же
-   специфичности — поэтому перебивают их. */
-.dark {
-  --ink: #f5ebe0;
-  --text: #dcd3c8;
-  --muted: #b5aba0;
-  --line: rgba(255, 240, 220, 0.14);
-  --panel: rgba(255, 255, 255, 0.045);
-  --panel-line: rgba(255, 255, 255, 0.08);
-  --check: #e6c48f;
-  --shadow: 0 24px 48px -30px rgba(0, 0, 0, 0.55);
-  background: linear-gradient(180deg, rgba(255, 248, 238, 0.075), rgba(255, 248, 238, 0.035));
-}
-.dark[data-tone='popular'] {
-  --ink: #fff3e3;
-  --text: #f0e2cf;
-  --muted: #d6bf9f;
-  --line: rgba(233, 197, 142, 0.45);
-  --panel: rgba(255, 240, 215, 0.07);
-  --panel-line: rgba(255, 230, 190, 0.16);
-  --check: #e9c58e;
-  --shadow: 0 32px 60px -28px rgba(0, 0, 0, 0.6);
-  background: linear-gradient(168deg, #5a4430 0%, #45331f 55%, #35271a 100%);
-}
-.dark[data-tone='max'] {
-  --ink: #eef3fd;
-  --text: #d5deee;
-  --muted: #a7b4cb;
-  --line: rgba(150, 180, 235, 0.25);
-  --panel: rgba(255, 255, 255, 0.05);
-  --panel-line: rgba(170, 195, 240, 0.16);
-  --check: #a9c4f5;
-  --shadow: 0 24px 48px -30px rgba(0, 0, 0, 0.6);
-  background:
-    radial-gradient(85% 55% at 92% 0%, rgba(110, 150, 225, 0.45), rgba(110, 150, 225, 0) 70%),
-    #1b2742;
-}
-/* Искры в тёмной шампани тише и теплее: белые точки на тёмном видны гораздо сильнее */
-.dark[data-tone='popular']::after {
-  background-image:
-    radial-gradient(circle, rgba(255, 236, 205, 0.45) 0 1.2px, transparent 2px),
-    radial-gradient(circle, rgba(255, 236, 205, 0.28) 0 0.9px, transparent 1.6px),
-    radial-gradient(circle, rgba(255, 236, 205, 0.22) 0 1.8px, transparent 2.8px);
-}
-.dark .planChip { border-color: rgba(255, 240, 220, 0.3); color: #e8ddd0; }
-.dark[data-tone='popular'] .planChip {
-  background: linear-gradient(135deg, #efd29f, #d4a868);
-  color: #2b1d12;
-  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
-}
-.dark[data-tone='max'] .planChip { background: linear-gradient(135deg, #e3ebfa, #b9cbec); color: #1b2742; }
-.dark .planPrice { color: #efd5c3; }
-.dark[data-tone='popular'] .planPrice { color: #f1cf98; }
-.dark[data-tone='max'] .planPrice { color: #bcd2fa; }
-.dark .planInclTitle { color: #e8cdb4; }
-.dark[data-tone='popular'] .planInclTitle { color: #f1cf98; }
-.dark[data-tone='max'] .planInclTitle { color: #aec6f2; }
