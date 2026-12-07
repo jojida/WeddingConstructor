@@ -1,0 +1,150 @@
+/* Карточки тарифов (12.26, по образцу владельца) — общие для блока цен на
+   главной и страницы «Выберите тариф» (/payment). У каждой свой материал:
+   тёплая бумага у «Бесплатного», шампань с искрами у «Премиума», холодная
+   карточка с голубым свечением у «Максимума». Тон задаёт data-tone: на главной
+   класс карточки менять нельзя (на ней data-animate), и transform карточки
+   там держит общий [data-animate] — поэтому подъёма при наведении нет.
+   --shadow отдельной переменной: на /payment к нему добавляется рамка выбора. */
+.card {
+  --ink: #5f1d2b;
+  --text: #4b3f38;
+  --muted: #6f625a;
+  --line: #ebe1d6;
+  --panel: rgba(255, 255, 255, 0.72);
+  --panel-line: #efe6dc;
+  --check: #5f1d2b;
+  --shadow: 0 24px 48px -34px rgba(74, 46, 26, 0.35);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 30px 28px 28px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #fffcf8;
+  box-shadow: var(--shadow);
+}
+.card[data-tone='popular'] {
+  --ink: #2b1d17;
+  --text: #46372d;
+  --muted: #6a4a33;
+  --line: rgba(173, 125, 79, 0.35);
+  --panel: rgba(255, 252, 246, 0.62);
+  --panel-line: rgba(255, 255, 255, 0.8);
+  --shadow: 0 32px 60px -30px rgba(120, 78, 38, 0.45);
+  margin-top: -18px;
+  padding-top: 40px;
+  background: linear-gradient(168deg, #f8eddc 0%, #f1dfc6 55%, #ead3b5 100%);
+}
+.card[data-tone='max'] {
+  --ink: #1f2c47;
+  --text: #3a4560;
+  --muted: #55617a;
+  --line: #dfe6f1;
+  --panel: rgba(255, 255, 255, 0.78);
+  --panel-line: #e6ecf5;
+  --check: #2f4570;
+  --shadow: 0 24px 48px -34px rgba(31, 44, 71, 0.4);
+  background:
+    radial-gradient(85% 55% at 92% 0%, rgba(178, 204, 248, 0.75), rgba(178, 204, 248, 0) 70%),
+    #f6f8fc;
+}
+/* Искры в «Премиуме»: три слоя точек медленно поднимаются; 240px — общее кратное
+   высот плиток (120, 80, 240), поэтому петля без рывка */
+.card[data-tone='popular']::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: calc(100% + 240px);
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.3px, transparent 2.2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 2.2px, transparent 3.2px);
+  background-size: 96px 120px, 150px 80px, 210px 240px;
+  background-position: 14px 22px, 70px 6px, 132px 96px;
+  animation: planDust 26s linear infinite;
+}
+@keyframes planDust { to { transform: translateY(-240px); } }
+
+.planChip {
+  display: inline-flex; align-items: center;
+  min-height: 26px; padding: 0 12px;
+  border: 1px solid #d8c8b8; border-radius: 999px;
+  color: #6b5448;
+  font-family: var(--font-inter); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
+}
+.card[data-tone='popular'] .planChip {
+  border: 0; color: #fff;
+  background: linear-gradient(135deg, #9d6b3e, #85572f);
+  box-shadow: 0 6px 14px -6px rgba(133, 87, 47, 0.6);
+}
+.card[data-tone='max'] .planChip {
+  border: 0; color: #fff;
+  background: linear-gradient(135deg, #2e3f62, #1f2c47);
+}
+.planName {
+  margin-top: 22px;
+  font-family: var(--font-playfair);
+  font-style: italic;
+  font-size: clamp(32px, 3.1vw, 42px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.planPrice {
+  margin-top: 16px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(52px, 5vw, 68px);
+  font-weight: 400;
+  line-height: 0.95;
+  font-variant-numeric: oldstyle-nums;
+  color: #5f1d2b;
+}
+/* старостильный ноль похож на букву «о» — у «0 ₽» цифры прописные */
+.card[data-tone='free'] .planPrice { font-variant-numeric: lining-nums; }
+/* Цена «Максимума» — холодный синий, в тон голубому свечению карточки */
+.card[data-tone='max'] .planPrice { color: #3a5283; }
+.planCurrency { font-size: 0.62em; }
+.planPeriod {
+  margin-top: 10px;
+  font-family: var(--font-inter); font-size: 13.5px; line-height: 1.45;
+  color: var(--muted);
+}
+.planIncl {
+  flex: 1;
+  width: 100%;
+  margin-top: 22px;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--panel-line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+.planInclTitle {
+  margin-bottom: 12px;
+  font-family: var(--font-inter); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.5;
+  text-wrap: balance;
+  color: #5f1d2b;
+}
+.card[data-tone='max'] .planInclTitle { color: #33456b; }
+.planFeatures { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.planFeature {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-family: var(--font-inter); font-size: 14px; line-height: 1.45;
+  color: var(--text);
+}
+.planCheck { flex-shrink: 0; margin-top: 2px; color: var(--check); }
+
+/* 900px — там же, где сетки тарифов на обеих страницах встают в столбик */
+@media (max-width: 900px) {
+  .card[data-tone='popular'] { margin-top: 0; padding-top: 30px; }
+}
+@media (max-width: 480px) {
+  .card { padding: 26px 20px 22px; border-radius: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card[data-tone='popular']::after { animation: none; }
+}

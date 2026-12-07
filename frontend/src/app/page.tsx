@@ -14,6 +14,7 @@ import { NAME_MAX, withPreviewNames } from '@/lib/preview-names';
 import { usePreviewNames } from '@/lib/use-preview-names';
 import { reachGoal, GOAL } from '@/lib/metrika';
 import styles from './page.module.css';
+import card from '@/components/PlanCard.module.css';
 
 // ─── Header ───────────────────────────────────────────────────────────────────
 function Header() {
@@ -242,22 +243,22 @@ function Pricing() {
             const inherits = first.startsWith('Всё из');
             const tone = plan.price === 0 ? 'free' : plan.popular ? 'popular' : 'max';
             return (
-              <div key={plan.id} className={styles.pricingCard} data-tone={tone} data-animate data-delay={String(i * 100)}>
-                <span className={styles.planChip}>{plan.badge || 'Старт'}</span>
-                <h3 className={styles.planName}>{plan.name}</h3>
-                <p className={styles.planPrice}>
-                  {plan.price.toLocaleString('ru-RU')}<span className={styles.planCurrency}>&nbsp;₽</span>
+              <div key={plan.id} className={card.card} data-tone={tone} data-animate data-delay={String(i * 100)}>
+                <span className={card.planChip}>{plan.badge || 'Старт'}</span>
+                <h3 className={card.planName}>{plan.name}</h3>
+                <p className={card.planPrice}>
+                  {plan.price.toLocaleString('ru-RU')}<span className={card.planCurrency}>&nbsp;₽</span>
                 </p>
-                <p className={styles.planPeriod}>{plan.period}</p>
+                <p className={card.planPeriod}>{plan.period}</p>
                 <Link href="/templates" className={styles.planBtn}>
                   {plan.price === 0 ? 'Начать бесплатно' : 'Создать приглашение'}
                 </Link>
-                <div className={styles.planIncl}>
-                  <p className={styles.planInclTitle}>{inherits ? `${first}, а также` : 'Что входит'}</p>
-                  <ul className={styles.planFeatures}>
+                <div className={card.planIncl}>
+                  <p className={card.planInclTitle}>{inherits ? `${first}, а также` : 'Что входит'}</p>
+                  <ul className={card.planFeatures}>
                     {(inherits ? rest : plan.features).map((f) => (
-                      <li key={f} className={styles.planFeature}>
-                        <Check className={styles.planCheck} size={16} strokeWidth={2.2} aria-hidden="true" />
+                      <li key={f} className={card.planFeature}>
+                        <Check className={card.planCheck} size={16} strokeWidth={2.2} aria-hidden="true" />
                         {f}
                       </li>
                     ))}

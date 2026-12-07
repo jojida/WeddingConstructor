@@ -10,7 +10,9 @@ import { PLANS, LEGAL, ALL_TEMPLATES } from '@/lib/constants';
 import { reachGoal, GOAL } from '@/lib/metrika';
 import { ownPlace } from '@/lib/own-place';
 import { forgetPromo, savedPromo } from '@/lib/promo-link';
+import { Check, CreditCard, Gift, Heart } from 'lucide-react';
 import styles from './page.module.css';
+import card from '@/components/PlanCard.module.css';
 
 function PaymentContent() {
   const searchParams = useSearchParams();
@@ -182,7 +184,9 @@ function PaymentContent() {
         
         <div className={styles.header}>
           <div className={styles.logo}>✦ WeddingCraft</div>
-          <h1 className={styles.title}>{PLANS.length > 1 ? 'Выберите тариф' : 'Публикация сайта'}</h1>
+          <h1 className={styles.title}>
+            {PLANS.length > 1 ? <>Выберите <em className={styles.titleAccent}>тариф</em></> : 'Публикация сайта'}
+          </h1>
           <p className={styles.subtitle}>
             {isFree
               ? 'Тестовый аккаунт: публикация без оплаты'
@@ -192,7 +196,7 @@ function PaymentContent() {
 
         {invite && (
           <div className={styles.invitePreview}>
-            <span className={styles.inviteIcon}>💌</span>
+            <Heart className={styles.inviteIcon} size={16} strokeWidth={2} aria-hidden="true" />
             <span className={styles.inviteName}>
               {invite.groomName && invite.brideName
                 ? `${invite.groomName} & ${invite.brideName}`
@@ -202,37 +206,51 @@ function PaymentContent() {
         )}
 
         <div role="radiogroup" aria-label="Тариф сайта" className={`${styles.plans} ${PLANS.length === 1 ? styles.plansSingle : ''}`}>
-          {PLANS.map(plan => (
-            <div
-              key={plan.id}
-              id={`plan-${plan.id}`}
-              className={`${styles.plan} ${selectedPlan === plan.id ? styles.planActive : ''} ${plan.popular ? styles.planPopular : ''} ${published && !isFree && plan.price < currentPrice ? styles.planUnavailable : ''}`}
-              role="radio" aria-checked={selectedPlan === plan.id} aria-label={`Тариф «${plan.name}», ${plan.price} рублей`}
-              aria-disabled={published && !isFree && plan.price < currentPrice}
-              tabIndex={published && !isFree && plan.price < currentPrice ? -1 : 0}
-              onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !(published && !isFree && plan.price < currentPrice)) { e.preventDefault(); choosePlan(plan.id); } }}
-              onClick={() => { if (!(published && !isFree && plan.price < currentPrice)) choosePlan(plan.id); }}
-            >
-              {plan.badge && <div className={styles.popularBadge}>{plan.badge || 'Популярный'}</div>}
-              <div className={styles.planHeader}>
-                <div className={styles.planName}>{plan.name}</div>
-                <div className={styles.radio}>
-                  {selectedPlan === plan.id && <div className={styles.radioDot} />}
+          {/* Карточки — как в блоке цен на главной (components/PlanCard.module.css),
+              вместо кнопки — отметка выбора */}
+          {PLANS.map(plan => {
+            const selected = selectedPlan === plan.id;
+            const unavailable = published && !isFree && plan.price < currentPrice;
+            // Платный тариф начинается со строки «Всё из …» — она становится заголовком списка
+            const [first, ...rest] = plan.features;
+            const inherits = first.startsWith('Всё из');
+            return (
+              <div
+                key={plan.id}
+                id={`plan-${plan.id}`}
+                className={`${card.card} ${styles.plan} ${selected ? styles.planActive : ''} ${unavailable ? styles.planUnavailable : ''}`}
+                data-tone={plan.price === 0 ? 'free' : plan.popular ? 'popular' : 'max'}
+                role="radio" aria-checked={selected} aria-label={`Тариф «${plan.name}», ${plan.price} рублей`}
+                aria-disabled={unavailable}
+                tabIndex={unavailable ? -1 : 0}
+                onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !unavailable) { e.preventDefault(); choosePlan(plan.id); } }}
+                onClick={() => { if (!unavailable) choosePlan(plan.id); }}
+              >
+                <div className={styles.planTop}>
+                  <span className={card.planChip}>{plan.badge || 'Старт'}</span>
+                  <span className={styles.radio} aria-hidden="true">
+                    {selected && <Check size={15} strokeWidth={2.6} />}
+                  </span>
+                </div>
+                <div className={card.planName}>{plan.name}</div>
+                <div className={card.planPrice}>
+                  {plan.price.toLocaleString('ru-RU')}<span className={card.planCurrency}>&nbsp;₽</span>
+                </div>
+                <div className={card.planPeriod}>{plan.period}</div>
+                <div className={card.planIncl}>
+                  <p className={card.planInclTitle}>{inherits ? `${first}, а также` : 'Что входит'}</p>
+                  <ul className={card.planFeatures}>
+                    {(inherits ? rest : plan.features).map(f => (
+                      <li key={f} className={card.planFeature}>
+                        <Check className={card.planCheck} size={16} strokeWidth={2.2} aria-hidden="true" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-              <div className={styles.planPrice}>
-                {plan.price.toLocaleString('ru-RU')} <span className={styles.planCurrency}>₽</span>
-              </div>
-              <div className={styles.planPeriod}>{plan.period}</div>
-              <ul className={styles.planFeatures}>
-                {plan.features.map(f => (
-                  <li key={f} className={styles.planFeature}>
-                    <span style={{ color: plan.color }}>✓</span> {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {askPlace && place && (
@@ -265,7 +283,7 @@ function PaymentContent() {
           </div>
         )}
 
-        <div style={{ display: freePublication || alreadyConnected ? 'none' : 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', margin: '18px 0 4px', flexWrap: 'wrap' }}>
+        <div style={{ display: freePublication || alreadyConnected ? 'none' : 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', margin: '18px 0 22px', flexWrap: 'wrap' }}>
           <input
             id="promo-input"
             className="input-field"
@@ -273,22 +291,21 @@ function PaymentContent() {
             placeholder="Промокод (если есть)"
             value={promoInput}
             onChange={e => { setPromoInput(e.target.value.toUpperCase()); if (promo) setPromo(null); }}
-            style={{ maxWidth: 220, textTransform: 'uppercase' }}
+            style={{ maxWidth: 200 }}
           />
           <button
             type="button"
             onClick={applyPromo}
             disabled={promoChecking || !promoInput.trim()}
-            className="btn-primary"
-            style={{ padding: '10px 18px', fontSize: 14, opacity: promoInput.trim() ? 1 : 0.5 }}
+            className="btn-outline"
+            style={{ padding: '0 20px', alignSelf: 'stretch', opacity: promoInput.trim() ? 1 : 0.5 }}
           >
             {promoChecking ? 'Проверка…' : promo ? `−${promo.percent}% ✓` : 'Применить'}
           </button>
         </div>
 
         <div className={styles.payBtn}>
-          <button id="pay-button" className="btn-primary" onClick={handlePay} disabled={loading || !invite || (published && !isFree && selectedPrice < currentPrice)}
-            style={{ fontSize: '17px', padding: '16px clamp(20px, 4vw, 64px)', maxWidth: '100%', whiteSpace: 'normal' }}>
+          <button id="pay-button" className={`btn-primary ${styles.payButton}`} onClick={handlePay} disabled={loading || !invite || (published && !isFree && selectedPrice < currentPrice)}>
             {loading
               ? (freePublication ? 'Публикуем…' : 'Перенаправление...')
               : alreadyConnected ? 'Тариф уже подключён — открыть сайт'
@@ -304,13 +321,15 @@ function PaymentContent() {
           {freePublication ? (
             <>
               <p className={styles.payNote}>
-                {isFree ? '🎁 Тестовый аккаунт: сайт публикуется сразу.' : 'Сайт публикуется бесплатно и работает бессрочно. Платные функции можно подключить позже.'}
+                {isFree
+                  ? <><Gift className={styles.noteIcon} size={14} aria-hidden="true" />Тестовый аккаунт: сайт публикуется сразу.</>
+                  : 'Сайт публикуется бесплатно и работает бессрочно. Платные функции можно подключить позже.'}
               </p>
             </>
           ) : (
             <>
               <p className={styles.payNote}>
-                💳 Оплата через ЮKassa: банковские карты, СБП, SberPay
+                <CreditCard className={styles.noteIcon} size={14} aria-hidden="true" />Оплата через ЮKassa: банковские карты, СБП, SberPay
               </p>
               <p className={styles.payNote} style={{ marginTop: 6 }}>
                 Сайт публикуется сразу после оплаты и работает бессрочно — без продлений и подписок.
@@ -331,7 +350,7 @@ function PaymentContent() {
                 <Link href="/privacy" style={{ textDecoration: 'underline' }}>политику конфиденциальности</Link>
               </p>
               {/* Покупатель должен видеть, кому платит, прямо на экране оплаты. */}
-              <p className={styles.payNote} style={{ marginTop: 10, opacity: 0.75 }}>
+              <p className={styles.payNote} style={{ marginTop: 10 }}>
                 Получатель платежа: {LEGAL.sellerStatus} {LEGAL.sellerName},{' '}
                 ИНН {LEGAL.sellerInn}{LEGAL.sellerOgrnip ? `, ОГРНИП ${LEGAL.sellerOgrnip}` : ''}
               </p>
