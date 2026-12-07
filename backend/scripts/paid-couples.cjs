@@ -74,7 +74,7 @@ async function pathToPayment(i) {
     orderBy: { paidAt: 'asc' },
     select: {
       id: true, slug: true, plan: true, templateId: true, groomName: true, brideName: true, weddingDate: true, paidAt: true,
-      createdAt: true, paymentId: true, notifyTelegramChatId: true,
+      createdAt: true, paymentId: true, notifyTelegramChatId: true, coverPhoto: true, aiCharacterUsedAt: true, aiCharacterImages: true,
       user: { select: { email: true, emailOptOut: true, createdAt: true, _count: { select: { invitations: true } } } },
       paymentAttempt: { select: { amountKopecks: true, payload: true, createdAt: true, paymentId: true } },
       review: { select: { rating: true } },
@@ -89,6 +89,14 @@ async function pathToPayment(i) {
     console.log(`   «${PLAN_NAMES[i.plan] || i.plan}», оплата ${fmt(i.paidAt)}, свадьба ${ruDate(i.weddingDate)}, шаблон ${TEMPLATE_NAMES[i.templateId] || i.templateId}`);
     console.log(`   ответов гостей: ${i._count.guestResponses}; уведомления в Telegram: ${i.notifyTelegramChatId ? 'подключены' : 'нет'}; ` +
       `отзыв: ${i.review ? `есть (${i.review.rating}★)` : 'нет'}`);
+    // ИИ-персонажи есть только в шаблонах AI_CHARACTER_TEMPLATES (lib/aiCharacter.ts) — сейчас это «Новый уровень»
+    if (i.templateId === 'game' || i.aiCharacterUsedAt) {
+      let images = [];
+      try { images = JSON.parse(i.aiCharacterImages || '[]'); } catch { /* битая строка — просто без вариантов */ }
+      console.log(`   ИИ-персонажи: ${i.aiCharacterUsedAt
+        ? `сделаны ${stamp(i.aiCharacterUsedAt)}, вариантов ${images.length}, на обложке — ${images.includes(i.coverPhoto) ? 'да' : 'нет'}`
+        : 'не делали'}`);
+    }
     console.log(`   сайт: ${SITE}/${i.slug}`);
     console.log(`   отзыв в кабинете: ${SITE}/dashboard/${i.id}?review=1`);
     const { events, answersBefore } = await pathToPayment(i);
