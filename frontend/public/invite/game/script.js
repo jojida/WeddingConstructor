@@ -32,8 +32,6 @@
     { time: '18:00', title: 'Праздничный банкет', icon: 'assets/ic-glasses.webp' },
     { time: '23:00', title: 'Окончание праздничного дня', icon: 'assets/ic-bouquet.webp' }
   ];
-  // Костюмы дресс-кода по умолчанию (как в constants.ts: menColors)
-  var DEFAULT_MEN = ['#efe2cc', '#9cc3f5', '#ffffff', '#2d3e6b'];
 
   /* ─── Утилиты ─────────────────────────────────────── */
   function escapeHtml(s) {
@@ -470,22 +468,13 @@
     requestAnimationFrame(function () { scrollQueued = false; updateHeart(); });
   }
 
-  /* ─── Дресс-код: платья и костюмы в цветах палитры ── */
+  /* ─── Дресс-код: кристаллы в цветах палитры (женщины / мужчины) ── */
   function cleanColors(colors) {
     return Array.isArray(colors) ? colors.filter(function (c) { return typeof c === 'string' && /^#[0-9a-f]{3,8}$|^rgb/i.test(c.trim()); }).slice(0, 8) : [];
   }
-  // Бабочка костюма: на светлом — тёмно-синяя, на тёмном — белая
-  function bowColor(c) {
-    var h = c.replace('#', '');
-    if (h.length === 3) h = h.split('').map(function (x) { return x + x; }).join('');
-    var n = parseInt(h.slice(0, 6), 16);
-    if (isNaN(n)) return '#1c2440';
-    var lum = 0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255);
-    return lum > 110 ? '#1c2440' : '#ffffff';
-  }
-  function rebuildDresses(colors) {
+  function rebuildGems(key, colors) {
     var list = cleanColors(colors);
-    var box = document.querySelector('[data-edit="palette"]');
+    var box = document.querySelector('[data-edit="' + key + '"]');
     if (!box || !list.length) return false;
     var sig = list.join(',');
     if (box.dataset.sig === sig) return false;
@@ -497,31 +486,6 @@
       sp.className = 'dsw';
       sp.style.setProperty('--c', c.trim());
       box.appendChild(sp);
-    });
-    if (shown) box.classList.add('in');
-    return true;
-  }
-  function rebuildSuits(colors) {
-    var list = cleanColors(colors);
-    var box = document.querySelector('[data-edit="menColors"]');
-    if (!box || !list.length) return false;
-    var sig = list.join(',');
-    if (box.dataset.sig === sig) return false;
-    box.dataset.sig = sig;
-    var shown = box.classList.contains('in');
-    box.innerHTML = '';
-    var NS = 'http://www.w3.org/2000/svg';
-    list.forEach(function (c) {
-      var svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', 'suit');
-      svg.setAttribute('viewBox', '0 0 257 308');
-      svg.setAttribute('aria-hidden', 'true');
-      svg.style.setProperty('--c', c.trim());
-      svg.style.setProperty('--b', bowColor(c.trim()));
-      var use = document.createElementNS(NS, 'use');
-      use.setAttribute('href', '#suit');
-      svg.appendChild(use);
-      box.appendChild(svg);
     });
     if (shown) box.classList.add('in');
     return true;
@@ -539,7 +503,7 @@
       var was = p.classList.contains('is-active');
       p.classList.toggle('is-active', on);
       p.setAttribute('aria-hidden', on ? 'false' : 'true');
-      // открытая вкладка: платья/костюмы «выпрыгивают» заново
+      // открытая вкладка: кристаллы «выпрыгивают» заново
       if (on && !was && replay && !REDUCED) {
         var dots = p.querySelector('.rv-pop.in');
         if (dots) { dots.classList.remove('in'); void dots.offsetWidth; dots.classList.add('in'); }
@@ -1073,8 +1037,8 @@
     });
     if (window.WCPhotoFrame) window.WCPhotoFrame.apply(d.photoFrames);   // кадрирование фото в рамках
 
-    if (rebuildDresses(d.dressCodeColors)) showTab = 'women';
-    if (rebuildSuits(d.menColors)) showTab = 'men';
+    if (rebuildGems('palette', d.dressCodeColors)) showTab = 'women';
+    if (rebuildGems('menColors', d.menColors)) showTab = 'men';
     if (d.dressCodeColors != null || d.menColors != null) STATE.looksSeen = true;
     if (EDITING && looksReady && showTab) showLooks(showTab);
 
@@ -1106,7 +1070,6 @@
     });
     initReveal();
     applySchedule(DEFAULT_SCHEDULE);
-    rebuildSuits(DEFAULT_MEN);
     applyTicker();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { layoutTrack(); fitNames(); syncWaves(); }, { passive: true });

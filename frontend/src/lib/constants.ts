@@ -1696,11 +1696,11 @@ const HANDMADE_TEMPLATE_FIELDS: Record<string, TemplateSection[]> = {
       title: 'Дресс-код', icon: '👗',
       fields: [
         { id: 'dressText',       type: 'textarea',  label: 'Описание дресс-кода', hint: 'Пусто — без текста', scope: 'custom', maxLength: 260 },
-        { id: 'dressCodeColors', type: 'colorList', label: 'Женщины: цвета платьев', scope: 'data' },
+        { id: 'dressCodeColors', type: 'colorList', label: 'Женщины: цвета кристаллов', hint: 'Каждый цвет — кристалл в разделе', scope: 'data' },
         { id: 'dressCodePhoto',  type: 'image',     label: 'Женщины: фото 1 — большое слева', scope: 'data' },
         { id: 'dressPhoto2',     type: 'image',     label: 'Женщины: фото 2', scope: 'custom' },
         { id: 'dressPhoto3',     type: 'image',     label: 'Женщины: фото 3', scope: 'custom' },
-        { id: 'menColors',       type: 'colorList', label: 'Мужчины: цвета костюмов', scope: 'custom' },
+        { id: 'menColors',       type: 'colorList', label: 'Мужчины: цвета кристаллов', scope: 'custom' },
         { id: 'dressMan1',       type: 'image',     label: 'Мужчины: фото 1 — большое слева', scope: 'custom' },
         { id: 'dressMan2',       type: 'image',     label: 'Мужчины: фото 2', scope: 'custom' },
         { id: 'dressMan3',       type: 'image',     label: 'Мужчины: фото 3', scope: 'custom' },

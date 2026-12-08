@@ -1001,17 +1001,20 @@ html.gm-crystal.gm-landed .gem--2.hero-in { animation-direction: alternate-rever
 }
 @media (prefers-reduced-motion: reduce) { .looks__panel { transition: none; transform: none; } }
 
-/* Платья — контур макета, заливка — цвет палитры; костюмы — тем же контуром */
-.dress__colors { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(60 * var(--u)) calc(40 * var(--u)); margin-top: calc(110 * var(--u)); }
-.dsw { position: relative; display: block; width: calc(240 * var(--u)); height: calc(319 * var(--u)); }
-.dsw::before {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(100deg, rgba(0, 0, 0, .06), transparent 45%, rgba(255, 255, 255, .25)), var(--c, #fff);
-  -webkit-mask: url('assets/dress-fill.png') center / contain no-repeat;
-  mask: url('assets/dress-fill.png') center / contain no-repeat;
+/* Цвета дресс-кода — кристаллы (образец владельца 08.12.26, вместо платьев и костюмов):
+   форма — кристалл обложки маской, заливка — цвет палитры, грани — gem-shade.webp
+   (чёрное и белое с прозрачностью поверх заливки: без режимов наложения — так и в Safari) */
+.dress__colors { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(60 * var(--u)) calc(50 * var(--u)); margin-top: calc(110 * var(--u)); }
+.dsw {
+  position: relative; display: block; width: calc(150 * var(--u)); height: calc(310 * var(--u));
+  filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(20, 60, 120, .25));
 }
-.dsw::after { content: ''; position: absolute; inset: 0; background: url('assets/dress-line.webp') center / contain no-repeat; }
-.suit { display: block; width: calc(240 * var(--u)); height: calc(288 * var(--u)); overflow: visible; }
+.dsw::before {
+  content: ''; position: absolute; inset: 0; background: var(--c, #fff);
+  -webkit-mask: url('assets/plumbob.webp') center / contain no-repeat;
+  mask: url('assets/plumbob.webp') center / contain no-repeat;
+}
+.dsw::after { content: ''; position: absolute; inset: 0; background: url('assets/gem-shade.webp') center / contain no-repeat; }
 
 /* Три фото образов: большое слева, два справа */
 .looks {
