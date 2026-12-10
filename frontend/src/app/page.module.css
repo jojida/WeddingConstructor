@@ -376,6 +376,17 @@
 
 .templatesCta { text-align: center; margin-top: 60px; }
 
+/* Сначала 6 шаблонов (HOME_TEMPLATES в page.tsx), остальные — по «Показать все шаблоны» */
+.templatesScroll:not([data-all]) > :nth-child(n+7) { display: none; }
+.templatesScroll[data-all] > :nth-child(n+7) { animation: templateReveal .5s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes templateReveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .templatesScroll[data-all] > :nth-child(n+7) { animation: none; }
+}
+
 /* ── How It Works ────────────────────────────────────────────────────────────── */
 .howSection { padding: 64px 0; }
 

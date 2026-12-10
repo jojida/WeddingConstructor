@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
@@ -10,6 +10,7 @@ import TemplateShowcase from '@/components/TemplateShowcase';
 import PrintInvitationsTeaser from '@/components/PrintInvitationsTeaser';
 import HeroPhone from '@/components/landing/HeroPhone';
 import FeatureDemo from '@/components/landing/FeatureDemo';
+import PlatformSection from '@/components/landing/PlatformSection';
 import { NAME_MAX, withPreviewNames } from '@/lib/preview-names';
 import { usePreviewNames } from '@/lib/use-preview-names';
 import { reachGoal, GOAL } from '@/lib/metrika';
@@ -169,9 +170,24 @@ const SAMPLE_DATA = {
   ],
 };
 
+/* Сначала видно 6 шаблонов (первые по CATALOG_ORDER), остальные — по «Показать все
+   шаблоны» прямо здесь, а не в каталоге: имена из полей сразу на всех карточках, и человек
+   не уходит с главной (10.12.26; 03.12.26 владелец так же вернул раскрытие вместо ссылки).
+   Скрытые карточки есть в разметке — ссылки на демо видны поисковикам, — но их миниатюры
+   не грузятся, пока карточку не покажут (LazyMount). Число 6 — и в page.module.css (n+7). */
+const HOME_TEMPLATES = 6;
+
 function TemplatesSection() {
   // Свои имена во всех превью — те же поля и хранение, что в каталоге (lib/use-preview-names.ts)
   const { groomRef, brideRef, shown, setName } = usePreviewNames('home');
+  const [showAll, setShowAll] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const expand = () => {
+    setShowAll(true);
+    // Кнопка исчезает — фокус на первую открывшуюся карточку, без прокрутки
+    requestAnimationFrame(() =>
+      (gridRef.current?.children[HOME_TEMPLATES] as HTMLElement | undefined)?.focus({ preventScroll: true }));
+  };
 
   return (
     <section id="examples" className={styles.templatesSection}>
@@ -196,7 +212,10 @@ function TemplatesSection() {
           </div>
         </div>
 
-        <div className={styles.templatesScroll} data-animate data-delay="150">
+        {/* Раскрытие — атрибутом data-all, не className: при смене className React
+            стирает класс is-visible, который ставит AnimationObserver, и сетка пропадает */}
+        <div ref={gridRef} id="home-templates" className={styles.templatesScroll}
+          data-animate data-delay="150" data-all={showAll ? '' : undefined}>
           {TEMPLATES.map((tpl) => (
             // Нажатие на шаблон — его просмотр (демо) в новой вкладке, как «Посмотреть»
             // в каталоге; оттуда «Выбрать этот шаблон» ведёт в редактор. С 16.11.26
@@ -214,7 +233,11 @@ function TemplatesSection() {
         </div>
 
         <div className={styles.templatesCta}>
-          <Link href="/templates" className="btn-primary">Выбрать шаблон</Link>
+          {showAll || TEMPLATES.length <= HOME_TEMPLATES
+            ? <Link href="/templates" className="btn-primary">Выбрать шаблон</Link>
+            : <button type="button" className="btn-primary" onClick={expand} aria-controls="home-templates" aria-expanded="false">
+                Показать все шаблоны
+              </button>}
         </div>
       </div>
     </section>
@@ -757,6 +780,7 @@ export default function HomePage() {
       <JsonLd />
       <Header />
       <Hero />
+      <PlatformSection />
       <TemplatesSection />
       {/* Старые ссылки «/#features» (закладки, поиск) — к «Как это работает» */}
       <span id="features" className={styles.anchor} aria-hidden="true" />

@@ -1,0 +1,128 @@
+/* Раздел «о платформе»: на компьютере коллаж слева, текст справа (у первого экрана
+   наоборот — так разделы не сливаются), на телефоне — заголовок, коллаж, список. */
+.section {
+  padding: 96px 0;
+  background: #f3ece3;   /* льняная скатерть: белая бумага коллажа на ней видна, на фоне страницы терялась */
+}
+
+.inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-areas: 'collage head' 'collage points';
+  column-gap: 72px;
+  row-gap: 36px;
+}
+
+.head { grid-area: head; align-self: end; }
+.title {
+  font-family: var(--font-playfair);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--on-surface);
+  text-wrap: balance;
+}
+.title em { font-style: italic; color: #5f1d2b; }
+.lead {
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--on-surface-variant);
+}
+
+.points { grid-area: points; align-self: start; display: grid; gap: 18px; }
+.point {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #5b554c;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(95, 29, 43, .07);
+  color: #5f1d2b;
+}
+.pointTitle {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+/* ── Коллаж: размеры и места в долях его ширины (cqw), чтобы он масштабировался целиком ── */
+.collage {
+  grid-area: collage;
+  align-self: center;
+  position: relative;
+  aspect-ratio: 100 / 86;
+  container-type: inline-size;
+}
+.piece {
+  position: absolute;
+  height: auto;
+  background: #fff;
+  box-shadow:
+    0 1px 1.5px rgba(70, 45, 30, .10),
+    0 1.6cqw 3.6cqw -1.4cqw rgba(70, 45, 30, .32);
+  transform: rotate(var(--r, 0deg));
+  transition:
+    transform .9s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 90ms),
+    opacity .5s ease calc(var(--i) * 90ms);
+}
+/* Листы ложатся на стол по очереди, когда раздел появляется на экране.
+   До оживления страницы (нет html[data-anim]) коллаж виден сразу в конечном виде. */
+html[data-anim] .collage:not(:global(.is-visible)) .piece {
+  opacity: 0;
+  transform: translateY(4cqw) rotate(calc(var(--r, 0deg) * 2.5));
+}
+
+.poster { left: 47cqw; top: 2cqw; width: 39cqw; --r: 2.5deg; }
+.invite { left: 3cqw; top: 5cqw; width: 34cqw; --r: -5deg; }
+.menu { left: 81cqw; top: 13cqw; width: 17cqw; --r: 4deg; }
+.table { left: 38cqw; top: 62cqw; width: 30cqw; --r: -4deg; }
+.card-1 { left: 63cqw; top: 66cqw; width: 23cqw; --r: 6deg; }
+.card-2 { left: 77cqw; top: 52cqw; width: 21cqw; --r: -7deg; }
+/* Телефон — картинка с прозрачными углами: тень по силуэту, без подложки */
+.phone {
+  left: 25cqw; top: 25cqw; width: 25cqw;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 .4cqw .5cqw rgba(30, 20, 10, .2)) drop-shadow(0 2.4cqw 2.6cqw rgba(30, 20, 10, .26));
+}
+
+@media (max-width: 1100px) {
+  .inner { padding: 0 40px; column-gap: 48px; }
+  .title { font-size: 34px; }
+}
+
+@media (max-width: 900px) {
+  .section { padding: 64px 0; }
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'collage' 'points';
+    row-gap: 28px;
+    max-width: 620px;
+  }
+}
+
+@media (max-width: 768px) {
+  .inner { padding: 0 20px; }
+  .title { font-size: 28px; }
+  .lead { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece { transition: none; }
+  html[data-anim] .collage:not(:global(.is-visible)) .piece { opacity: 1; transform: rotate(var(--r, 0deg)); }
+}
