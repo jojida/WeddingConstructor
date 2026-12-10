@@ -5,6 +5,7 @@ import { PlannerError } from '../util';
 import { measure, type Family } from './fonts';
 import { PAPER, clean, fit, mm, text, wrap, type Doc, type Item, type Page, type PaperSize } from './layout';
 import { isNumbered, listName, seatedPeople, type PrintData } from './data';
+import type { Art, Theme } from './themes';
 
 const CUT = '#c9c2b8';   // линии реза и сгиба
 
@@ -14,6 +15,21 @@ function ornament(items: Item[], cx: number, y: number, width: number, color: st
   items.push({ kind: 'line', x1: cx - width / 2, y1: y, x2: cx - gap, y2: y, color, width: 0.6 });
   items.push({ kind: 'diamond', cx, cy: y, r: 2.6, color });
   items.push({ kind: 'line', x1: cx + gap, y1: y, x2: cx + width / 2, y2: y, color, width: 0.6 });
+}
+
+const artH = (a: Art, w: number): number => (w * a.h) / a.w;
+
+/** Рисунок шириной w с левым верхним углом в (x, y), высота — по пропорциям файла; вернёт высоту. */
+function art(items: Item[], a: Art, x: number, y: number, w: number, clip?: [number, number, number, number]): number {
+  const h = artH(a, w);
+  items.push({ kind: 'image', file: a.file, x, y, w, h, clip });
+  return h;
+}
+
+/** Разделитель с центром в (cx, y): у темы с акварелью — её узор, у остальных — линии и ромб. */
+function mark(items: Item[], t: Theme, cx: number, y: number, width: number): void {
+  if (t.decor) art(items, t.decor.rule, cx - width / 2, y - artH(t.decor.rule, width) / 2, width);
+  else ornament(items, cx, y, width, t.accent);
 }
 
 /** Строки абзаца по центру вокруг высоты mid. */
@@ -41,14 +57,21 @@ export function cardsDoc(data: PrintData, opts: { menu: boolean }): Doc {
     const x = left + (k % cols) * (cw + gx);
     const y = top + Math.floor(k / cols) * (ch + gy);
     const pad = mm(7), inner = cw - pad * 2, cx = x + cw / 2;
+    const d = t.decor;
+    if (d) {
+      // Акварельные пятна в двух углах срезаны линией реза, как у карточки с печатью в край
+      const card: [number, number, number, number] = [x, y, cw, ch];
+      art(items, d.wash, x - mm(16), y - mm(18), mm(50), card);
+      art(items, d.wash, x + cw - mm(32), y + ch - mm(28), mm(48), card);
+      art(items, d.sprig, cx - mm(20), y + mm(3.5), mm(40));
+    } else ornament(items, cx, y + mm(9), mm(24), t.accent);
     items.push({ kind: 'rect', x, y, w: cw, h: ch, stroke: CUT, width: 0.4, dash: [3, 3] });
-    ornament(items, cx, y + mm(9), mm(24), t.accent);
     if (p.name) {
       const f = fit(clean(p.name, t.heading), t.heading, { max: t.heading === 'script' ? 26 : 21, min: 9, width: inner, lines: 2 });
-      centered(items, f.lines, x + pad, inner, y + ch * 0.47, f.size, t.heading, t.ink);
+      centered(items, f.lines, x + pad, inner, y + ch * (d ? 0.53 : 0.47), f.size, t.heading, t.ink);
     } else {
       // Имени нет — линия, чтобы вписать от руки, и мелко: к какой группе относится гость
-      const ly = y + ch * 0.53;
+      const ly = y + ch * (d ? 0.56 : 0.53);
       items.push({ kind: 'line', x1: cx - inner * 0.42, y1: ly, x2: cx + inner * 0.42, y2: ly, color: t.soft, width: 0.8 });
       const note = fit(clean(`гость · ${p.partyLabel}`, t.body), t.body, { max: 7, min: 5.5, width: inner, lines: 2 });
       centered(items, note.lines, x + pad, inner, ly + 9, note.size, t.body, t.muted);
@@ -75,19 +98,28 @@ export function tentsDoc(data: PrintData): Doc {
   const face = (table: PrintData['tables'][number], oy: number): Item[] => {
     const items: Item[] = [];
     const cx = pw / 2, width = pw - mm(24), x = mm(12);
-    ornament(items, cx, oy + mm(15), mm(36), t.accent);
+    const d = t.decor;
+    if (d) {
+      // Гирлянда роз свисает от сгиба, кайма лежит по краю у стола
+      const side: [number, number, number, number] = [0, oy, pw, half];
+      art(items, d.wash, -mm(22), oy + half - mm(56), mm(76), side);
+      art(items, d.wash, pw - mm(52), oy - mm(18), mm(72), side);
+      art(items, d.crown, cx - mm(31), oy + mm(4), mm(62));
+      const bw = pw - mm(28);
+      art(items, d.border, cx - bw / 2, oy + half - mm(6) - artH(d.border, bw), bw);
+    } else ornament(items, cx, oy + mm(15), mm(36), t.accent);
     if (isNumbered(table.name)) {
       // Номер — не рукописным шрифтом: в нём «1» издалека похожа на косую черту
       const numeral: Family = t.heading === 'script' ? 'serif' : t.heading;
-      items.push(text('СТОЛ', 0, oy + mm(27), pw, 12, t.body, t.accent, 'center', 4));
-      const f = fit(clean(table.name, numeral), numeral, { max: 120, min: 40, width, lines: 1 });
-      items.push(text(f.lines[0], x, oy + half * 0.69, width, f.size, numeral, t.ink));
+      items.push(text('СТОЛ', 0, oy + mm(d ? 41 : 27), pw, 12, t.body, t.accent, 'center', 4));
+      const f = fit(clean(table.name, numeral), numeral, { max: d ? 96 : 120, min: 40, width, lines: 1 });
+      items.push(text(f.lines[0], x, oy + (d ? mm(74) : half * 0.69), width, f.size, numeral, t.ink));
     } else {
-      const f = fit(clean(table.name, t.heading), t.heading, { max: 54, min: 16, width, lines: 2 });
-      centered(items, f.lines, x, width, oy + half * 0.52, f.size, t.heading, t.ink);
+      const f = fit(clean(table.name, t.heading), t.heading, { max: d ? 46 : 54, min: 16, width, lines: 2 });
+      centered(items, f.lines, x, width, oy + (d ? mm(59) : half * 0.52), f.size, t.heading, t.ink);
     }
     const ff = fit(footer, t.body, { max: 10, min: 7, width, lines: 2 });
-    centered(items, ff.lines, x, width, oy + half - mm(14), ff.size, t.body, t.muted);
+    centered(items, ff.lines, x, width, oy + half - mm(d ? 21 : 14), ff.size, t.body, t.muted);
     return items;
   };
 
@@ -103,19 +135,31 @@ export function tentsDoc(data: PrintData): Doc {
 }
 
 /* ── Общие для плаката: шапка и раскладка блоков по клеткам ─────────────────── */
-function posterHeader(data: PrintData, pw: number, margin: number, k: number, subtitle: string): { items: Item[]; height: number } {
+/** Шапка и рисунки плаката — на каждый лист; foot — сколько занято снизу (кайма у темы с акварелью). */
+function posterHeader(data: PrintData, [pw, ph]: [number, number], margin: number, k: number, subtitle: string): { items: Item[]; height: number; foot: number } {
   const t = data.theme;
+  const d = t.decor;
   const items: Item[] = [];
   const width = pw - margin * 2;
   const name = fit(clean(data.couple, t.heading), t.heading, { max: (t.heading === 'script' ? 46 : 36) * k, min: 18 * k, width, lines: 1 });
   let y = margin + name.size;
+  let foot = 0;
+  if (d) {
+    const page: [number, number, number, number] = [0, 0, pw, ph];
+    art(items, d.wash, -mm(40) * k, -mm(30) * k, mm(130) * k, page);
+    art(items, d.wash, pw - mm(95) * k, ph - mm(110) * k, mm(140) * k, page);
+    const crownTop = margin * 0.5;
+    y = crownTop + art(items, d.crown, pw / 2 - mm(46) * k, crownTop, mm(92) * k) + name.size * 0.72;
+    foot = artH(d.border, width) + mm(5) * k;
+    art(items, d.border, margin, ph - margin * 0.7 - artH(d.border, width), width);
+  }
   items.push(text(name.lines[0], margin, y, width, name.size, t.heading, t.ink));
-  y += 22 * k;
+  y += (t.heading === 'script' ? 30 : 22) * k;   // у рукописного длинные хвосты букв («р», «Д»)
   items.push(text(subtitle.toUpperCase(), margin, y, width, 13 * k, t.body, t.accent, 'center', 3 * k));
   if (data.date) { y += 17 * k; items.push(text(clean(data.date, t.body), margin, y, width, 11 * k, t.body, t.muted)); }
   y += 12 * k;
-  ornament(items, pw / 2, y, 90 * k, t.accent);
-  return { items, height: y + 16 * k - margin };
+  mark(items, t, pw / 2, y, (d ? 120 : 90) * k);
+  return { items, height: y + 16 * k - margin, foot };
 }
 
 interface Block { title: string; lines: { text: string; size: number }[] }
@@ -132,9 +176,9 @@ export function posterDoc(data: PrintData, paper: Extract<PaperSize, 'a3' | 'a2'
     .filter((g) => g.names.length);
   if (!groups.length) throw new PlannerError(400, 'Пока никто не сидит за столами — плакату нечего показать');
 
-  const header = posterHeader(data, pw, margin, k, 'План рассадки');
+  const header = posterHeader(data, PAPER[paper], margin, k, 'План рассадки');
   const gridTop = margin + header.height;
-  const gridW = pw - margin * 2, gridH = ph - margin - gridTop;
+  const gridW = pw - margin * 2, gridH = ph - margin - header.foot - gridTop;
   const n = groups.length;
   const cols = n <= 2 ? n : n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5;
   const rows = Math.ceil(n / cols);
@@ -214,12 +258,12 @@ export function alphaDoc(data: PrintData, paper: Extract<PaperSize, 'a3' | 'a2' 
     .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   if (!entries.length) throw new PlannerError(400, 'Пока нет гостей с именами за столами — списку нечего показать');
 
-  const header = posterHeader(data, pw, margin, k, 'Найдите своё место');
+  const header = posterHeader(data, PAPER[paper], margin, k, 'Найдите своё место');
   const top = margin + header.height + 8 * k;
   const cols = paper === 'a1' ? 4 : 3;
   const gap = 18 * k;
   const colW = (pw - margin * 2 - gap * (cols - 1)) / cols;
-  const bottom = ph - margin;
+  const bottom = ph - margin - header.foot;
 
   // Запись при кегле s: имя слева на всю ширину колонки, стол справа на последней строке имени;
   // рядом не помещается («Молодожёны» у длинного имени) — отдельной строкой под именем, а не рвём имя
@@ -444,17 +488,30 @@ export function menuDoc(data: PrintData, raw: string, size: Extract<PaperSize, '
   if (!lines.some((l) => l.kind !== 'space')) throw new PlannerError(400, 'Напишите, что будет в меню');
   const margin = mm(12);
   const width = pw - margin * 2;
+  const d = t.decor;
+  // Снизу у темы с акварелью — кайма цветов, блюда до неё не доходят
+  const borderW = pw - mm(16);
+  const bottom = ph - margin - (d ? artH(d.border, borderW) : 0);
 
   const header = (items: Item[]): number => {
     let y = margin + mm(8);
-    ornament(items, pw / 2, y, mm(30), t.accent);
+    if (d) {
+      const page: [number, number, number, number] = [0, 0, pw, ph];
+      art(items, d.wash, pw - mm(62), -mm(26), mm(86), page);
+      art(items, d.wash, -mm(30), ph - mm(78), mm(86), page);
+      const cw = Math.min(width, mm(84));
+      y = mm(7) + art(items, d.crown, pw / 2 - cw / 2, mm(7), cw) - 6;
+      art(items, d.border, pw / 2 - borderW / 2, ph - mm(7) - artH(d.border, borderW), borderW);
+    } else ornament(items, pw / 2, y, mm(30), t.accent);
     const title = t.heading === 'script' ? 44 : 30;
     y += title + 6;
     items.push(text('Меню', margin, y, width, title, t.heading, t.ink));
     const sub = fit(clean([data.couple, data.date].filter(Boolean).join(' · '), t.body), t.body, { max: 10, min: 7, width, lines: 2 });
     y += 18;
     sub.lines.forEach((l, i) => items.push(text(l, margin, y + i * sub.size * 1.3, width, sub.size, t.body, t.muted)));
-    return y + sub.lines.length * sub.size * 1.3 + 14;
+    y += sub.lines.length * sub.size * 1.3 + 14;
+    if (d) { mark(items, t, pw / 2, y - 4, Math.min(width, mm(56))); y += 10; }
+    return y;
   };
 
   const measureAt = (s: number) => lines.map((l) => ({
@@ -465,7 +522,7 @@ export function menuDoc(data: PrintData, raw: string, size: Extract<PaperSize, '
     h + (l.kind === 'space' ? s * 0.9 : l.lines.length * (l.kind === 'head' ? s * 1.35 * 1.3 : s * 1.4) + (l.kind === 'head' ? s * 0.5 : 0)), 0);
   const probe: Item[] = [];
   const bodyTop = header(probe);
-  const room = ph - margin - bodyTop;
+  const room = bottom - bodyTop;
   // Кегль: самый крупный, при котором меню на одной странице и ни одно блюдо не переносится
   // (иначе «blanc» один на строке); так не выходит — самый крупный, при котором хотя бы помещается
   const sizes = Array.from({ length: 15 }, (_, i) => 14 - i * 0.5);   // 14 … 7
@@ -488,7 +545,7 @@ export function menuDoc(data: PrintData, raw: string, size: Extract<PaperSize, '
     const family = l.kind === 'head' ? t.heading : t.body;
     const fs = l.kind === 'head' ? s * 1.35 : s;
     const lh = l.kind === 'head' ? fs * 1.3 : fs * 1.4;
-    if (y + l.lines.length * lh > ph - margin) newPage();
+    if (y + l.lines.length * lh > bottom) newPage();
     if (l.kind === 'head') y += s * 0.5;
     l.lines.forEach((line) => { y += lh; items.push(text(line, margin, y - lh * 0.25, width, fs, family, l.kind === 'head' ? t.accent : t.ink)); });
   }
@@ -501,16 +558,23 @@ export function wishesDoc(data: PrintData): Doc {
   const [pw, ph] = PAPER.a4;
   const cw = pw / 2, ch = ph / 2;
   const items: Item[] = [];
+  const d = t.decor;
   for (let i = 0; i < 4; i++) {
     const x = (i % 2) * cw, y = Math.floor(i / 2) * ch;
     const pad = mm(12), width = cw - pad * 2;
-    ornament(items, x + cw / 2, y + mm(14), mm(30), t.accent);
+    if (d) {
+      const card: [number, number, number, number] = [x, y, cw, ch];
+      art(items, d.wash, x - mm(18), y - mm(16), mm(62), card);
+      art(items, d.sprig, x + cw / 2 - mm(25), y + mm(7), mm(50));
+      const bw = cw - mm(22);
+      art(items, d.border, x + cw / 2 - bw / 2, y + ch - mm(8) - artH(d.border, bw), bw);
+    } else ornament(items, x + cw / 2, y + mm(14), mm(30), t.accent);
     const title = fit('Пожелания молодожёнам', t.heading, { max: t.heading === 'script' ? 26 : 18, min: 10, width, lines: 2 });
-    centered(items, title.lines, x + pad, width, y + mm(26), title.size, t.heading, t.ink);
+    centered(items, title.lines, x + pad, width, y + mm(d ? 32 : 26), title.size, t.heading, t.ink);
     const couple = fit(clean(data.couple, t.body), t.body, { max: 11, min: 7, width, lines: 1 });
-    items.push(text(couple.lines.join(' '), x + pad, y + mm(38), width, couple.size, t.body, t.accent));
+    items.push(text(couple.lines.join(' '), x + pad, y + mm(d ? 43 : 38), width, couple.size, t.body, t.accent));
     for (let r = 0; r < 9; r++) {
-      const ly = y + mm(52) + r * mm(9.5);
+      const ly = y + mm(d ? 54 : 52) + r * mm(d ? 8.8 : 9.5);
       items.push({ kind: 'line', x1: x + pad, y1: ly, x2: x + cw - pad, y2: ly, color: t.soft, width: 0.6 });
     }
   }

@@ -1,11 +1,13 @@
 // Документ (layout.ts) → PDF через PDFKit: векторный текст, шрифты встраиваются подмножеством.
 // Цвета — RGB, без вылетов: для домашнего принтера и цифровой печати. Офсетной типографии
 // (CMYK, вылеты, шрифты в кривых) этот файл не заменяет — так и пишем в кабинете.
+import path from 'path';
 import PDFDocument from 'pdfkit';
 import { FAMILIES, FEATURES, fontFile, measure, pdfFontName, runs } from './fonts';
 import type { Doc, Item, TextItem } from './layout';
 
 type Pdf = InstanceType<typeof PDFDocument>;
+export const ART = path.join(__dirname, '../../../../assets/print-art/planner');
 
 function drawText(doc: Pdf, item: TextItem): void {
   if (!item.text) return;
@@ -51,6 +53,13 @@ function draw(doc: Pdf, item: Item): void {
     case 'flip':
       doc.save().rotate(180, { origin: [item.cx, item.cy] });
       for (const inner of item.items) draw(doc, inner);
+      doc.restore();
+      return;
+    case 'image':
+      // PDFKit кладёт файл в документ один раз, сколько бы карточек его ни повторяли
+      doc.save();
+      if (item.clip) doc.rect(...item.clip).clip();
+      doc.image(path.join(ART, item.file), item.x, item.y, { width: item.w, height: item.h });
       doc.restore();
       return;
   }

@@ -23,7 +23,9 @@ export interface RectItem { kind: 'rect'; x: number; y: number; w: number; h: nu
 export interface DiamondItem { kind: 'diamond'; cx: number; cy: number; r: number; color: string }
 /** Группа, развёрнутая на 180° вокруг точки: верхняя половина номера стола «домиком». */
 export interface FlipItem { kind: 'flip'; cx: number; cy: number; items: Item[] }
-export type Item = TextItem | LineItem | RectItem | DiamondItem | FlipItem;
+/** Акварель шаблона: файл из assets/print-art/planner; clip — рамка, за которой рисунок срезан (край карточки). */
+export interface ImageItem { kind: 'image'; file: string; x: number; y: number; w: number; h: number; clip?: [number, number, number, number] }
+export type Item = TextItem | LineItem | RectItem | DiamondItem | FlipItem | ImageItem;
 
 export interface Page { items: Item[] }
 export interface Doc { title: string; size: [number, number]; pages: Page[] }

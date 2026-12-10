@@ -74,6 +74,23 @@ function assertFits(doc) {
   }
 }
 const joined = (doc) => texts(doc).map((t) => t.text).join('\n');
+/** Рисунки листа, включая перевёрнутую половину «домика». */
+function images(page) {
+  const out = [];
+  const walk = (items) => { for (const it of items) { if (it.kind === 'image') out.push(it); if (it.kind === 'flip') walk(it.items); } };
+  walk(page.items);
+  return out;
+}
+/** Ни одна строка не стоит на гирлянде: базовая линия выше или ниже рисунка (в одной системе координат). */
+function assertNoTextOnCrown(doc) {
+  const check = (items) => {
+    for (const c of items.filter((it) => it.kind === 'image' && it.file.includes('crown'))) {
+      for (const t of items.filter((it) => it.kind === 'text')) assert.ok(t.y <= c.y || t.y >= c.y + c.h, `«${t.text}» на гирлянде`);
+    }
+    for (const it of items) if (it.kind === 'flip') check(it.items);
+  };
+  for (const p of doc.pages) check(p.items);
+}
 
 test('шрифты: кириллица и латиница печатаются своими файлами, чужие буквы не превращаются в квадратики', () => {
   assert.deepEqual(runs('Стол 5 «Мясное»').map((r) => [r.text, r.cyr]), [['Стол ', true], ['5 «', false], ['Мясное', true], ['»', false]]);
@@ -87,6 +104,28 @@ test('шрифты: кириллица и латиница печатаются 
   assert.equal(themeFor('tenderness').id, 'romance');
   assert.equal(themeFor('calla', 'modern').id, 'modern');
   assert.equal(themeFor('calla', 'нет-такой').id, 'classic');
+  assert.equal(themeFor('powder').id, 'powder');
+});
+
+test('«Пудра»: акварель шаблона на всём для гостей, файлы на месте, служебные документы без рисунков', async () => {
+  const { ART, renderPdf } = require('../dist/lib/planner/print/render');
+  const powder = THEMES.find((t) => t.id === 'powder');
+  assert.ok(powder && powder.decor, 'у темы есть рисунки');
+  for (const a of Object.values(powder.decor)) assert.ok(fs.existsSync(path.join(ART, a.file)), `нет файла ${a.file}`);
+  const people = [...Array.from({ length: 12 }, (_, i) => person(i, { tableId: i % 2 ? 't1' : 't2' })), person(20, { name: LONG, tableId: 't3' })];
+  const data = makeData(people, { theme: powder });
+  const forGuests = [
+    docs.cardsDoc(data, { menu: true }), docs.tentsDoc(data), docs.posterDoc(data, 'a3'), docs.alphaDoc(data, 'a1'),
+    docs.menuDoc(data, 'Закуски:\nТартар из тунца\n\nГорячее:\nСибас на гриле', 'dl'), docs.menuDoc(data, 'Десерт:\nТорт', 'a5'), docs.wishesDoc(data),
+  ];
+  for (const doc of forGuests) {
+    assert.ok(doc.pages.every((p) => images(p).length), `${doc.title}: рисунки на каждом листе`);
+    assertFits(doc);
+    assertNoTextOnCrown(doc);
+  }
+  assert.ok(docs.listDoc(data, { diet: false }).pages.every((p) => !images(p).length), 'список для организатора — без рисунков');
+  const pdf = (await renderPdf(forGuests[0])).toString('latin1');
+  assert.ok(/\/Subtype\s*\/Image/.test(pdf), 'рисунок встроен в PDF');
 });
 
 test('перенос: по словам, двойную фамилию — по дефисам, слово без дефисов — по буквам, ничего не теряется', () => {
@@ -257,15 +296,15 @@ test('PDF: владелец получает файлы, чужой и тари�
     const info = await call('/print');
     assert.equal(info.status, 200);
     assert.equal(info.json.theme, 'romance', 'тема по шаблону «Нежность»');
-    assert.deepEqual(info.json.themes.map((x) => x.id), ['classic', 'romance', 'garden', 'modern']);
+    assert.deepEqual(info.json.themes.map((x) => x.id), ['classic', 'romance', 'garden', 'modern', 'powder']);
     assert.equal(info.json.menuText, 'Горячее на выбор:\nМясное — Говядина');
 
     const kinds = [
       ['cards', { menu: true }], ['tents', {}], ['poster', { size: 'a2' }], ['alpha', { size: 'a3' }],
       ['list', { diet: true }], ['summary', { diet: false }], ['wishes', {}], ['menu', { text: info.json.menuText, size: 'dl' }],
     ];
-    for (const [kind, body] of kinds) {
-      const r = await call(`/print/${kind}`, 'POST', { theme: 'garden', ...body });
+    for (const [kind, body] of kinds) for (const theme of ['garden', 'powder']) {
+      const r = await call(`/print/${kind}`, 'POST', { theme, ...body });
       assert.equal(r.status, 200, `${kind}: ${r.json && r.json.error}`);
       assert.match(r.type, /application\/pdf/);
       assert.equal(r.buf.subarray(0, 5).toString(), '%PDF-', kind);
