@@ -41,12 +41,37 @@ export const THEMES: Theme[] = [
       rule: art('powder', 'rule', 1181, 96), wash: art('powder', 'wash', 333, 334), bloom: art('powder', 'bloom', 501, 510),
     },
   },
+  // «Нежность»: бежево-коричневые цвета сайта, розы из бумаги, золотой разделитель
+  {
+    id: 'tenderness', title: 'Нежность', heading: 'script', body: 'serif', ink: '#6b4f2f', accent: '#b0887c', muted: '#86705c', soft: '#ead9cc',
+    decor: {
+      crown: art('tenderness', 'crown', 1356, 642), sprig: art('tenderness', 'sprig', 552, 172), border: art('tenderness', 'border', 1695, 212),
+      rule: art('tenderness', 'rule', 1079, 121), wash: art('tenderness', 'wash', 333, 334), bloom: art('tenderness', 'bloom', 957, 877),
+    },
+  },
+  // «Бархат»: бордо и золото, букет с сайта
+  {
+    id: 'velvet', title: 'Бархат', heading: 'script', body: 'serif', ink: '#5a1220', accent: '#a07a54', muted: '#7d5560', soft: '#e6d3c8',
+    decor: {
+      crown: art('velvet', 'crown', 1356, 642), sprig: art('velvet', 'sprig', 552, 172), border: art('velvet', 'border', 2732, 90),
+      rule: art('velvet', 'rule', 1181, 96), wash: art('velvet', 'wash', 333, 334), bloom: art('velvet', 'bloom', 1000, 720),
+    },
+  },
+  // «Айвори»: чёрно-белая строгость, голуби с кольцами, сердце и тиснёная бумага сайта
+  {
+    id: 'ivory', title: 'Айвори', heading: 'serif', body: 'serif', ink: '#2b2b2b', accent: '#9c8b78', muted: '#6f6558', soft: '#e3d9c9',
+    decor: {
+      crown: art('ivory', 'crown', 1356, 642), sprig: art('ivory', 'sprig', 552, 172), border: art('ivory', 'border', 2732, 90),
+      rule: art('ivory', 'rule', 1181, 96), wash: art('ivory', 'wash', 333, 334), bloom: art('ivory', 'bloom', 501, 510),
+    },
+  },
 ];
 
 // Шаблон приглашения → ближайшая по духу печатная тема
 const BY_TEMPLATE: Record<string, string> = {
-  calla: 'classic', ivory: 'classic', vadimdarya: 'classic', etalon: 'classic', velvet: 'classic', turquoise: 'classic',
-  angels: 'romance', tenderness: 'romance', sketch: 'romance', strawberry: 'romance',
+  calla: 'classic', vadimdarya: 'classic', etalon: 'classic', turquoise: 'classic',
+  ivory: 'ivory', velvet: 'velvet',
+  angels: 'romance', tenderness: 'tenderness', sketch: 'romance', strawberry: 'romance',
   powder: 'powder',
   floral: 'garden', 'garden-arch': 'garden', 'garden-evening': 'garden', forest: 'garden',
   mediterranean: 'modern', photobooth: 'modern', game: 'modern', family: 'modern',

@@ -364,9 +364,11 @@ const HANDMADE_TEMPLATES = [
    04.12.26 новый «Создание семьи» (видео-заставка владельца) — сразу за «Новым
    уровнем», той же «игровой» темы; места выше не трогали. 07.12.26 он слит
    с «Новым уровнем» и из каталога убран (HIDDEN_TEMPLATES).
+   10.12.26 по просьбе владельца «Новый уровень» и «Клубника» поменяны местами:
+   «Новый уровень» шестым, «Клубника» седьмой.
    Шаблон не из списка (новый, из «Верстака») встаёт в конец. */
 const CATALOG_ORDER = [
-  'tenderness', 'powder', 'ivory', 'photobooth', 'velvet', 'strawberry', 'game', 'vitrage', 'calla', 'forest', 'garden-evening',
+  'tenderness', 'powder', 'ivory', 'photobooth', 'velvet', 'game', 'strawberry', 'vitrage', 'calla', 'forest', 'garden-evening',
   'sketch', 'vadimdarya', 'mediterranean', 'turquoise', 'garden-arch', 'angels', 'floral',
 ];
 const catalogRank = (id: string) => {

@@ -118,15 +118,18 @@ test('шрифты: кириллица и латиница печатаются 
   assert.equal(russianDate('мусор'), '');
   assert.equal(tableTitle('5'), 'Стол 5');
   assert.equal(tableTitle('Молодожёны'), 'Молодожёны');
-  assert.equal(themeFor('tenderness').id, 'romance');
+  assert.equal(themeFor('tenderness').id, 'tenderness');
+  assert.equal(themeFor('velvet').id, 'velvet');
+  assert.equal(themeFor('ivory').id, 'ivory');
+  assert.equal(themeFor('angels').id, 'romance');
   assert.equal(themeFor('calla', 'modern').id, 'modern');
   assert.equal(themeFor('calla', 'нет-такой').id, 'classic');
   assert.equal(themeFor('powder').id, 'powder');
 });
 
-test('«Пудра»: акварель шаблона на всём для гостей, файлы на месте, служебные документы без рисунков', async () => {
+for (const themeId of ['powder', 'tenderness', 'velvet', 'ivory']) test(`«${themeId}»: рисунки шаблона на всём для гостей, файлы на месте, служебные документы без рисунков`, async () => {
   const { ART, renderPdf } = require('../dist/lib/planner/print/render');
-  const powder = THEMES.find((t) => t.id === 'powder');
+  const powder = THEMES.find((t) => t.id === themeId);
   assert.ok(powder && powder.decor, 'у темы есть рисунки');
   for (const a of Object.values(powder.decor)) assert.ok(fs.existsSync(path.join(ART, a.file)), `нет файла ${a.file}`);
   const people = [...Array.from({ length: 12 }, (_, i) => person(i, { tableId: i % 2 ? 't1' : 't2' })), person(20, { name: LONG, tableId: 't3' })];
@@ -313,15 +316,15 @@ test('PDF: владелец получает файлы, чужой и тари�
 
     const info = await call('/print');
     assert.equal(info.status, 200);
-    assert.equal(info.json.theme, 'romance', 'тема по шаблону «Нежность»');
-    assert.deepEqual(info.json.themes.map((x) => x.id), ['classic', 'romance', 'garden', 'modern', 'powder']);
+    assert.equal(info.json.theme, 'tenderness', 'тема по шаблону «Нежность»');
+    assert.deepEqual(info.json.themes.map((x) => x.id), ['classic', 'romance', 'garden', 'modern', 'powder', 'tenderness', 'velvet', 'ivory']);
     assert.equal(info.json.menuText, 'Горячее на выбор:\nМясное — Говядина');
 
     const kinds = [
       ['cards', { menu: true }], ['tents', {}], ['poster', { size: 'a2' }], ['alpha', { size: 'a3' }],
       ['list', { diet: true }], ['summary', { diet: false }], ['wishes', {}], ['menu', { text: info.json.menuText, size: 'dl' }],
     ];
-    for (const [kind, body] of kinds) for (const theme of ['garden', 'powder']) {
+    for (const [kind, body] of kinds) for (const theme of kind === 'cards' ? ['garden', 'powder', 'tenderness', 'velvet', 'ivory'] : ['garden', 'powder']) {   // лимит 30 запросов в минуту; остальные документы всех тем — выше, без HTTP
       const r = await call(`/print/${kind}`, 'POST', { theme, ...body });
       assert.equal(r.status, 200, `${kind}: ${r.json && r.json.error}`);
       assert.match(r.type, /application\/pdf/);
