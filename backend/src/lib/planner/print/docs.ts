@@ -59,11 +59,11 @@ export function cardsDoc(data: PrintData, opts: { menu: boolean }): Doc {
     const pad = mm(7), inner = cw - pad * 2, cx = x + cw / 2;
     const d = t.decor;
     if (d) {
-      // Акварельные пятна в двух углах срезаны линией реза, как у карточки с печатью в край
+      // Пятна и букет срезаны линией реза, как у карточки с печатью в край; букет — как в углу обложки сайта
       const card: [number, number, number, number] = [x, y, cw, ch];
       art(items, d.wash, x - mm(16), y - mm(18), mm(50), card);
       art(items, d.wash, x + cw - mm(32), y + ch - mm(28), mm(48), card);
-      art(items, d.sprig, cx - mm(20), y + mm(3.5), mm(40));
+      art(items, d.bloom, x + cw - mm(25), y - mm(9), mm(30), card);
     } else ornament(items, cx, y + mm(9), mm(24), t.accent);
     items.push({ kind: 'rect', x, y, w: cw, h: ch, stroke: CUT, width: 0.4, dash: [3, 3] });
     if (p.name) {
@@ -105,6 +105,7 @@ export function tentsDoc(data: PrintData): Doc {
       art(items, d.wash, -mm(22), oy + half - mm(56), mm(76), side);
       art(items, d.wash, pw - mm(52), oy - mm(18), mm(72), side);
       art(items, d.crown, cx - mm(31), oy + mm(4), mm(62));
+      art(items, d.bloom, pw - mm(30), oy - mm(9), mm(40), side);
       const bw = pw - mm(28);
       art(items, d.border, cx - bw / 2, oy + half - mm(6) - artH(d.border, bw), bw);
     } else ornament(items, cx, oy + mm(15), mm(36), t.accent);
@@ -148,6 +149,7 @@ function posterHeader(data: PrintData, [pw, ph]: [number, number], margin: numbe
     const page: [number, number, number, number] = [0, 0, pw, ph];
     art(items, d.wash, -mm(40) * k, -mm(30) * k, mm(130) * k, page);
     art(items, d.wash, pw - mm(95) * k, ph - mm(110) * k, mm(140) * k, page);
+    art(items, d.bloom, pw - mm(62) * k, -mm(18) * k, mm(80) * k, page);
     const crownTop = margin * 0.5;
     y = crownTop + art(items, d.crown, pw / 2 - mm(46) * k, crownTop, mm(92) * k) + name.size * 0.72;
     foot = artH(d.border, width) + mm(5) * k;

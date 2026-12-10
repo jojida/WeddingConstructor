@@ -10,7 +10,8 @@ export interface Decor {
   sprig: Art;    // веточка поменьше: карточки гостей, пожелания
   border: Art;   // узкая цветочная кайма по нижнему краю
   rule: Art;     // разделитель вместо орнамента с ромбом
-  wash: Art;     // бледное акварельное пятно под текстом
+  wash: Art;     // акварельное пятно под текстом
+  bloom: Art;    // букет в правый верхний угол, срезанный краем листа, — как на обложке сайта
 }
 
 export interface Theme {
@@ -37,7 +38,7 @@ export const THEMES: Theme[] = [
     id: 'powder', title: 'Пудра', heading: 'script', body: 'serif', ink: '#94504a', accent: '#c07268', muted: '#8a716b', soft: '#efd6d1',
     decor: {
       crown: art('powder', 'crown', 1356, 642), sprig: art('powder', 'sprig', 552, 172), border: art('powder', 'border', 2732, 216),
-      rule: art('powder', 'rule', 1181, 96), wash: art('powder', 'wash', 333, 334),
+      rule: art('powder', 'rule', 1181, 96), wash: art('powder', 'wash', 333, 334), bloom: art('powder', 'bloom', 501, 510),
     },
   },
 ];

@@ -91,6 +91,23 @@ function assertNoTextOnCrown(doc) {
   };
   for (const p of doc.pages) check(p.items);
 }
+/** Букет в углу не заходит ни на одну строку: рамки строк и видимая (после обрезки) часть рисунка не пересекаются. */
+function assertNoTextOnBloom(doc) {
+  const check = (items) => {
+    for (const b of items.filter((it) => it.kind === 'image' && it.file.includes('bloom'))) {
+      const [cx, cy, cw, ch] = b.clip || [b.x, b.y, b.w, b.h];
+      const L = Math.max(b.x, cx), T = Math.max(b.y, cy), R = Math.min(b.x + b.w, cx + cw), B = Math.min(b.y + b.h, cy + ch);
+      for (const t of items.filter((it) => it.kind === 'text')) {
+        const tw = measure(t.text, t.family, t.size) + (t.spacing || 0) * Math.max(0, [...t.text].length - 1);
+        const left = t.align === 'left' ? t.x : t.align === 'right' ? t.x + t.width - tw : t.x + (t.width - tw) / 2;
+        const top = t.y - t.size * 0.8, bottom = t.y + t.size * 0.25;
+        assert.ok(left + tw <= L || left >= R || bottom <= T || top >= B, `«${t.text}» под букетом`);
+      }
+    }
+    for (const it of items) if (it.kind === 'flip') check(it.items);
+  };
+  for (const p of doc.pages) check(p.items);
+}
 
 test('шрифты: кириллица и латиница печатаются своими файлами, чужие буквы не превращаются в квадратики', () => {
   assert.deepEqual(runs('Стол 5 «Мясное»').map((r) => [r.text, r.cyr]), [['Стол ', true], ['5 «', false], ['Мясное', true], ['»', false]]);
@@ -122,6 +139,7 @@ test('«Пудра»: акварель шаблона на всём для го�
     assert.ok(doc.pages.every((p) => images(p).length), `${doc.title}: рисунки на каждом листе`);
     assertFits(doc);
     assertNoTextOnCrown(doc);
+    assertNoTextOnBloom(doc);
   }
   assert.ok(docs.listDoc(data, { diet: false }).pages.every((p) => !images(p).length), 'список для организатора — без рисунков');
   const pdf = (await renderPdf(forGuests[0])).toString('latin1');
