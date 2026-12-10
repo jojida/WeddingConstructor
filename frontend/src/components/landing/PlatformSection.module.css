@@ -1,128 +1,138 @@
-/* Раздел «о платформе»: на компьютере коллаж слева, текст справа (у первого экрана
-   наоборот — так разделы не сливаются), на телефоне — заголовок, коллаж, список. */
+/* Раздел «о платформе»: одна раскладка на столе — сайт и вся печать в одном стиле.
+   На компьютере (от 1100px) заголовок стоит в свободном углу раскладки, и всё вместе
+   масштабируется как одна картинка: размеры и места — в долях ширины сцены (cqw).
+   Уже — заголовок над раскладкой, у раскладки своя, более высокая сетка. */
 .section {
-  padding: 96px 0;
-  background: #f3ece3;   /* льняная скатерть: белая бумага коллажа на ней видна, на фоне страницы терялась */
+  padding: 104px 0 112px;
+  background: #f3ece3;   /* льняная скатерть: белая бумага на ней видна, на фоне страницы терялась */
+  overflow: hidden;      /* развёрнутые листы не дают горизонтальной прокрутки */
 }
 
 .inner {
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 80px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  grid-template-areas: 'collage head' 'collage points';
-  column-gap: 72px;
-  row-gap: 36px;
 }
 
-.head { grid-area: head; align-self: end; }
+.stage {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1120 / 620;
+}
+
+/* ── Текст ─────────────────────────────────────────────────────────────── */
+.head {
+  position: absolute;
+  left: 0; top: 1cqw;
+  width: 31cqw;
+  z-index: 2;
+}
 .title {
   font-family: var(--font-playfair);
-  font-size: 40px;
+  font-size: clamp(40px, 4.6cqw, 52px);   /* на ступень меньше заголовка первого экрана */
   font-weight: 400;
-  line-height: 1.2;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
   color: var(--on-surface);
   text-wrap: balance;
 }
 .title em { font-style: italic; color: #5f1d2b; }
 .lead {
-  margin-top: 18px;
-  font-size: 17px;
-  line-height: 1.65;
+  margin-top: clamp(16px, 1.8cqw, 22px);
+  max-width: 30ch;
+  font-size: clamp(15px, 1.5cqw, 18px);
+  line-height: 1.6;
   color: var(--on-surface-variant);
+  text-wrap: pretty;
 }
-
-.points { grid-area: points; align-self: start; display: grid; gap: 18px; }
-.point {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-  font-size: 15px;
-  line-height: 1.5;
-  color: #5b554c;
-}
-.icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(95, 29, 43, .07);
+.credit {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: clamp(14px, 1.6cqw, 20px);
+  font-size: 14px;
+  font-weight: 500;
   color: #5f1d2b;
 }
-.pointTitle {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--on-surface);
+.creditText {
+  text-decoration: underline;
+  text-decoration-color: rgba(95, 29, 43, .35);
+  text-underline-offset: 4px;
+  transition: text-decoration-color .2s ease;
 }
+.arrow { transition: transform .25s cubic-bezier(.23, 1, .32, 1); }
+.credit:hover .creditText { text-decoration-color: currentColor; }
+.credit:hover .arrow { transform: translateX(3px); }
+.credit:focus-visible { outline: 2px solid #5f1d2b; outline-offset: 4px; border-radius: 2px; }
 
-/* ── Коллаж: размеры и места в долях его ширины (cqw), чтобы он масштабировался целиком ── */
-.collage {
-  grid-area: collage;
-  align-self: center;
-  position: relative;
-  aspect-ratio: 100 / 86;
-  container-type: inline-size;
-}
+/* ── Раскладка ─────────────────────────────────────────────────────────── */
+.set { position: absolute; inset: 0; }
+/* Свою анимацию ведут листы; общий «подъём» data-animate самой сцене не нужен */
+html[data-anim] .set[data-animate] { opacity: 1; transform: none; transition: none; }
+
 .piece {
   position: absolute;
+  left: var(--x); top: var(--y); width: var(--w);
   height: auto;
   background: #fff;
+  /* Свет сверху-слева: касание, ближняя и рассеянная тень */
   box-shadow:
-    0 1px 1.5px rgba(70, 45, 30, .10),
-    0 1.6cqw 3.6cqw -1.4cqw rgba(70, 45, 30, .32);
-  transform: rotate(var(--r, 0deg));
+    0 .08cqw .16cqw rgba(74, 52, 36, .16),
+    .2cqw 1cqw 2cqw -.6cqw rgba(74, 52, 36, .24),
+    .4cqw 2.6cqw 5cqw -2cqw rgba(74, 52, 36, .2);
+  transform: rotate(var(--r));
   transition:
-    transform .9s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 90ms),
-    opacity .5s ease calc(var(--i) * 90ms);
+    transform 1.1s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * 85ms),
+    opacity .5s ease-out calc(var(--i) * 85ms);
 }
-/* Листы ложатся на стол по очереди, когда раздел появляется на экране.
-   До оживления страницы (нет html[data-anim]) коллаж виден сразу в конечном виде. */
-html[data-anim] .collage:not(:global(.is-visible)) .piece {
+/* Листы опускаются на стол по очереди, когда раздел появляется на экране.
+   До оживления страницы (нет html[data-anim]) раскладка видна сразу в конечном виде. */
+html[data-anim] .set:not(:global(.is-visible)) .piece {
   opacity: 0;
-  transform: translateY(4cqw) rotate(calc(var(--r, 0deg) * 2.5));
+  transform: translate(-.6cqw, -2.4cqw) scale(1.05) rotate(calc(var(--r) * 2.2));
 }
 
-.poster { left: 47cqw; top: 2cqw; width: 39cqw; --r: 2.5deg; }
-.invite { left: 3cqw; top: 5cqw; width: 34cqw; --r: -5deg; }
-.menu { left: 81cqw; top: 13cqw; width: 17cqw; --r: 4deg; }
-.table { left: 38cqw; top: 62cqw; width: 30cqw; --r: -4deg; }
-.card-1 { left: 63cqw; top: 66cqw; width: 23cqw; --r: 6deg; }
-.card-2 { left: 77cqw; top: 52cqw; width: 21cqw; --r: -7deg; }
+/* Места на компьютере: сцена 100 × 55,4cqw */
+.poster { --x: 36cqw; --y: 1cqw; --w: 25.5cqw; --r: -2.5deg; }
+.menu { --x: 77cqw; --y: 1.6cqw; --w: 14.6cqw; --r: 4deg; }
+/* Имя на card-1 начинается правее края открытки, на card-2 кончается левее телефона */
+.card-1 { --x: 21cqw; --y: 44cqw; --w: 16cqw; --r: 4deg; }
+.invite { --x: 2.5cqw; --y: 28cqw; --w: 19cqw; --r: -6deg; }
+.table { --x: 72.5cqw; --y: 34.5cqw; --w: 24cqw; --r: -3deg; }
+.card-2 { --x: 40cqw; --y: 37.6cqw; --w: 16cqw; --r: -3.5deg; }
 /* Телефон — картинка с прозрачными углами: тень по силуэту, без подложки */
 .phone {
-  left: 25cqw; top: 25cqw; width: 25cqw;
+  --x: 56cqw; --y: 11.5cqw; --w: 18.4cqw; --r: 3deg;
   background: none;
   box-shadow: none;
-  filter: drop-shadow(0 .4cqw .5cqw rgba(30, 20, 10, .2)) drop-shadow(0 2.4cqw 2.6cqw rgba(30, 20, 10, .26));
+  filter: drop-shadow(.15cqw .4cqw .5cqw rgba(30, 20, 10, .22)) drop-shadow(.4cqw 2cqw 2.4cqw rgba(30, 20, 10, .26));
 }
 
-@media (max-width: 1100px) {
-  .inner { padding: 0 40px; column-gap: 48px; }
-  .title { font-size: 34px; }
+/* ── Уже 1100px: заголовок над раскладкой ─────────────────────────────── */
+@media (max-width: 1099px) {
+  .section { padding: 72px 0 80px; }
+  .inner { padding: 0 40px; max-width: 760px; }
+  .stage { aspect-ratio: auto; }
+  .head { position: static; width: auto; margin-bottom: 28px; }
+  .title { font-size: clamp(30px, 6cqw, 44px); }
+  .lead { max-width: 40ch; font-size: 16px; }
+  .set { position: relative; inset: auto; aspect-ratio: 100 / 127; }
+
+  /* Карточки — уступом и с наклоном в разные стороны; card-2 не заходит на кайму номера стола */
+  .poster { --x: 3cqw; --y: 2cqw; --w: 46cqw; --r: -3deg; }
+  .menu { --x: 64cqw; --y: 4cqw; --w: 30cqw; --r: 4deg; }
+  .card-1 { --x: 27cqw; --y: 103cqw; --w: 30cqw; --r: -7deg; }
+  .invite { --x: 3cqw; --y: 60cqw; --w: 35cqw; --r: -5deg; }
+  .table { --x: 57cqw; --y: 68cqw; --w: 40cqw; --r: -3deg; }
+  .card-2 { --x: 62cqw; --y: 96.5cqw; --w: 30cqw; --r: 4deg; }
+  .phone { --x: 36cqw; --y: 20cqw; --w: 32cqw; --r: 3deg; }
 }
 
-@media (max-width: 900px) {
-  .section { padding: 64px 0; }
-  .inner {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'head' 'collage' 'points';
-    row-gap: 28px;
-    max-width: 620px;
-  }
-}
-
-@media (max-width: 768px) {
+@media (max-width: 760px) {
+  .section { padding: 56px 0 64px; }
   .inner { padding: 0 20px; }
-  .title { font-size: 28px; }
-  .lead { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .piece { transition: none; }
-  html[data-anim] .collage:not(:global(.is-visible)) .piece { opacity: 1; transform: rotate(var(--r, 0deg)); }
+  html[data-anim] .set:not(:global(.is-visible)) .piece { opacity: 1; transform: rotate(var(--r)); }
 }
