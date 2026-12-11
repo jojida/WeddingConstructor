@@ -10,7 +10,6 @@ import TemplateShowcase from '@/components/TemplateShowcase';
 import PrintInvitationsTeaser from '@/components/PrintInvitationsTeaser';
 import HeroPhone from '@/components/landing/HeroPhone';
 import FeatureDemo from '@/components/landing/FeatureDemo';
-import PlatformSection from '@/components/landing/PlatformSection';
 import { NAME_MAX, withPreviewNames } from '@/lib/preview-names';
 import { usePreviewNames } from '@/lib/use-preview-names';
 import { reachGoal, GOAL } from '@/lib/metrika';
@@ -780,7 +779,6 @@ export default function HomePage() {
       <JsonLd />
       <Header />
       <Hero />
-      <PlatformSection />
       <TemplatesSection />
       {/* Старые ссылки «/#features» (закладки, поиск) — к «Как это работает» */}
       <span id="features" className={styles.anchor} aria-hidden="true" />
