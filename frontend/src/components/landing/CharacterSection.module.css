@@ -45,13 +45,13 @@
   font: italic 400 22px/1 'Cormorant Garamond', Georgia, serif;
   background: rgba(44, 79, 158, 0.1); color: #2c4f9e; transition: background 0.3s, color 0.3s;
 }
-.step[data-on='true'] .num { background: var(--wine); color: #fff; }
+.step[data-on='true'] .num { background: var(--charcoal); color: #fff; }
 .stepBody { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .stepTitle { font: 600 16px/1.3 var(--font-inter); color: #1d2a44; }
 .stepText { font: 400 14px/1.55 var(--font-inter); color: #54617a; }
 .bar { display: block; height: 3px; margin-top: 8px; border-radius: 3px; background: rgba(44, 79, 158, 0.12); overflow: hidden; opacity: 0; transition: opacity 0.3s; }
 .step[data-on='true'] .bar { opacity: 1; }
-.barFill { display: block; height: 100%; width: 0; background: var(--wine); }
+.barFill { display: block; height: 100%; width: 0; background: var(--charcoal); }
 .step[data-on='true'] .barFill { width: 100%; }
 .barFill[data-run='true'] { width: 0; animation: fill 4.3s linear forwards; }
 @keyframes fill { to { width: 100%; } }
