@@ -10,7 +10,7 @@ import styles from './SupportWidget.module.css';
 const SHOW = (p: string) => p === '/' || p === '/contacts' || p === '/templates' || p.startsWith('/blog');
 const MASCOT = '/support/mascot.webp';
 const NAME = 'Гули';
-type View = 'menu' | 'help' | 'idea' | 'rate' | 'thanks';
+type View = 'menu' | 'help' | 'idea' | 'thanks';
 
 function errorText(e: unknown): string {
   const t = (e as { response?: { data?: { error?: unknown } } })?.response?.data?.error;
@@ -58,42 +58,31 @@ export default function SupportWidget() {
   return (
     <>
       {open && (
-        <div className={styles.panel} role="dialog" aria-label={`Связаться с нами — ${NAME}`}>
-          <div className={styles.head}>
-            {view !== 'menu' && <button type="button" className={styles.iconBtn} aria-label="Назад" onClick={() => go('menu')}>←</button>}
-            <span className={styles.headAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
-            <div className={styles.headText}>
-              <div className={styles.name}>{NAME}</div>
-              <div className={styles.role}>Ваш помощник по приглашениям</div>
-            </div>
-            <button type="button" className={styles.iconBtn} aria-label="Закрыть" onClick={() => setOpen(false)}>×</button>
-          </div>
+        <div className={`${styles.panel} ${chat ? styles.panelChat : ''}`} role="dialog" aria-label={`Связаться с нами — ${NAME}`}>
+          <button type="button" className={styles.close} aria-label="Закрыть" onClick={() => setOpen(false)}>×</button>
 
           {view === 'menu' && (
-            <div className={styles.scroll}>
-              <div className={styles.hero}>
-                <img className={styles.heroImg} src={MASCOT} alt="" />
-                <h2 className={styles.hello}>Привет, я {NAME}!</h2>
-                <p className={styles.lead}>Отвечу на ваши вопросы и подскажу, как собрать приглашение. Напишите нам — ответим в Telegram или на почту.</p>
+            <>
+              <div className={styles.gHead}>
+                <span className={styles.gAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
+                <div>
+                  <div className={styles.gName}>{NAME}</div>
+                  <div className={styles.gRole}>Ваш помощник по приглашениям</div>
+                </div>
               </div>
+              <img className={styles.gHero} src={MASCOT} alt="" />
+              <h2 className={styles.title}>Привет, я {NAME}!</h2>
+              <p className={styles.gLead}>Мы на связи и готовы ответить на любые вопросы.</p>
               <button type="button" className={styles.help} onClick={() => go('help')}>
                 <span className={styles.helpIcon} aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.5 21l4.2-2.2c1 .3 2.1.4 3.3.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z" /></svg>
                 </span>
                 <span>
                   <span className={styles.helpTitle}>Нужна помощь</span>
-                  <span className={styles.helpSub}>Написать сообщение</span>
+                  <span className={styles.helpSub}>Ответим в Telegram или на почту</span>
                 </span>
               </button>
-              <div className={styles.pills}>
-                <button type="button" className={styles.pill} onClick={() => go('idea')}>💡 Предложить идею</button>
-                <button type="button" className={styles.pill} onClick={() => go('rate')}>Оценить</button>
-              </div>
-            </div>
-          )}
-
-          {view === 'rate' && (
-            <div className={styles.scroll}>
+              <button type="button" className={styles.idea} onClick={() => go('idea')}>💡 Предложите новую идею</button>
               <p className={styles.rate}>Оцените наш конструктор</p>
               <div className={styles.stars}>
                 {[1, 2, 3, 4, 5].map((n) => (
@@ -101,11 +90,19 @@ export default function SupportWidget() {
                 ))}
               </div>
               {error && <p className={styles.error} role="alert">{error}</p>}
-            </div>
+            </>
           )}
 
           {chat && (
             <form className={styles.chat} onSubmit={submit}>
+              <div className={styles.chatHead}>
+                <button type="button" className={styles.chatBack} aria-label="Назад" onClick={() => go('menu')}>←</button>
+                <span className={styles.gAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
+                <div>
+                  <div className={styles.gName}>{NAME}</div>
+                  <div className={styles.chatSub}>Ответим в Telegram или на почту</div>
+                </div>
+              </div>
               <div className={styles.chatBody}>
                 <span className={styles.chatBodyAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
                 <div className={styles.bubble}>
@@ -114,11 +111,11 @@ export default function SupportWidget() {
                     : 'Расскажите, чего не хватает в конструкторе, — мы читаем каждую идею. Оставьте, куда ответить.'}
                 </div>
               </div>
+              <div className={styles.pills}>
+                <button type="button" className={styles.pill} onClick={() => go('menu')}>Оценить</button>
+                <button type="button" className={styles.pill} onClick={() => setOpen(false)}>Завершить чат</button>
+              </div>
               <div className={styles.chatFoot}>
-                <div className={styles.pills}>
-                  <button type="button" className={styles.pill} onClick={() => go('rate')}>Оценить</button>
-                  <button type="button" className={styles.pill} onClick={() => setOpen(false)}>Завершить чат</button>
-                </div>
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website}
                   onChange={(e) => setWebsite(e.target.value)} style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
                 {error && <p className={styles.error} role="alert">{error}</p>}
@@ -132,7 +129,7 @@ export default function SupportWidget() {
             </form>
           )}
 
-          {view === 'thanks' && <div className={styles.scroll}><p className={styles.thanks} role="status">Спасибо! Получили — ответим как можно скорее, если вы оставили контакт.</p></div>}
+          {view === 'thanks' && <p className={styles.thanks} role="status">Спасибо! Получили — ответим как можно скорее, если вы оставили контакт.</p>}
         </div>
       )}
       <button type="button" className={styles.fab} aria-label={open ? 'Закрыть окно связи' : `Связаться с нами — ${NAME}`} aria-expanded={open} onClick={toggle}>
