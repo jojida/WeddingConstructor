@@ -146,13 +146,15 @@
   function armAutoplay() {
     if (armed || EDITING) return;
     armed = true;
-    var once = function () {
+    var once = function (e) {
+      // Касание самой кнопки — не автозапуск: иначе pointerdown включит музыку, а следующий за ним click её выключит
+      if (btn && e && e.target && btn.contains(e.target)) return;
       document.removeEventListener('pointerdown', once);
       document.removeEventListener('keydown', once);
       if (audio && audio.paused) play();
     };
-    document.addEventListener('pointerdown', once, { once: true });
-    document.addEventListener('keydown', once, { once: true });
+    document.addEventListener('pointerdown', once);
+    document.addEventListener('keydown', once);
   }
 
   function teardown() {
