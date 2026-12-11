@@ -93,6 +93,10 @@ export default function SupportWidget() {
                     : 'Здравствуйте! Расскажите, чего не хватает в конструкторе, — мы читаем каждую идею. Оставьте, куда ответить.'}
                 </div>
               </div>
+              <div className={styles.pills}>
+                <button type="button" className={styles.pill} onClick={() => { setView('menu'); setError(''); }}>Оценить</button>
+                <button type="button" className={styles.pill} onClick={() => setOpen(false)}>Завершить чат</button>
+              </div>
               <div className={styles.chatFoot}>
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website}
                   onChange={(e) => setWebsite(e.target.value)} style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
@@ -110,7 +114,22 @@ export default function SupportWidget() {
         </div>
       )}
       <button type="button" className={styles.fab} aria-label={open ? 'Закрыть окно связи' : 'Связаться с нами'} aria-expanded={open} onClick={toggle}>
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.5 21l4.2-2.2c1 .3 2.1.4 3.3.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>
+        <span className={styles.face} aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="9" r="8" fill="#f6b73c" stroke="#8a4b13" strokeWidth="1.6" />
+            <ellipse cx="32" cy="38" rx="21" ry="20" fill="#ffe2cc" stroke="#8a4b13" strokeWidth="1.6" />
+            <path d="M10.5 36C9 19 20 11 32 11s23 8 21.500 25C48 27.500 40 24 32 24s-16 3.500-21.500 12z" fill="#f6b73c" stroke="#8a4b13" strokeWidth="1.6" strokeLinejoin="round" />
+            <ellipse cx="24" cy="40" rx="3.200" ry="4.200" fill="#3b1d12" />
+            <ellipse cx="40" cy="40" rx="3.200" ry="4.200" fill="#3b1d12" />
+            <circle cx="25.200" cy="38.400" r="1.200" fill="#fff" />
+            <circle cx="41.200" cy="38.400" r="1.200" fill="#fff" />
+            <ellipse cx="17" cy="46" rx="3.600" ry="2.200" fill="#ff8fa3" opacity=".7" />
+            <ellipse cx="47" cy="46" rx="3.600" ry="2.200" fill="#ff8fa3" opacity=".7" />
+            <path d="M28 48q4 4.500 8 0" fill="#c2455a" stroke="#8a4b13" strokeWidth="1.400" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M43 9l1.500 3 3 .5-2.200 2.200.5 3.100-2.800-1.500-2.800 1.500.5-3.100-2.200-2.200 3-.5z" fill="#ff8fa3" stroke="#8a4b13" strokeWidth="1" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span className={styles.bubbleBadge} aria-hidden="true"><i /><i /><i /></span>
       </button>
     </>
   );
