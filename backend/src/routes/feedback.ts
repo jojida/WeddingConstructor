@@ -22,7 +22,6 @@ router.post('/', rateLimit(10, 60 * 60_000), async (req: Request, res: Response)
     if (!Number.isInteger(stars) || stars < 1 || stars > 5) return res.status(400).json({ error: 'Поставьте оценку от 1 до 5' });
   } else {
     if (message.length < 5) return res.status(400).json({ error: 'Напишите сообщение' });
-    if (!contact) return res.status(400).json({ error: 'Укажите, как вам ответить: почту или Telegram' });
   }
 
   try {
@@ -30,7 +29,7 @@ router.post('/', rateLimit(10, 60 * 60_000), async (req: Request, res: Response)
     if (!chat) return res.status(503).json({ error: 'Форма временно недоступна. Напишите нам на почту' });
     const text = kind === 'rating'
       ? `⭐ Оценка конструктора: ${stars} из 5`
-      : `${kind === 'idea' ? '💡 Идея с сайта' : '📝 Сообщение с сайта'}\nИмя: ${name || '—'}\nКонтакт: ${contact}\n\n${message}`;
+      : `${kind === 'idea' ? '💡 Идея с сайта' : '📝 Сообщение с сайта'}\nИмя: ${name || '—'}\nКонтакт: ${contact || '— не оставил, ответить нельзя'}\n\n${message}`;
     const sent = await telegramApi('sendMessage', { chat_id: chat, text });
     if (!sent?.ok) return res.status(502).json({ error: 'Не удалось отправить. Напишите нам на почту' });
     return res.json({ ok: true });

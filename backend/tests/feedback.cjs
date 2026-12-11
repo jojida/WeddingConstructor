@@ -34,7 +34,9 @@ test('обратная связь', async () => {
   assert.equal(calls[0].chat_id, '777000');
   assert.match(calls[0].text, /Анна[\s\S]*@anna[\s\S]*Как поменять дату/);
   assert.equal(await post({ contact: '@anna', message: '' }), 400);
-  assert.equal(await post({ message: 'Без контакта, но длинно' }), 400);
+  assert.equal(await post({ message: 'Без контакта, но длинно' }), 200, 'контакт не обязателен');
+  assert.match(calls[1].text, /не оставил/);
+  calls.shift();
   assert.equal(await post({ contact: 'a@b.ru', message: 'Спам-бот пишет', website: 'http://spam' }), 200);
   assert.equal(calls.length, 1, 'ловушка не отправляет в Telegram');
   assert.equal(await post({ kind: 'idea', contact: 'a@b.ru', message: 'Добавьте тёмную тему' }), 200);

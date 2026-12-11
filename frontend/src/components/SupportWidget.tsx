@@ -119,7 +119,7 @@ export default function SupportWidget() {
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website}
                   onChange={(e) => setWebsite(e.target.value)} style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
                 {error && <p className={styles.error} role="alert">{error}</p>}
-                <input className={styles.chatInput} value={contact} maxLength={120} required aria-label="Как вам ответить" placeholder="Почта или @telegram для ответа" onChange={(e) => setContact(e.target.value)} />
+                <input className={styles.chatInput} value={contact} maxLength={120} aria-label="Как вам ответить" placeholder="Почта или @telegram — если нужен ответ" onChange={(e) => setContact(e.target.value)} />
                 <div className={styles.chatRow}>
                   <input className={styles.chatInput} value={message} maxLength={2000} required minLength={5} aria-label="Сообщение"
                     placeholder={view === 'idea' ? 'Новая идея:' : 'Ваш вопрос'} onChange={(e) => setMessage(e.target.value)} />
