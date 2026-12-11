@@ -6,9 +6,9 @@ import styles from './SupportWidget.module.css';
 
 /* Плавающая кнопка-персонаж «Гули» слева внизу маркетинговых страниц (не на сайтах-приглашениях и не в редакторе).
    Всё уходит ботом владельцу в Telegram — backend/src/routes/feedback.ts (kind: help | idea | rating).
-   Картинка персонажа — public/support/mascot.svg (подменяется файлом того же имени). */
+   Картинка персонажа — public/support/mascot.webp (подменяется файлом того же имени). */
 const SHOW = (p: string) => p === '/' || p === '/contacts' || p === '/templates' || p.startsWith('/blog');
-const MASCOT = '/support/mascot.svg';
+const MASCOT = '/support/mascot.webp';
 const NAME = 'Гули';
 type View = 'menu' | 'help' | 'idea' | 'rate' | 'thanks';
 

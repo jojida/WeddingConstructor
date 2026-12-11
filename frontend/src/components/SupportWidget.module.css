@@ -5,7 +5,7 @@
 }
 .fab:hover { transform: scale(1.06) rotate(-4deg); }
 .face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: block; }
-.face img, .avatar { width: 100%; height: 100%; display: block; object-fit: cover; }
+.face img, .avatar { width: 100%; height: 100%; display: block; object-fit: contain; padding: 3px; box-sizing: border-box; }
 /* Пузырь сообщения над персонажем */
 .bubbleBadge {
   position: absolute; top: -10px; left: -8px; display: flex; align-items: center; justify-content: center; gap: 2px;
@@ -30,7 +30,7 @@
 .scroll { overflow-y: auto; padding: 16px 18px 18px; }
 
 .hero { text-align: center; }
-.heroImg { width: 92px; height: 92px; display: block; margin: 0 auto 6px; }
+.heroImg { width: 112px; height: 112px; display: block; margin: 0 auto 6px; }
 .hello { margin: 0 0 8px; font-family: var(--font-playfair, Georgia, serif); font-style: italic; font-weight: 400; font-size: 26px; color: var(--wine, #5f1d2b); }
 .lead { margin: 0 0 16px; font-size: 14.5px; line-height: 1.5; color: #5b4b45; }
 
