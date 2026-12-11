@@ -122,7 +122,7 @@ export default function CharacterSection() {
 
                 {/* 3 — готовая обложка шаблона */}
                 <div className={styles.layer} data-on={step === 2} aria-hidden="true">
-                  <img src={`${G}/preview.jpg`} width={900} height={1546} alt="" className={styles.cover} loading="lazy" decoding="async" />
+                  <img src={`${G}/preview-tall.jpg`} width={900} height={1950} alt="" className={styles.cover} loading="lazy" decoding="async" />
                   <span className={styles.flash} />
                 </div>
               </div>
