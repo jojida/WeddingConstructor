@@ -76,10 +76,11 @@
 .body strong { color: var(--on-surface); font-weight: 600; }
 .body a:not(.ctaBtn) { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 
+/* Совет — «бумага» блока цен: полная рамка и тёплый тон, без полоски сбоку */
 .tip {
-  border-left: 3px solid var(--primary-fixed-dim);
-  background: #fff;
-  border-radius: 0 12px 12px 0;
+  border: 1px solid #ebe1d6;
+  background: #fffcf8;
+  border-radius: 14px;
   padding: 14px 18px;
   margin: 0 0 20px;
   font-size: 16px;
