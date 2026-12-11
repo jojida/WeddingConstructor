@@ -737,8 +737,8 @@ export default function HomePage() {
       {/* Старые ссылки «/#features» (закладки, поиск) — к «Как это работает» */}
       <span id="features" className={styles.anchor} aria-hidden="true" />
       <FeatureDemo />
-      <PrintInvitationsTeaser />
       <CharacterSection />
+      <PrintInvitationsTeaser />
       <RsvpSection />
       <ReviewsSection />
       <Pricing />
