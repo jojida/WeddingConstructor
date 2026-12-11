@@ -80,6 +80,9 @@
   --inverse-surface: #23323c;
   --inverse-on-surface: #f0ebe4;
   --charcoal: #36454f;
+  /* Винный — акцент блока цен (12.26): курсив в заголовках, главные кнопки, выделение */
+  --wine: #5f1d2b;
+  --wine-deep: #4b1621;
   --primary-fixed-dim: #d3c5ad;
 
   /* ── Legacy aliases ────────────────────────────────────────────────────── */
@@ -125,6 +128,12 @@
   h1, h2, h3, h4 { font-family: var(--font-playfair); }
 }
 
+/* ── То, что браузер рисует сам: выделение, курсор ввода, рамка фокуса ──── */
+::selection { background: rgba(95, 29, 43, 0.16); }
+input, textarea { caret-color: var(--wine); }
+/* :where — без веса: своя рамка фокуса у компонента по-прежнему главнее */
+:where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
+
 /* ── Scrollbar ─────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: var(--surface-container-low); }
@@ -155,7 +164,7 @@
   justify-content: center;
   gap: 8px;
   padding: 14px 32px;
-  background: var(--charcoal);
+  background: var(--wine);
   color: #fff;
   font-family: var(--font-inter);
   font-weight: 600;
@@ -168,12 +177,12 @@
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 4px 20px rgba(54, 69, 79, 0.25);
+  box-shadow: 0 14px 28px -14px rgba(95, 29, 43, 0.6);
 }
 .btn-primary:hover {
-  opacity: 0.9;
+  background: var(--wine-deep);
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(54, 69, 79, 0.35);
+  box-shadow: 0 18px 32px -14px rgba(95, 29, 43, 0.7);
 }
 .btn-primary:active { transform: translateY(0) scale(0.98); }
 .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
@@ -186,13 +195,13 @@
   gap: 8px;
   padding: 13px 30px;
   background: transparent;
-  color: var(--on-surface);
+  color: var(--wine);
   font-family: var(--font-inter);
   font-weight: 600;
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border: 1.5px solid var(--charcoal);
+  border: 1.5px solid rgba(95, 29, 43, 0.55);
   border-radius: 50px;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
@@ -200,7 +209,8 @@
   white-space: nowrap;
 }
 .btn-outline:hover {
-  background: var(--surface-container-low);
+  border-color: var(--wine);
+  background: rgba(95, 29, 43, 0.05);
   transform: translateY(-2px);
 }
 

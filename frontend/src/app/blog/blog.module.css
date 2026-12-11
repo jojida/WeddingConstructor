@@ -123,9 +123,13 @@
 .copied:hover { background: var(--primary); }
 
 /* Призыв сделать приглашение */
+/* Призыв в статье — материал «Премиума» из блока цен: шампань и винная кнопка
+   (раньше тёмно-синяя плашка, чужая кремовой странице) */
 .cta {
-  background: var(--inverse-surface);
-  color: var(--inverse-on-surface);
+  background: linear-gradient(168deg, #f8eddc 0%, #f1dfc6 55%, #ead3b5 100%);
+  border: 1px solid rgba(173, 125, 79, 0.35);
+  box-shadow: 0 32px 60px -30px rgba(120, 78, 38, 0.45);
+  color: #6a4a33;
   border-radius: 20px;
   padding: 28px 28px 26px;
   margin: 36px 0;
@@ -134,24 +138,25 @@
   font-family: var(--font-playfair);
   font-size: 26px;
   line-height: 1.25;
-  color: #fff;
+  color: #2b1d17;
   margin: 0 0 10px;
 }
-.ctaText { font-size: 16px; line-height: 1.6; margin: 0 0 18px; opacity: 0.92; }
+.ctaText { font-size: 16px; line-height: 1.6; margin: 0 0 18px; }
 .ctaRow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
 .ctaBtn {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 14px 28px;
   border-radius: 50px;
-  background: #fff;
-  color: var(--on-surface);
+  background: var(--wine);
+  color: #fff;
   font-weight: 600;
   font-size: 15px;
   text-decoration: none;
-  transition: transform 0.2s;
+  box-shadow: 0 16px 30px -14px rgba(95, 29, 43, 0.65);
+  transition: transform 0.2s, background-color 0.2s;
 }
-.ctaBtn:hover { transform: translateY(-2px); }
-.ctaNote { font-size: 13px; opacity: 0.75; }
+.ctaBtn:hover { background: var(--wine-deep); transform: translateY(-2px); }
+.ctaNote { font-size: 13px; color: #6a4a33; }
 
 /* ── Похожие статьи и список /blog ── */
 .relatedTitle {
@@ -168,17 +173,19 @@
 .card {
   display: flex; flex-direction: column; gap: 8px;
   padding: 20px 22px;
-  border-radius: 16px;
-  border: 1px solid rgba(206, 197, 186, 0.6);
-  background: #fff;
+  border-radius: 22px;
+  border: 1px solid #ebe1d6;
+  background: #fffcf8;
+  box-shadow: 0 24px 48px -34px rgba(74, 46, 26, 0.35);
   text-decoration: none;
   color: var(--on-surface);
   transition: transform 0.25s, box-shadow 0.25s;
 }
-.card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -16px rgba(14, 29, 38, 0.18); }
-.cardTitle { font-family: var(--font-playfair); font-size: 21px; line-height: 1.3; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 28px 52px -30px rgba(74, 46, 26, 0.45); }
+.card:hover .cardTitle { color: var(--wine); }
+.cardTitle { font-family: var(--font-playfair); font-size: 21px; line-height: 1.3; transition: color 0.2s; }
 .cardText { font-size: 14px; line-height: 1.55; color: var(--on-surface-variant); }
-.cardMore { font-size: 13px; font-weight: 600; color: var(--primary); margin-top: auto; }
+.cardMore { font-size: 13px; font-weight: 600; color: var(--wine); margin-top: auto; }
 
 @media (max-width: 640px) {
   .page { padding: 92px 16px 72px; }

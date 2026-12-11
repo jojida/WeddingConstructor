@@ -45,7 +45,7 @@ export default function TemplatesCatalog({ sampleFrom }: { sampleFrom: number })
       <div className={styles.hero}>
         <div className={styles.heroBg} />
         <div className={styles.heroContent}>
-          <h1 className={styles.title}>Шаблоны сайтов-приглашений на свадьбу</h1>
+          <h1 className={styles.title}>Шаблоны сайтов-приглашений <em>на&nbsp;свадьбу</em></h1>
           <p className={styles.subtitle}>
             {TEMPLATES.length} дизайнов для вашего дня. Откройте пример и найдите свой стиль.
           </p>
@@ -120,7 +120,7 @@ export default function TemplatesCatalog({ sampleFrom }: { sampleFrom: number })
       </section>
 
       <div className={styles.cta}>
-        <h2 className={styles.ctaTitle}>Нет нужного шаблона?</h2>
+        <h2 className={styles.ctaTitle}>Нет нужного <em>шаблона?</em></h2>
         <p className={styles.ctaText}>Расскажите о вашей свадьбе — обсудим индивидуальный дизайн.</p>
         <a href={`mailto:${LEGAL.contactEmail}?subject=${encodeURIComponent('Заявка на уникальный шаблон')}`} className="btn-primary">
           Обсудить дизайн

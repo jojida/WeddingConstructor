@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { Check } from 'lucide-react';
+import { Check, ListChecks, Mail, Minus, Plus, Send } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
 import { TEMPLATES, ALL_TEMPLATES, SITE_URL, VK_URL, YANDEX_REVIEWS_URL, LEGAL, PLANS, sampleWeddingDate, templateSampleDate } from '@/lib/constants';
@@ -130,9 +130,9 @@ function Hero() {
           <div className={styles.heroNote}>Редактор без регистрации · Разовая оплата, без подписки</div>
 
           <ul className={styles.heroPerks}>
-            <li><span aria-hidden="true">✉</span>Конверт и живая обложка</li>
-            <li><span aria-hidden="true">✓</span>Анкета для гостей</li>
-            <li><span aria-hidden="true">✈</span>Ответы в Telegram</li>
+            <li><Mail size={15} strokeWidth={1.8} aria-hidden="true" />Конверт и живая обложка</li>
+            <li><ListChecks size={15} strokeWidth={1.8} aria-hidden="true" />Анкета для гостей</li>
+            <li><Send size={15} strokeWidth={1.8} aria-hidden="true" />Ответы в Telegram</li>
           </ul>
         </div>
 
@@ -192,10 +192,7 @@ function TemplatesSection() {
     <section id="examples" className={styles.templatesSection}>
       <div className={styles.sectionInner}>
         <div className={styles.sectionHeader} data-animate>
-          <div>
-            <span className={styles.sectionLabel}>Избранные стили</span>
-            <h2 className={styles.sectionTitle}>Шаблоны сайтов-приглашений на свадьбу</h2>
-          </div>
+          <h2 className={styles.sectionTitle}>Шаблоны сайтов-приглашений <em className={styles.accent}>на&nbsp;свадьбу</em></h2>
           <Link href="/templates" className={styles.seeAllBtn}>
             Смотреть все <span className={styles.arrowIcon}>→</span>
           </Link>
@@ -252,7 +249,7 @@ function Pricing() {
     <section id="pricing" className={styles.pricingSection}>
       <div className={styles.sectionInner}>
         <div className={styles.howHeader} data-animate>
-          <h2 className={styles.sectionTitle}>Простые и <em className={styles.pricingAccent}>честные</em> цены</h2>
+          <h2 className={styles.sectionTitle}>Простые и <em className={styles.accent}>честные</em> цены</h2>
           <p className={styles.howSubtitle}>
             Есть бесплатный тариф. Платные — без подписок и продлений.
           </p>
@@ -305,10 +302,8 @@ function Cta() {
     <section className={styles.ctaSection}>
       <div className={styles.sectionInner}>
         <div className={styles.ctaBox} data-animate>
-          <div className={styles.ctaOrb1} />
-          <div className={styles.ctaOrb2} />
           <div className={styles.ctaContent}>
-            <h2 className={styles.ctaTitle}>Нет нужного шаблона?</h2>
+            <h2 className={styles.ctaTitle}>Нет нужного <em className={styles.accent}>шаблона?</em></h2>
             <p className={styles.ctaText}>
               Расскажите о вашей свадьбе — обсудим индивидуальный дизайн.
             </p>
@@ -329,7 +324,10 @@ function Footer() {
       <div className={styles.sectionInner}>
         <div className={styles.footerGrid}>
           <div>
-            <div className={styles.footerLogo}>WeddingCraft</div>
+            <div className={styles.footerLogo}>
+              <img src="/brand/logo-mark.svg" alt="" width="31" height="22" />
+              WeddingCraft
+            </div>
             <p className={styles.footerDesc}>
               © 2026 WeddingCraft — сайты-приглашения на свадьбу.
             </p>
@@ -420,38 +418,41 @@ function RsvpSection() {
     'Отправьте каждому ссылку с личным обращением',
     'Посмотрите, кто уже ответил',
   ];
-  const card: React.CSSProperties = {
-    background: '#fff', border: '1px solid rgba(206,197,186,0.5)', borderRadius: 18,
-    padding: '28px 26px', flex: '1 1 320px',
-  };
-  const item: React.CSSProperties = { display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 15, color: '#5b554c', lineHeight: 1.5, marginBottom: 12 };
-  const check = <span style={{ color: '#c9a96e', fontWeight: 700, flexShrink: 0 }}>✓</span>;
 
+  // Тёплая полоса во всю ширину и две колонки без карточек: между карточками
+  // «Как пригласить гостей?» и тарифами страница меняет ритм
   return (
-    <section id="rsvp" className={styles.featuresSection}>
+    <section id="rsvp" className={`${styles.featuresSection} ${styles.band}`}>
       <div className={styles.sectionInner}>
         <div className={styles.howHeader} data-animate>
-          <h2 className={styles.sectionTitle}>Анкета для гостей на свадьбу</h2>
+          <h2 className={styles.sectionTitle}>Анкета <em className={styles.accent}>для&nbsp;гостей</em> на свадьбу</h2>
           <p className={styles.howSubtitle}>Ответы без обзвона и лишних переписок</p>
         </div>
 
-        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', maxWidth: 920, margin: '0 auto' }} data-animate>
-          <div style={card}>
-            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b8f5c', marginBottom: 6 }}>Ответы гостей</div>
-            <h3 style={{ fontFamily: 'var(--font-playfair, Georgia), serif', fontSize: 22, color: '#0e1d26', margin: '0 0 16px' }}>Анкета + уведомления</h3>
-            {simple.map(t => <div key={t} style={item}>{check}<span>{t}</span></div>)}
+        <div className={styles.rsvpCols} data-animate>
+          <div className={styles.rsvpCol}>
+            <span className={styles.chip}>Ответы гостей</span>
+            <h3 className={styles.rsvpTitle}>Анкета + уведомления</h3>
+            <ul className={styles.rsvpList}>
+              {simple.map(t => (
+                <li key={t}><Check className={styles.listCheck} size={16} strokeWidth={2.2} aria-hidden="true" />{t}</li>
+              ))}
+            </ul>
           </div>
-          <div style={{ ...card, borderColor: 'rgba(201,169,110,0.55)', boxShadow: '0 10px 40px rgba(201,169,110,0.12)' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#c9a96e', marginBottom: 6 }}>Именные приглашения</div>
-            <h3 style={{ fontFamily: 'var(--font-playfair, Georgia), serif', fontSize: 22, color: '#0e1d26', margin: '0 0 16px' }}>Каждому — своё приглашение</h3>
-            {advanced.map(t => <div key={t} style={item}>{check}<span>{t}</span></div>)}
+          <div className={styles.rsvpCol}>
+            <span className={`${styles.chip} ${styles.chipWarm}`}>Именные приглашения</span>
+            <h3 className={styles.rsvpTitle}>Каждому — своё приглашение</h3>
+            {/* Номера — это порядок действий: список → ссылки → ответы */}
+            <ol className={styles.rsvpSteps}>
+              {advanced.map((t, i) => (
+                <li key={t}><span className={styles.rsvpNum} aria-hidden="true">{i + 1}</span>{t}</li>
+              ))}
+            </ol>
           </div>
         </div>
 
-        <div style={{ textAlign: 'center', marginTop: 28 }} data-animate>
-          <Link href="/templates" className={styles.ctaBtn} style={{ display: 'inline-block' }}>
-            Создать приглашение с анкетой
-          </Link>
+        <div className={styles.rsvpCta} data-animate>
+          <Link href="/templates" className={styles.ctaBtn}>Создать приглашение с анкетой</Link>
         </div>
       </div>
     </section>
@@ -459,43 +460,47 @@ function RsvpSection() {
 }
 
 // ─── Сравнение с бумажными приглашениями ─────────────────────────────────────
+/* Два формата — два материала, как тарифы в блоке цен: бумага и шампань сайта.
+   Между ними «&»: формат можно выбрать, а можно сочетать оба */
 function CompareSection() {
-  const card: React.CSSProperties = {
-    background: '#fff', border: '1px solid rgba(206,197,186,0.5)', borderRadius: 18,
-    padding: '28px 26px', flex: '1 1 320px',
-  };
-  const item: React.CSSProperties = { display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 15, color: '#5b554c', lineHeight: 1.5, marginBottom: 12 };
-  const yes = <span style={{ color: '#c9a96e', fontWeight: 700, flexShrink: 0 }}>✓</span>;
-
-  const paper = [
-    'Открытка на память о вашем дне',
-    'Готовый макет в PDF — 290 ₽',
-    'Печать дома или в типографии',
-    'Ответы гостей собираете сами',
-  ];
+  const paper = ['Открытка на память о вашем дне', 'Печать дома или в типографии'];
   const site = [
     'Приглашение открывается на телефоне',
-    'Публикация от 0 ₽',
     'Анкета для гостей и карта проезда',
     'Тексты и фото можно менять после публикации',
   ];
+  const check = <Check className={styles.listCheck} size={16} strokeWidth={2.2} aria-hidden="true" />;
 
   return (
     <section className={styles.featuresSection}>
       <div className={styles.sectionInner}>
         <div className={styles.howHeader} data-animate>
-          <h2 className={styles.sectionTitle}>Как пригласить гостей?</h2>
+          <h2 className={styles.sectionTitle}>Как пригласить <em className={styles.accent}>гостей?</em></h2>
           <p className={styles.howSubtitle}>Выберите удобный формат или сочетайте оба</p>
         </div>
 
-        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', maxWidth: 920, margin: '0 auto' }} data-animate>
-          <div style={card}>
-            <h3 style={{ fontFamily: 'var(--font-playfair, Georgia), serif', fontSize: 22, color: '#8a8378', margin: '0 0 16px' }}>Бумажные пригласительные</h3>
-            {paper.map(t => <div key={t} style={item}>{yes}<span>{t}</span></div>)}
+        <div className={styles.formats} data-animate>
+          <div className={styles.format}>
+            <h3 className={styles.formatName}>Бумажные пригласительные</h3>
+            <p className={styles.formatPrice}>290<span className={styles.formatCurrency}>&nbsp;₽</span></p>
+            <p className={styles.formatPeriod}>готовый макет в PDF</p>
+            <ul className={styles.formatList}>
+              {paper.map(t => <li key={t}>{check}{t}</li>)}
+              <li className={styles.formatMinus}>
+                <Minus className={styles.listCheck} size={16} strokeWidth={2} aria-hidden="true" />Ответы гостей собираете сами
+              </li>
+            </ul>
           </div>
-          <div style={{ ...card, borderColor: 'rgba(201,169,110,0.55)', boxShadow: '0 10px 40px rgba(201,169,110,0.12)' }}>
-            <h3 style={{ fontFamily: 'var(--font-playfair, Georgia), serif', fontSize: 22, color: '#0e1d26', margin: '0 0 16px' }}>Сайт-приглашение WeddingCraft</h3>
-            {site.map(t => <div key={t} style={item}>{yes}<span>{t}</span></div>)}
+          <span className={styles.formatAmp} aria-hidden="true">&amp;</span>
+          <div className={styles.format} data-tone="site">
+            <h3 className={styles.formatName}>Сайт-приглашение WeddingCraft</h3>
+            <p className={styles.formatPrice}>
+              <span className={styles.formatFrom}>от&nbsp;</span>0<span className={styles.formatCurrency}>&nbsp;₽</span>
+            </p>
+            <p className={styles.formatPeriod}>публикация</p>
+            <ul className={styles.formatList}>
+              {site.map(t => <li key={t}>{check}{t}</li>)}
+            </ul>
           </div>
         </div>
       </div>
@@ -527,8 +532,9 @@ function ReviewsSection() {
   // не было»; отзыв просим там, где есть клиенты: кабинет, письма, ссылка в подвале.
   if (reviews.length === 0) return null;
   const card: React.CSSProperties = {
-    background: '#fff', border: '1px solid rgba(206,197,186,0.5)', borderRadius: 18,
-    padding: '26px 24px', flex: '1 1 280px', maxWidth: 360,
+    background: '#fffcf8', border: '1px solid #ebe1d6', borderRadius: 28,
+    boxShadow: '0 24px 48px -34px rgba(74,46,26,0.35)',
+    padding: '28px 26px', flex: '1 1 280px', maxWidth: 360,
   };
   return (
     // Без data-animate: секция появляется после загрузки, когда AnimationObserver уже
@@ -536,7 +542,7 @@ function ReviewsSection() {
     <section id="reviews" className={styles.featuresSection}>
       <div className={styles.sectionInner}>
         <div className={styles.howHeader}>
-          <h2 className={styles.sectionTitle}>Пары о WeddingCraft</h2>
+          <h2 className={styles.sectionTitle}>Пары <em className={styles.accent}>о&nbsp;WeddingCraft</em></h2>
           <p className={styles.howSubtitle}>Что пишут нам пары после свадьбы</p>
         </div>
 
@@ -582,38 +588,36 @@ const INVITE_PARTS = [
 ];
 
 function AboutSection() {
-  const p: React.CSSProperties = { fontSize: 16, color: '#5b554c', lineHeight: 1.7, margin: '0 0 16px' };
-  const link: React.CSSProperties = { color: '#9c7a3c' };
+  // Текст слева, состав сайта — карточкой «бумаги» справа (на телефоне — между абзацами)
   return (
     <section id="about" className={styles.featuresSection}>
       <div className={styles.sectionInner}>
         <div className={styles.howHeader} data-animate>
-          <h2 className={styles.sectionTitle}>Электронные пригласительные на свадьбу — в&nbsp;одной ссылке</h2>
+          <h2 className={styles.sectionTitle}>Электронные пригласительные на свадьбу — <em className={styles.accent}>в&nbsp;одной ссылке</em></h2>
         </div>
-        <div style={{ maxWidth: 760, margin: '0 auto' }} data-animate>
-          <p style={p}>
+        <div className={styles.about} data-animate>
+          <p className={styles.aboutLead}>
             WeddingCraft — конструктор свадебных приглашений. Выберите шаблон, впишите имена и дату,
             добавьте фото и музыку — получится свадебный сайт, который гости открывают по ссылке с телефона.
             Дизайнер и программист не нужны: всё уже нарисовано и настроено.
           </p>
-          <h3 style={{ fontFamily: 'var(--font-playfair, Georgia), serif', fontWeight: 400, fontSize: 22, color: '#0e1d26', margin: '28px 0 12px' }}>
-            Из чего состоит сайт-приглашение
-          </h3>
-          {/* Общий сброс стилей убирает маркеры списков — задаём явно */}
-          <ul style={{ ...p, listStyle: 'disc', paddingLeft: 20, columns: '2 240px', columnGap: 36 }}>
-            {INVITE_PARTS.map(part => <li key={part} style={{ breakInside: 'avoid' }}>{part}</li>)}
-          </ul>
-          <p style={p}>
+          <div className={styles.aboutParts}>
+            <h3 className={styles.aboutPartsTitle}>Из чего состоит сайт-приглашение</h3>
+            <ul className={styles.aboutPartsList}>
+              {INVITE_PARTS.map(part => <li key={part}>{part}</li>)}
+            </ul>
+          </div>
+          <p className={styles.aboutText}>
             Пригласительные в электронном виде не нужно печатать и развозить: ссылку отправляют в мессенджере,
             а тексты и фото можно поправить и после рассылки — гости увидят новую версию. Приглашение всегда
             под рукой: его откроют перед поездкой и вернутся к деталям праздника. Сайт подойдёт и для{' '}
-            <Link href="/blog/priglashenie-na-venchanie" style={link}>венчания</Link>, и для{' '}
-            <Link href="/blog/priglashenie-na-nikah" style={link}>никаха</Link>.
+            <Link href="/blog/priglashenie-na-venchanie">венчания</Link>, и для{' '}
+            <Link href="/blog/priglashenie-na-nikah">никаха</Link>.
           </p>
-          <p style={{ ...p, margin: 0 }}>
+          <p className={styles.aboutText}>
             Начните с{' '}
-            <Link href="/templates" style={{ color: '#9c7a3c' }}>шаблона сайта</Link> или выберите{' '}
-            <Link href="/print" style={{ color: '#9c7a3c' }}>приглашение для печати</Link>.
+            <Link href="/templates">шаблона сайта</Link> или выберите{' '}
+            <Link href="/print">приглашение для печати</Link>.
           </p>
         </div>
       </div>
@@ -673,30 +677,28 @@ const FAQ_ITEMS: { q: string; a: string; more?: { href: string; text: string } }
 ];
 
 function FaqSection() {
+  // Заголовок слева прилипает при прокрутке, вопросы — тонкими линейками, без карточек
   return (
     <section id="faq" className={styles.featuresSection}>
       <div className={styles.sectionInner}>
-        <div className={styles.howHeader} data-animate>
-          <h2 className={styles.sectionTitle}>Частые вопросы</h2>
-        </div>
-        <div style={{ maxWidth: 760, margin: '0 auto' }} data-animate>
-          {FAQ_ITEMS.map(item => (
-            <details
-              key={item.q}
-              style={{
-                background: '#fff', border: '1px solid rgba(206,197,186,0.5)', borderRadius: 14,
-                padding: '16px 20px', marginBottom: 12,
-              }}
-            >
-              <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 16, color: '#0e1d26', listStyle: 'none' }}>
-                {item.q}
-              </summary>
-              <p style={{ fontSize: 15, color: '#5b554c', lineHeight: 1.6, margin: '12px 0 0' }}>
-                {item.a}
-                {item.more && <>{' '}<Link href={item.more.href} style={{ color: 'var(--primary)', textDecoration: 'underline', textUnderlineOffset: 3 }}>{item.more.text} →</Link></>}
-              </p>
-            </details>
-          ))}
+        <div className={styles.faq}>
+          <div className={styles.faqHead} data-animate>
+            <h2 className={styles.sectionTitle}>Частые <em className={styles.accent}>вопросы</em></h2>
+          </div>
+          <div className={styles.faqList} data-animate>
+            {FAQ_ITEMS.map(item => (
+              <details key={item.q} className={styles.faqItem}>
+                <summary className={styles.faqQ}>
+                  {item.q}
+                  <Plus className={styles.faqIcon} size={18} strokeWidth={1.6} aria-hidden="true" />
+                </summary>
+                <p className={styles.faqA}>
+                  {item.a}
+                  {item.more && <>{' '}<Link href={item.more.href} className={styles.faqMore}>{item.more.text} →</Link></>}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>
