@@ -21,7 +21,6 @@ export default function SupportWidget() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>('menu');
-  const [contact, setContact] = useState('');
   const [message, setMessage] = useState('');
   const [website, setWebsite] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,7 +50,7 @@ export default function SupportWidget() {
   };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    post({ kind: view, contact, message, website });
+    post({ kind: view, message, website });
   };
   const chat = view === 'help' || view === 'idea';
 
@@ -79,7 +78,7 @@ export default function SupportWidget() {
                 </span>
                 <span>
                   <span className={styles.helpTitle}>Нужна помощь</span>
-                  <span className={styles.helpSub}>Ответим в Telegram или на почту</span>
+                  <span className={styles.helpSub}>Напишите нам сообщение</span>
                 </span>
               </button>
               <button type="button" className={styles.idea} onClick={() => go('idea')}>💡 Предложите новую идею</button>
@@ -100,15 +99,15 @@ export default function SupportWidget() {
                 <span className={styles.gAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
                 <div>
                   <div className={styles.gName}>{NAME}</div>
-                  <div className={styles.chatSub}>Ответим в Telegram или на почту</div>
+                  <div className={styles.chatSub}>Читаем каждое сообщение</div>
                 </div>
               </div>
               <div className={styles.chatBody}>
                 <span className={styles.chatBodyAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
                 <div className={styles.bubble}>
                   {view === 'help'
-                    ? `Здравствуйте! Это ${NAME}. Напишите ваш вопрос или просьбу и оставьте, куда ответить.`
-                    : 'Расскажите, чего не хватает в конструкторе, — мы читаем каждую идею. Оставьте, куда ответить.'}
+                    ? `Здравствуйте! Это ${NAME}. Напишите ваш вопрос или просьбу, мы прочитаем.`
+                    : 'Расскажите, чего не хватает в конструкторе, — мы читаем каждую идею.'}
                 </div>
               </div>
               <div className={styles.pills}>
@@ -119,7 +118,6 @@ export default function SupportWidget() {
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website}
                   onChange={(e) => setWebsite(e.target.value)} style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
                 {error && <p className={styles.error} role="alert">{error}</p>}
-                <input className={styles.chatInput} value={contact} maxLength={120} aria-label="Как вам ответить" placeholder="Почта или @telegram — если нужен ответ" onChange={(e) => setContact(e.target.value)} />
                 <div className={styles.chatRow}>
                   <input className={styles.chatInput} value={message} maxLength={2000} required minLength={5} aria-label="Сообщение"
                     placeholder={view === 'idea' ? 'Новая идея:' : 'Ваш вопрос'} onChange={(e) => setMessage(e.target.value)} />
