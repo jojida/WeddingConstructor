@@ -25,7 +25,7 @@
   background: #fffcf8;
   box-shadow: 0 24px 48px -34px rgba(74, 46, 26, 0.35);
 }
-.namesTitle { font-family: var(--font-playfair); font-style: italic; font-size: 18px; font-weight: 400; color: var(--wine); margin-bottom: 10px; text-wrap: balance; }
+.namesTitle { font-family: var(--font-inter); font-size: 14px; font-weight: 600; color: var(--on-surface); margin-bottom: 10px; text-wrap: balance; }
 .namesFields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 /* 16px — меньше iOS Safari увеличивает страницу при фокусе на поле */
 .namesFields input { text-align: center; font-size: 16px; border-radius: 999px; }
@@ -253,6 +253,6 @@
   .cardActions { flex-direction: column; gap: 8px; margin-top: 10px; }
   .actionBtnOutline, .actionBtnPrimary { padding: 9px 0; font-size: 11px; }
   .names { margin-top: 14px; }
-  .namesTitle { font-size: 16px; margin-bottom: 8px; }
+  .namesTitle { font-size: 13px; margin-bottom: 8px; }
   .namesFields input { padding: 10px 12px; }
 }

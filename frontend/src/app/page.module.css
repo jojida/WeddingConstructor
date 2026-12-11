@@ -363,11 +363,10 @@
   box-shadow: 0 24px 48px -34px rgba(74, 46, 26, 0.35);
 }
 .homeNamesTitle {
-  font-family: var(--font-playfair);
-  font-style: italic;
-  font-size: 19px;
-  font-weight: 400;
-  color: var(--wine);
+  font-family: var(--font-inter);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on-surface);
   text-wrap: balance;
 }
 .homeNamesFields {
@@ -882,7 +881,7 @@
   .howMobileLabel { display: flex; align-items: center; margin-bottom: 6px; }
   .templatesScroll { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .homeNames { margin: -24px 0 20px; gap: 10px; }
-  .homeNamesTitle { font-size: 17px; width: 100%; text-align: center; }
+  .homeNamesTitle { font-size: 14px; width: 100%; text-align: center; }
   .homeNamesFields { grid-template-columns: 1fr 1fr; width: 100%; }
   .homeNamesFields input { padding: 10px 12px; }
   /* Длинные названия («Средиземноморье») на узкой карточке переносятся */
