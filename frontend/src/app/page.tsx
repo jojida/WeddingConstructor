@@ -378,7 +378,7 @@ function Footer() {
               <li><Link href="/oferta" className={styles.footerLink}>Публичная оферта</Link></li>
               <li><Link href="/contacts" className={styles.footerLink}>Контакты</Link></li>
               <li><Link href="/editor" className={styles.footerLink}>Открыть редактор</Link></li>
-              <li><a href="mailto:support@weddingcraft.ru" className={styles.footerLink}>Написать в поддержку</a></li>
+              <li><Link href="/contacts#feedback" className={styles.footerLink}>Написать в поддержку</Link></li>
             </ul>
           </div>
         </div>

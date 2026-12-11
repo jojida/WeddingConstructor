@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LEGAL, SITE_URL } from '@/lib/constants';
 import { socialMeta } from '@/lib/social-meta';
+import ContactForm from '@/components/ContactForm';
 import styles from '../legal.module.css';
 
 const DESCRIPTION = 'Контакты сервиса WeddingCraft: Москва, работаем по России и странам СНГ. Поддержка по email, реквизиты ИП.';
@@ -31,6 +32,9 @@ export default function ContactsPage() {
         <p>
           E-mail: <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>
         </p>
+
+        <h2 id="feedback">Написать нам</h2>
+        <ContactForm />
 
         <div className={styles.requisites}>
           <p><strong>Реквизиты</strong></p>
