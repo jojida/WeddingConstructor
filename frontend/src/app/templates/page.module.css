@@ -68,7 +68,7 @@
 }
 .filter:hover { border-color: var(--primary); color: var(--primary); }
 .filterActive {
-  background: var(--wine);
+  background: var(--charcoal);
   border-color: transparent;
   color: #fff;
 }
@@ -186,12 +186,12 @@
   transform: translateY(-2px);
 }
 .actionBtnPrimary {
-  background: var(--wine);
+  background: var(--charcoal);
   border: none;
   color: #fff;
-  box-shadow: 0 12px 24px -14px rgba(95, 29, 43, 0.6);
+  box-shadow: 0 4px 20px rgba(54, 69, 79, 0.25);
 }
-.actionBtnPrimary:hover { background: var(--wine-deep); transform: translateY(-2px); }
+.actionBtnPrimary:hover { opacity: 0.9; transform: translateY(-2px); }
 
 /* ─── SEO-текст под каталогом ──────────────────────────────────────────────── */
 .seoText {

@@ -164,7 +164,7 @@ input, textarea { caret-color: var(--wine); }
   justify-content: center;
   gap: 8px;
   padding: 14px 32px;
-  background: var(--wine);
+  background: var(--charcoal);
   color: #fff;
   font-family: var(--font-inter);
   font-weight: 600;
@@ -177,12 +177,12 @@ input, textarea { caret-color: var(--wine); }
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 14px 28px -14px rgba(95, 29, 43, 0.6);
+  box-shadow: 0 4px 20px rgba(54, 69, 79, 0.25);
 }
 .btn-primary:hover {
-  background: var(--wine-deep);
+  opacity: 0.9;
   transform: translateY(-2px);
-  box-shadow: 0 18px 32px -14px rgba(95, 29, 43, 0.7);
+  box-shadow: 0 10px 30px rgba(54, 69, 79, 0.35);
 }
 .btn-primary:active { transform: translateY(0) scale(0.98); }
 .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
@@ -195,13 +195,13 @@ input, textarea { caret-color: var(--wine); }
   gap: 8px;
   padding: 13px 30px;
   background: transparent;
-  color: var(--wine);
+  color: var(--on-surface);
   font-family: var(--font-inter);
   font-weight: 600;
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border: 1.5px solid rgba(95, 29, 43, 0.55);
+  border: 1.5px solid var(--charcoal);
   border-radius: 50px;
   cursor: pointer;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
@@ -209,8 +209,7 @@ input, textarea { caret-color: var(--wine); }
   white-space: nowrap;
 }
 .btn-outline:hover {
-  border-color: var(--wine);
-  background: rgba(95, 29, 43, 0.05);
+  background: var(--surface-container-low);
   transform: translateY(-2px);
 }
 

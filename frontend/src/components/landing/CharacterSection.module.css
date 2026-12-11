@@ -58,11 +58,11 @@
 
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 26px; margin-top: 30px; }
 .btn {
-  display: inline-block; padding: 16px 34px; border-radius: 50px; background: var(--wine); color: #fff;
+  display: inline-block; padding: 16px 34px; border-radius: 50px; background: var(--charcoal); color: #fff;
   font: 600 12px/1 var(--font-inter); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
   transition: background 0.3s, transform 0.3s;
 }
-.btn:hover { background: var(--wine-deep); transform: translateY(-2px); }
+.btn:hover { opacity: 0.9; transform: translateY(-2px); }
 .link { font: 500 14px/1 var(--font-inter); color: var(--wine); text-decoration: underline; text-decoration-color: rgba(95, 29, 43, 0.35); text-underline-offset: 4px; }
 .link:hover { text-decoration-color: currentColor; }
 
