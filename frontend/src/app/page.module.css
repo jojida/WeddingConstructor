@@ -492,76 +492,6 @@
 /* Невидимый якорь для старых ссылок «/#features» — под шапкой, как у секций */
 .anchor { display: block; height: 0; scroll-margin-top: 60px; }
 
-/* ── «Как пригласить гостей?»: бумага & сайт ───────────────────────────────── */
-.formats {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  max-width: 1000px;
-  margin: 0 auto;
-}
-.format {
-  align-self: stretch;
-  padding: 34px 32px 30px;
-  border: 1px solid #ebe1d6;
-  border-radius: 28px;
-  background: #fffcf8;
-  box-shadow: 0 24px 48px -34px rgba(74, 46, 26, 0.35);
-}
-.format[data-tone='site'] {
-  border-color: rgba(173, 125, 79, 0.35);
-  background: linear-gradient(168deg, #f8eddc 0%, #f1dfc6 55%, #ead3b5 100%);
-  box-shadow: 0 32px 60px -30px rgba(120, 78, 38, 0.45);
-}
-.formatName {
-  font-family: var(--font-playfair);
-  font-style: italic;
-  font-size: clamp(26px, 2.5vw, 32px);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  color: var(--wine);
-  text-wrap: balance;
-}
-.format[data-tone='site'] .formatName { color: #2b1d17; }
-.formatPrice {
-  margin-top: 18px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(50px, 4.6vw, 62px);
-  font-weight: 400;
-  line-height: 0.95;
-  font-variant-numeric: oldstyle-nums;
-  color: var(--wine);
-}
-/* старостильный ноль похож на букву «о» — у «0 ₽» цифры прописные, как в блоке цен */
-.format[data-tone='site'] .formatPrice { font-variant-numeric: lining-nums; }
-.formatCurrency { font-size: 0.62em; }
-.formatFrom { font-size: 0.5em; font-style: italic; }
-.formatPeriod { margin-top: 8px; font-size: 13.5px; line-height: 1.45; color: #6f625a; }
-.format[data-tone='site'] .formatPeriod { color: #6a4a33; }
-.formatList {
-  list-style: none;
-  display: flex; flex-direction: column; gap: 11px;
-  margin-top: 24px; padding-top: 22px;
-  border-top: 1px solid #ebe1d6;
-}
-.format[data-tone='site'] .formatList { border-top-color: rgba(173, 125, 79, 0.3); }
-.formatList li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.45; color: #4b3f38; }
-.formatMinus { color: #6f625a; }
-.formatMinus .listCheck { color: #a89584; }
-/* «&» — как в монограмме на приглашении: формат можно выбрать или сочетать оба */
-.formatAmp {
-  position: relative;
-  z-index: 1;
-  padding: 0 14px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-style: italic;
-  font-size: clamp(76px, 7.4vw, 112px);
-  line-height: 1;
-  color: var(--wine);
-  user-select: none;
-}
-
 /* ── Анкета: тёплая полоса во всю ширину, колонки без карточек ─────────────── */
 .band { padding: 88px 0; background: #f3ece3; }
 .rsvpCols {
@@ -887,10 +817,6 @@
   /* Длинные названия («Средиземноморье») на узкой карточке переносятся */
   .mosaicTitle { margin-top: 10px; font-size: 17px; line-height: 1.2; overflow-wrap: break-word; }
   .band { padding: 56px 0; }
-  .formats { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
-  .format { padding: 28px 22px 24px; border-radius: 24px; }
-  /* «&» между карточками столбиком — внахлёст на края, как печать между листами */
-  .formatAmp { justify-self: center; margin: -30px 0 -34px; font-size: 84px; }
   .rsvpCols { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
   .rsvpCol { display: block; padding: 0; }
   .rsvpCol + .rsvpCol { border-left: 0; border-top: 1px solid #e0d3c4; margin-top: 32px; padding-top: 32px; }

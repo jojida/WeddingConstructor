@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { Check, ListChecks, Mail, Minus, Plus, Send } from 'lucide-react';
+import { Check, ListChecks, Mail, Plus, Send } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
 import { TEMPLATES, ALL_TEMPLATES, SITE_URL, VK_URL, YANDEX_REVIEWS_URL, LEGAL, PLANS, sampleWeddingDate, templateSampleDate } from '@/lib/constants';
@@ -10,6 +10,7 @@ import TemplateShowcase from '@/components/TemplateShowcase';
 import PrintInvitationsTeaser from '@/components/PrintInvitationsTeaser';
 import HeroPhone from '@/components/landing/HeroPhone';
 import FeatureDemo from '@/components/landing/FeatureDemo';
+import CharacterSection from '@/components/landing/CharacterSection';
 import { NAME_MAX, withPreviewNames } from '@/lib/preview-names';
 import { usePreviewNames } from '@/lib/use-preview-names';
 import { reachGoal, GOAL } from '@/lib/metrika';
@@ -404,8 +405,8 @@ function Footer() {
 
 // ─── RSVP / управление гостями ──────────────────────────────────────────────
 /* С 16.11.26 сюда слит блок «Всё, что нужно в приглашении»: его пункты повторяли
-   соседей — ответы есть в этом блоке, карта и правки после рассылки — в «Как
-   пригласить гостей?». От него остался подзаголовок «Ответы без обзвона». Заголовок
+   соседей — ответы есть в этом блоке, карта и правки после рассылки — в
+   описании сайта. От него остался подзаголовок «Ответы без обзвона». Заголовок
    «Анкета для гостей на свадьбу» — поисковый запрос, его не менять. */
 function RsvpSection() {
   const simple = [
@@ -453,55 +454,6 @@ function RsvpSection() {
 
         <div className={styles.rsvpCta} data-animate>
           <Link href="/templates" className={styles.ctaBtn}>Создать приглашение с анкетой</Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Сравнение с бумажными приглашениями ─────────────────────────────────────
-/* Два формата — два материала, как тарифы в блоке цен: бумага и шампань сайта.
-   Между ними «&»: формат можно выбрать, а можно сочетать оба */
-function CompareSection() {
-  const paper = ['Открытка на память о вашем дне', 'Печать дома или в типографии'];
-  const site = [
-    'Приглашение открывается на телефоне',
-    'Анкета для гостей и карта проезда',
-    'Тексты и фото можно менять после публикации',
-  ];
-  const check = <Check className={styles.listCheck} size={16} strokeWidth={2.2} aria-hidden="true" />;
-
-  return (
-    <section className={styles.featuresSection}>
-      <div className={styles.sectionInner}>
-        <div className={styles.howHeader} data-animate>
-          <h2 className={styles.sectionTitle}>Как пригласить <em className={styles.accent}>гостей?</em></h2>
-          <p className={styles.howSubtitle}>Выберите удобный формат или сочетайте оба</p>
-        </div>
-
-        <div className={styles.formats} data-animate>
-          <div className={styles.format}>
-            <h3 className={styles.formatName}>Бумажные пригласительные</h3>
-            <p className={styles.formatPrice}>290<span className={styles.formatCurrency}>&nbsp;₽</span></p>
-            <p className={styles.formatPeriod}>готовый макет в PDF</p>
-            <ul className={styles.formatList}>
-              {paper.map(t => <li key={t}>{check}{t}</li>)}
-              <li className={styles.formatMinus}>
-                <Minus className={styles.listCheck} size={16} strokeWidth={2} aria-hidden="true" />Ответы гостей собираете сами
-              </li>
-            </ul>
-          </div>
-          <span className={styles.formatAmp} aria-hidden="true">&amp;</span>
-          <div className={styles.format} data-tone="site">
-            <h3 className={styles.formatName}>Сайт-приглашение WeddingCraft</h3>
-            <p className={styles.formatPrice}>
-              <span className={styles.formatFrom}>от&nbsp;</span>0<span className={styles.formatCurrency}>&nbsp;₽</span>
-            </p>
-            <p className={styles.formatPeriod}>публикация</p>
-            <ul className={styles.formatList}>
-              {site.map(t => <li key={t}>{check}{t}</li>)}
-            </ul>
-          </div>
         </div>
       </div>
     </section>
@@ -786,7 +738,7 @@ export default function HomePage() {
       <span id="features" className={styles.anchor} aria-hidden="true" />
       <FeatureDemo />
       <PrintInvitationsTeaser />
-      <CompareSection />
+      <CharacterSection />
       <RsvpSection />
       <ReviewsSection />
       <Pricing />
