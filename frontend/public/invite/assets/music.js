@@ -116,7 +116,7 @@
     audio.preload = 'none';
     audio.setAttribute('playsinline', '');
     document.body.appendChild(audio);
-    audio.addEventListener('play',  function () { playing = true;  render(); });
+    audio.addEventListener('play',  function () { playing = true;  render(); if (btn) btn.classList.remove('mc-hint'); });
     audio.addEventListener('pause', function () { playing = false; render(); });
 
     btn = document.createElement('button');
@@ -174,7 +174,7 @@
     audio.src = url;
     audio.load();
     render();
-    if (!EDITING) armAutoplay();
+    if (!EDITING) { play(); armAutoplay(); }   // по умолчанию включена: пробуем сразу, иначе — с первого касания страницы
   }
 
   function setEnabled(value) {
