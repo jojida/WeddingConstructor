@@ -37,4 +37,9 @@ test('обратная связь', async () => {
   assert.equal(await post({ message: 'Без контакта, но длинно' }), 400);
   assert.equal(await post({ contact: 'a@b.ru', message: 'Спам-бот пишет', website: 'http://spam' }), 200);
   assert.equal(calls.length, 1, 'ловушка не отправляет в Telegram');
+  assert.equal(await post({ kind: 'idea', contact: 'a@b.ru', message: 'Добавьте тёмную тему' }), 200);
+  assert.match(calls[1].text, /^💡/);
+  assert.equal(await post({ kind: 'rating', rating: 5 }), 200);
+  assert.match(calls[2].text, /5 из 5/);
+  assert.equal(await post({ kind: 'rating', rating: 9 }), 400);
 });
