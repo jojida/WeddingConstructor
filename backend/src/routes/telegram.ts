@@ -162,7 +162,7 @@ async function replyFromSupport(msg: any): Promise<void> {
     if (!thread) { await tgSend(msg.chat.id, '⚠️ Переписка уже удалена.'); return; }
     await prisma.$transaction([
       prisma.supportMessage.create({ data: { threadId, fromOwner: true, text } }),
-      prisma.supportThread.update({ where: { id: threadId }, data: { closedAt: null } }),
+      prisma.supportThread.update({ where: { id: threadId }, data: { closedAt: null, humanAt: new Date() } }),
     ]);
     await tgSend(msg.chat.id, '✅ Ответ появится у посетителя в окне чата');
     return;

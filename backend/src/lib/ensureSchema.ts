@@ -28,6 +28,9 @@ const COLUMNS: { table: string; column: string; ddl: string }[] = [
   // ИИ-персонажи из фото пары («Новый уровень», lib/aiCharacter.ts)
   { table: 'Invitation', column: 'aiCharacterUsedAt', ddl: '"aiCharacterUsedAt" DATETIME' },
   { table: 'Invitation', column: 'aiCharacterImages', ddl: `"aiCharacterImages" TEXT NOT NULL DEFAULT '[]'` },
+  // ИИ-гид в чате «Гули» (таблицы созданы миграцией 20261211120000_support_chat)
+  { table: 'SupportThread', column: 'humanAt', ddl: '"humanAt" DATETIME' },
+  { table: 'SupportMessage', column: 'bot', ddl: '"bot" BOOLEAN NOT NULL DEFAULT false' },
 ];
 
 /* Миграции, написанные идемпотентно (CREATE … IF NOT EXISTS): новые таблицы бэкенд

@@ -210,6 +210,7 @@ model SupportThread {
   userId    String?
   name      String   @default("")
   closedAt  DateTime? // посетитель завершил чат после ответа; без ответа цепочка живёт
+  humanAt   DateTime? // позвали оператора: дальше сообщения идут владельцу напрямую, без ИИ
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   messages  SupportMessage[]
@@ -222,6 +223,7 @@ model SupportMessage {
   threadId  String
   thread    SupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
   fromOwner Boolean       @default(false)
+  bot       Boolean       @default(false) // ответ ИИ-гида Гули, а не человека
   kind      String        @default("help") // help | idea
   text      String
   createdAt DateTime      @default(now())

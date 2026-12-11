@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS "SupportThread" (
     "userId" TEXT,
     "name" TEXT NOT NULL DEFAULT '',
     "closedAt" DATETIME,
+    "humanAt" DATETIME,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL
 );
@@ -13,6 +14,7 @@ CREATE TABLE IF NOT EXISTS "SupportMessage" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "threadId" TEXT NOT NULL,
     "fromOwner" BOOLEAN NOT NULL DEFAULT false,
+    "bot" BOOLEAN NOT NULL DEFAULT false,
     "kind" TEXT NOT NULL DEFAULT 'help',
     "text" TEXT NOT NULL,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
