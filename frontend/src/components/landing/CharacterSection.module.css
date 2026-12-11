@@ -69,11 +69,11 @@
 /* ── Телефон с показом ───────────────────────────────────────────────────── */
 .stage { position: relative; display: flex; justify-content: center; padding: 28px 0; }
 .phone {
-  position: relative; z-index: 1; width: min(300px, 78vw); padding: 10px; border-radius: 46px;
+  position: relative; z-index: 1; width: min(270px, 76vw); aspect-ratio: 9 / 19.5; padding: 5px; border-radius: 42px;
   background: #151a33;
   box-shadow: 0 50px 80px -34px rgba(28, 48, 110, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
 }
-.screen { position: relative; aspect-ratio: 900 / 1546; border-radius: 36px; overflow: hidden; background: #1c2a6e; isolation: isolate; }
+.screen { position: relative; height: 100%; border-radius: 37px; overflow: hidden; background: #1c2a6e; isolation: isolate; }
 .layer {
   position: absolute; inset: 0; opacity: 0; transform: scale(1.04);
   transition: opacity 0.6s ease, transform 0.8s ease; pointer-events: none;
