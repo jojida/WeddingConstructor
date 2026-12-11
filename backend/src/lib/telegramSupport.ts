@@ -27,6 +27,23 @@ export function supportRecipient(support: string, replied: unknown, now = Date.n
   return crypto.timingSafeEqual(Buffer.from(match[4]), Buffer.from(expected)) ? recipient : null;
 }
 
+/** Обращения из окна «Гули» на сайте: первая строка несёт id цепочки, ответ владельца ложится в неё. */
+export function webThreadRoute(support: string, threadId: string): string {
+  return `#wt1_${threadId}.${signature(support, `web.${threadId}`)}`;
+}
+
+export function webThreadId(support: string, replied: unknown): string | null {
+  if (!replied || typeof replied !== 'object') return null;
+  const message = replied as { from?: { id?: unknown; is_bot?: unknown }; text?: unknown };
+  const botId = Number((process.env.TELEGRAM_BOT_TOKEN || '').split(':')[0]);
+  if (!positiveId(botId) || message.from?.id !== botId || message.from?.is_bot !== true) return null;
+  const src = typeof message.text === 'string' ? message.text : '';
+  const match = /^#wt1_([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/.exec(src.split('\n', 1)[0]);
+  if (!match) return null;
+  const expected = signature(support, `web.${match[1]}`);
+  return crypto.timingSafeEqual(Buffer.from(match[2]), Buffer.from(expected)) ? match[1] : null;
+}
+
 /** Bounded per-chat budget; capacity pressure never clears other users' limits. */
 export function messageGate(limit: number, windowMs: number, ackMs = 0, capacity = 5000) {
   const entries = new Map<number, { count: number; until: number; ackAt: number }>();

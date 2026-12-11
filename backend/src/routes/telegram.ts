@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { tgSend } from '../lib/notify';
 import { telegramWebhookSecret } from '../lib/security';
-import { messageGate, supportRecipient, supportRoute } from '../lib/telegramSupport';
+import { messageGate, supportRecipient, supportRoute, webThreadId } from '../lib/telegramSupport';
 import { telegramApi as tg } from '../lib/telegram';
 import { resetSupportChat, supportChatId } from '../lib/supportChat';
 import { handleReviewCallback } from '../lib/reviews';
@@ -153,6 +153,20 @@ async function forwardToSupport(msg: any, support: string): Promise<boolean> {
 
 /** Владелец ответил реплаем на обращение — отправляем ответ человеку. */
 async function replyFromSupport(msg: any): Promise<void> {
+  // Реплай на обращение из окна «Гули» на сайте: ответ ложится в переписку посетителя.
+  const threadId = webThreadId(String(msg.chat.id), msg.reply_to_message);
+  if (threadId) {
+    const text = typeof msg.text === 'string' ? msg.text.trim().slice(0, 2000) : '';
+    if (!text) { await tgSend(msg.chat.id, 'На сайт можно ответить только текстом.'); return; }
+    const thread = await prisma.supportThread.findUnique({ where: { id: threadId }, select: { id: true } });
+    if (!thread) { await tgSend(msg.chat.id, '⚠️ Переписка уже удалена.'); return; }
+    await prisma.$transaction([
+      prisma.supportMessage.create({ data: { threadId, fromOwner: true, text } }),
+      prisma.supportThread.update({ where: { id: threadId }, data: { closedAt: null } }),
+    ]);
+    await tgSend(msg.chat.id, '✅ Ответ появится у посетителя в окне чата');
+    return;
+  }
   const recipient = supportRecipient(String(msg.chat.id), msg.reply_to_message);
   if (!recipient) {
     await tgSend(msg.chat.id, 'Для ответа сделайте реплай на новое обращение, пересланное этим ботом. Старое обращение попросите прислать повторно.');

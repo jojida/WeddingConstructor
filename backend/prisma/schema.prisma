@@ -203,6 +203,32 @@ model Review {
   @@index([status, updatedAt])
 }
 
+/// Переписка посетителя сайта с поддержкой (окно «Гули», routes/support.ts).
+/// id цепочки — секрет посетителя (лежит в его браузере), userId — если он вошёл.
+model SupportThread {
+  id        String   @id @default(uuid())
+  userId    String?
+  name      String   @default("")
+  closedAt  DateTime? // посетитель завершил чат после ответа; без ответа цепочка живёт
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages  SupportMessage[]
+
+  @@index([userId, closedAt])
+}
+
+model SupportMessage {
+  id        String        @id @default(uuid())
+  threadId  String
+  thread    SupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  fromOwner Boolean       @default(false)
+  kind      String        @default("help") // help | idea
+  text      String
+  createdAt DateTime      @default(now())
+
+  @@index([threadId, createdAt])
+}
+
 // One durable, immutable request per product. Rotate only after the gateway
 // confirms cancellation; the id is also the YooKassa idempotence key.
 model PaymentAttempt {

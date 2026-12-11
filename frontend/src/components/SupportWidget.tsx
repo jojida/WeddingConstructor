@@ -1,16 +1,28 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import api from '@/lib/api';
+import { readAuthToken } from '@/lib/browser-storage';
 import styles from './SupportWidget.module.css';
 
-/* Плавающая кнопка-персонаж «Гули» слева внизу маркетинговых страниц (не на сайтах-приглашениях и не в редакторе).
-   Всё уходит ботом владельцу в Telegram — backend/src/routes/feedback.ts (kind: help | idea | rating).
+/* Плавающая кнопка-персонаж «Гули» слева внизу всех страниц сайта, кроме сайтов-приглашений, демо, редактора и студии.
+   Оценка уходит ботом владельцу в Telegram (routes/feedback.ts), вопросы и идеи — чат: routes/support.ts, владелец
+   отвечает в Telegram реплаем, ответ появляется здесь. Переписка хранится в базе, id цепочки — в localStorage
+   (вошедшему — по аккаунту), пока посетитель не завершит чат после ответа.
    Картинка персонажа — public/support/mascot.webp (подменяется файлом того же имени). */
-const SHOW = (p: string) => p === '/' || p === '/contacts' || p === '/templates' || p.startsWith('/blog');
+const SHOW_ON = new Set(['', 'auth', 'blog', 'contacts', 'dashboard', 'oferta', 'payment', 'privacy', 'rassadka-gostey-na-svadbu', 'review', 'templates']);
+const SHOW = (p: string) => SHOW_ON.has(p.split('/')[1] || '');
 const MASCOT = '/support/mascot.webp';
 const NAME = 'Гули';
-type View = 'menu' | 'help' | 'idea' | 'thanks';
+const THREAD_KEY = 'wc_support_thread';
+const SEEN_KEY = 'wc_support_seen';
+type View = 'menu' | 'chat' | 'thanks';
+type Msg = { id: string; fromOwner: boolean; text: string; at: string };
+
+const store = {
+  get: (k: string) => { try { return window.localStorage.getItem(k); } catch { return null; } },
+  set: (k: string, v: string | null) => { try { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch { /* приватный режим */ } },
+};
 
 function errorText(e: unknown): string {
   const t = (e as { response?: { data?: { error?: unknown } } })?.response?.data?.error;
@@ -19,12 +31,46 @@ function errorText(e: unknown): string {
 
 export default function SupportWidget() {
   const path = usePathname();
+  const show = SHOW(path || '');
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>('menu');
+  const [kind, setKind] = useState<'help' | 'idea'>('help');
+  const [thread, setThread] = useState<string | null>(null);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [seen, setSeen] = useState(0);
   const [message, setMessage] = useState('');
   const [website, setWebsite] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  const apply = useCallback((id: string | null, list: Msg[]) => {
+    setThread(id); setMsgs(list); store.set(THREAD_KEY, id);
+  }, []);
+  const load = useCallback(async () => {
+    const id = store.get(THREAD_KEY);
+    if (!id && !readAuthToken()) return;
+    try {
+      const { data } = await api.get('/api/support/thread', { params: id ? { id } : {} });
+      apply(data.thread ?? null, data.messages ?? []);
+    } catch { /* сеть пропала — оставляем что есть */ }
+  }, [apply]);
+
+  useEffect(() => { setSeen(Number(store.get(SEEN_KEY)) || 0); }, []);
+  useEffect(() => {
+    if (!show) return;
+    load();
+    const t = setInterval(() => { if (!document.hidden) load(); }, open && view === 'chat' ? 10_000 : 60_000);
+    return () => clearInterval(t);
+  }, [show, open, view, load]);
+
+  const last = msgs[msgs.length - 1];
+  const lastAt = last ? Date.parse(last.at) : 0;
+  const unread = !!last?.fromOwner && lastAt > seen && !(open && view === 'chat');
+  useEffect(() => {
+    if (open && view === 'chat' && lastAt > seen) { setSeen(lastAt); store.set(SEEN_KEY, String(lastAt)); }
+    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
+  }, [open, view, lastAt, seen, msgs.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -33,31 +79,42 @@ export default function SupportWidget() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  if (!SHOW(path || '')) return null;
+  if (!show) return null;
 
-  const go = (v: View) => { setView(v); setError(''); };
-  const toggle = () => { setOpen(!open); if (!open) go('menu'); };
-  const post = async (body: Record<string, unknown>) => {
+  const go = (v: View, k: 'help' | 'idea' = 'help') => { setView(v); setKind(k); setError(''); };
+  const toggle = () => { setOpen(!open); if (!open) go(msgs.length ? 'chat' : 'menu'); };
+  const rate = async (stars: number) => {
+    setBusy(true); setError('');
+    try { await api.post('/api/feedback', { kind: 'rating', rating: stars }); setView('thanks'); }
+    catch (e) { setError(errorText(e)); }
+    finally { setBusy(false); }
+  };
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setBusy(true); setError('');
     try {
-      await api.post('/api/feedback', body);
-      setView('thanks'); setMessage('');
-    } catch (e) {
-      setError(errorText(e));
+      const { data } = await api.post('/api/support/messages', { thread, text: message, kind, website });
+      apply(data.thread ?? null, data.messages ?? []); setMessage('');
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
   };
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    post({ kind: view, message, website });
+  // Без ответа переписка остаётся (посетитель вернётся — увидит ответ); после ответа чат закрывается совсем.
+  const finish = async () => {
+    try {
+      const { data } = await api.post('/api/support/close', { thread });
+      if (data.closed) { apply(null, []); go('menu'); }
+    } catch { /* не страшно: чат просто останется */ }
+    setOpen(false);
   };
-  const chat = view === 'help' || view === 'idea';
+  const waiting = !!last && !last.fromOwner;
 
   return (
     <>
       {open && (
-        <div className={`${styles.panel} ${chat ? styles.panelChat : ''}`} role="dialog" aria-label={`Связаться с нами — ${NAME}`}>
+        <div className={`${styles.panel} ${view === 'chat' ? styles.panelChat : ''}`} role="dialog" aria-label={`Связаться с нами — ${NAME}`}>
           <button type="button" className={styles.close} aria-label="Закрыть" onClick={() => setOpen(false)}>×</button>
 
           {view === 'menu' && (
@@ -72,67 +129,79 @@ export default function SupportWidget() {
               <img className={styles.gHero} src={MASCOT} alt="" />
               <h2 className={styles.title}>Привет, я {NAME}!</h2>
               <p className={styles.gLead}>Мы на связи и готовы ответить на любые вопросы.</p>
-              <button type="button" className={styles.help} onClick={() => go('help')}>
+              <button type="button" className={styles.help} onClick={() => go('chat', 'help')}>
                 <span className={styles.helpIcon} aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.5 21l4.2-2.2c1 .3 2.1.4 3.3.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z" /></svg>
                 </span>
                 <span>
                   <span className={styles.helpTitle}>Нужна помощь</span>
-                  <span className={styles.helpSub}>Напишите нам сообщение</span>
+                  <span className={styles.helpSub}>Ответим прямо в чате</span>
                 </span>
               </button>
-              <button type="button" className={styles.idea} onClick={() => go('idea')}>💡 Предложите новую идею</button>
+              <button type="button" className={styles.idea} onClick={() => go('chat', 'idea')}>💡 Предложите новую идею</button>
               <p className={styles.rate}>Оцените наш конструктор</p>
               <div className={styles.stars}>
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} type="button" className={styles.star} aria-label={`${n} из 5`} disabled={busy} onClick={() => post({ kind: 'rating', rating: n })}>★</button>
+                  <button key={n} type="button" className={styles.star} aria-label={`${n} из 5`} disabled={busy} onClick={() => rate(n)}>★</button>
                 ))}
               </div>
               {error && <p className={styles.error} role="alert">{error}</p>}
             </>
           )}
 
-          {chat && (
+          {view === 'chat' && (
             <form className={styles.chat} onSubmit={submit}>
               <div className={styles.chatHead}>
                 <button type="button" className={styles.chatBack} aria-label="Назад" onClick={() => go('menu')}>←</button>
                 <span className={styles.gAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
                 <div>
                   <div className={styles.gName}>{NAME}</div>
-                  <div className={styles.chatSub}>Читаем каждое сообщение</div>
+                  <div className={styles.chatSub}>Отвечаем здесь, в чате</div>
                 </div>
               </div>
-              <div className={styles.chatBody}>
-                <span className={styles.chatBodyAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
-                <div className={styles.bubble}>
-                  {view === 'help'
-                    ? `Здравствуйте! Это ${NAME}. Напишите ваш вопрос или просьбу, мы прочитаем.`
-                    : 'Расскажите, чего не хватает в конструкторе, — мы читаем каждую идею.'}
+              <div className={styles.chatBody} ref={bodyRef} aria-live="polite">
+                <div className={styles.msg}>
+                  <span className={styles.chatBodyAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
+                  <div className={styles.bubble}>
+                    {kind === 'idea'
+                      ? 'Расскажите, чего не хватает в конструкторе, — мы читаем каждую идею.'
+                      : `Здравствуйте! Это ${NAME}. Напишите ваш вопрос или просьбу, мы ответим прямо здесь.`}
+                  </div>
                 </div>
+                {msgs.map((m) => m.fromOwner ? (
+                  <div className={styles.msg} key={m.id}>
+                    <span className={styles.chatBodyAvatar}><img className={styles.avatar} src={MASCOT} alt="" /></span>
+                    <div className={styles.bubble}>{m.text}</div>
+                  </div>
+                ) : (
+                  <div className={`${styles.msg} ${styles.msgMine}`} key={m.id}><div className={styles.bubbleMine}>{m.text}</div></div>
+                ))}
+                {waiting && <p className={styles.note}>Получили сообщение. Ответ появится здесь: окно можно закрыть, переписка сохранится.</p>}
               </div>
               <div className={styles.pills}>
                 <button type="button" className={styles.pill} onClick={() => go('menu')}>Оценить</button>
-                <button type="button" className={styles.pill} onClick={() => setOpen(false)}>Завершить чат</button>
+                <button type="button" className={styles.pill} onClick={finish}>Завершить чат</button>
               </div>
               <div className={styles.chatFoot}>
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website}
                   onChange={(e) => setWebsite(e.target.value)} style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
                 {error && <p className={styles.error} role="alert">{error}</p>}
                 <div className={styles.chatRow}>
-                  <input className={styles.chatInput} value={message} maxLength={2000} required minLength={5} aria-label="Сообщение"
-                    placeholder={view === 'idea' ? 'Новая идея:' : 'Ваш вопрос'} onChange={(e) => setMessage(e.target.value)} />
+                  <input className={styles.chatInput} value={message} maxLength={2000} required aria-label="Сообщение"
+                    placeholder={kind === 'idea' ? 'Новая идея:' : 'Ваш вопрос'} onChange={(e) => setMessage(e.target.value)} />
                   <button type="submit" className={styles.chatSend} disabled={busy} aria-label="Отправить">{busy ? '…' : '➜'}</button>
                 </div>
               </div>
             </form>
           )}
 
-          {view === 'thanks' && <p className={styles.thanks} role="status">Спасибо! Получили — ответим как можно скорее, если вы оставили контакт.</p>}
+          {view === 'thanks' && <p className={styles.thanks} role="status">Спасибо за оценку!</p>}
         </div>
       )}
       <button type="button" className={styles.fab} aria-label={open ? 'Закрыть окно связи' : `Связаться с нами — ${NAME}`} aria-expanded={open} onClick={toggle}>
         <span className={styles.face} aria-hidden="true"><img src={MASCOT} alt="" /></span>
         <span className={styles.bubbleBadge} aria-hidden="true"><i /><i /><i /></span>
+        {unread && <span className={styles.unread} role="status" aria-label="Есть ответ" />}
       </button>
     </>
   );
