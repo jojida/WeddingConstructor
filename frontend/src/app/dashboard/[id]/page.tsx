@@ -604,7 +604,7 @@ function NotifySettings({ invite, userEmail, onSaved }: { invite: Invite; userEm
 }
 
 // ─── Вкладка «Домен» ───────────────────────────────────────────────────────
-const SERVER_IP = process.env.NEXT_PUBLIC_SERVER_IP || '89.191.226.237';
+const SERVER_IP = process.env.NEXT_PUBLIC_SERVER_IP || '109.172.95.153';
 
 interface DomainStatus {
   domain: string; expectedIp: string; ips: string[]; wwwIps: string[];

@@ -9,7 +9,7 @@ import { rateLimit } from '../middleware/rateLimit';
 const router = Router();
 
 /** IP нашего сервера — на него клиент направляет A-записи своего домена. */
-const SERVER_IP = process.env.SERVER_IP || '89.191.226.237';
+const SERVER_IP = process.env.SERVER_IP || '109.172.95.153';
 
 // GET /api/domains/check?domain=X — валидатор для Caddy on_demand_tls (ask).
 // Caddy спрашивает ПЕРЕД выпуском SSL-сертификата: выдаём 200 только для
