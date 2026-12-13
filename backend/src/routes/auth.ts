@@ -26,7 +26,11 @@ router.post('/send-code', rateLimit(10, 15 * 60_000), rateLimit(3, 10 * 60_000, 
     });
     if (isEmailConfigured()) {
       await sendEmail({ to: email, subject: 'Код для входа — WeddingCraft',
-        text: `Ваш код подтверждения: ${code}\nОн действителен 10 минут.`, critical: true });
+        text: `Ваш код подтверждения: ${code}\nОн действителен 10 минут.`,
+        html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#222"><p style="margin:0 0 8px">Ваш код подтверждения:</p>`
+          + `<p style="margin:0 0 12px;font-size:36px;font-weight:700;letter-spacing:6px">${code}</p>`
+          + `<p style="margin:0;color:#666">Он действителен 10 минут.</p></div>`,
+        critical: true });
     } else if (dev) {
       console.log(`[DEV AUTH CODE] ${email}: ${code}`);
     }
