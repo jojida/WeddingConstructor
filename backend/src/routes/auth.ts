@@ -31,7 +31,8 @@ router.post('/send-code', rateLimit(10, 15 * 60_000), rateLimit(3, 10 * 60_000, 
       console.log(`[DEV AUTH CODE] ${email}: ${code}`);
     }
     return res.json({ success: true, message: 'Код отправлен' });
-  } catch {
+  } catch (err) {
+    console.error('send-code: не ушло письмо с кодом:', err instanceof Error ? err.message : err);
     await prisma.verificationCode.deleteMany({ where: { email, code: hashed } }).catch(() => {});
     return res.status(503).json({ error: 'Не удалось отправить код. Попробуйте позже' });
   }
