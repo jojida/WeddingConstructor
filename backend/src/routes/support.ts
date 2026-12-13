@@ -1,6 +1,6 @@
 // Чат «Гули» на сайте: посетитель пишет (с входом или без), сообщение уходит ботом владельцу
 // в Telegram, ответ владельца реплаем возвращается в окно чата (routes/telegram.ts → replyFromSupport).
-// Цепочка живёт, пока посетитель сам не завершит чат после ответа.
+// Цепочка живёт, пока посетитель сам не завершит чат.
 import { Router, Response } from 'express';
 import { optionalAuth, AuthRequest } from '../middleware/auth';
 import { rateLimit } from '../middleware/rateLimit';
@@ -107,16 +107,12 @@ router.post('/messages', rateLimit(30, 60 * 60_000), optionalAuth, async (req: A
   }
 });
 
-// POST /api/support/close { thread } — завершить чат; пока нет ответа, переписка остаётся
+// POST /api/support/close { thread } — завершить чат: переписка закрывается, следующая начнётся с нуля
 router.post('/close', rateLimit(60, 60 * 60_000), optionalAuth, async (req: AuthRequest, res: Response) => {
   try {
     const thread = await findThread(req.body?.thread, req.userId);
-    if (!thread) return res.json({ ok: true });
-    const last = await prisma.supportMessage.findFirst({ where: { threadId: thread.id }, orderBy: { createdAt: 'desc' } });
-    // Закрыть можно после ответа. Если позвали оператора, а отвечал только Гуля («позвала»), переписка остаётся.
-    const closable = !!last?.fromOwner && !(thread.humanAt && last.bot);
-    if (closable) await prisma.supportThread.update({ where: { id: thread.id }, data: { closedAt: new Date() } });
-    return res.json({ ok: true, closed: closable });
+    if (thread) await prisma.supportThread.update({ where: { id: thread.id }, data: { closedAt: new Date() } });
+    return res.json({ ok: true, closed: true });
   } catch (e) {
     console.error('Чат: ошибка закрытия:', errName(e));
     return res.status(500).json({ error: 'Ошибка сервера' });

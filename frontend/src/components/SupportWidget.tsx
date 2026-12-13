@@ -103,12 +103,10 @@ export default function SupportWidget() {
     }
   };
   const submit = (e: React.FormEvent) => { e.preventDefault(); send(message); };
-  // Без ответа переписка остаётся (посетитель вернётся — увидит ответ); после ответа чат закрывается совсем.
+  // Завершить чат: переписка закрывается на сервере и стирается у посетителя, дальше всё с нуля.
   const finish = async () => {
-    try {
-      const { data } = await api.post('/api/support/close', { thread });
-      if (data.closed) { apply(null, [], false); go('menu'); }
-    } catch { /* не страшно: чат просто останется */ }
+    try { await api.post('/api/support/close', { thread }); } catch { /* не страшно: локально всё равно сбрасываем */ }
+    apply(null, [], false); setMessage(''); setSeen(0); store.set(SEEN_KEY, null); go('menu');
     setOpen(false);
   };
   const waiting = !!last && !last.fromOwner; // ждёт человека: гид отвечает сразу

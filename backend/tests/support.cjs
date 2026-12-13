@@ -75,9 +75,6 @@ test('чат с поддержкой', async () => {
   assert.match(toOwner.text, /^#wt1_[0-9a-f-]{36}\./);
   assert.match(toOwner.text, /Гость сайта[\s\S]*Как поменять дату/);
 
-  // ответа нет — завершить нельзя, переписка остаётся
-  assert.equal((await call('/api/support/close', 'POST', { thread })).json.closed, false);
-  assert.equal((await call(`/api/support/thread?id=${thread}`)).json.messages.length, 1);
 
   // владелец отвечает реплаем — ответ у посетителя
   assert.equal((await owner('Дату можно менять в кабинете', toOwner.text)).status, 200);
@@ -89,7 +86,7 @@ test('чат с поддержкой', async () => {
   await owner('Взлом', toOwner.text.replace(/\.[A-Za-z0-9_-]{43}/, '.' + 'A'.repeat(43)));
   assert.equal(messages.length, before);
 
-  // после ответа чат можно завершить: новая цепочка начнётся с чистого листа
+  // «Завершить чат»: переписка сбрасывается, новая цепочка начнётся с чистого листа
   assert.equal((await call('/api/support/close', 'POST', { thread })).json.closed, true);
   assert.equal((await call(`/api/support/thread?id=${thread}`)).json.thread, null);
 
@@ -133,8 +130,6 @@ test('ИИ-гид Гули: отвечает сам, зовёт оператор
   assert.doesNotMatch(last.text, /\[\[ОПЕРАТОР/);
   const toOwner = sent.at(-1).body.text;
   assert.match(toOwner, /^#wt1_[\s\S]*Гуля зовёт оператора[\s\S]*Сколько стоит Премиум[\s\S]*Премиум стоит 2 490[\s\S]*У меня всё сломалось/);
-  // оператор позван, ответа ещё нет: завершить нельзя
-  assert.equal((await call('/api/support/close', 'POST', { thread })).json.closed, false);
   // дальше сообщения идут владельцу напрямую, без ИИ
   const askedBefore = asked.length;
   r = await call('/api/support/messages', 'POST', { thread, text: 'Вы тут?' });
@@ -146,7 +141,9 @@ test('ИИ-гид Гули: отвечает сам, зовёт оператор
   assert.equal(owner.status, 200);
   r = await call(`/api/support/thread?id=${thread}`);
   assert.deepEqual([r.json.messages.at(-1).fromOwner, r.json.messages.at(-1).bot, r.json.messages.at(-1).text], [true, false, 'Уже смотрю']);
+  // завершение закрывает и вошедшего без id: цепочка не возвращается
   assert.equal((await call('/api/support/close', 'POST', { thread })).json.closed, true);
+  assert.equal((await call(`/api/support/thread?id=${thread}`)).json.thread, null);
 
   // просьба позвать человека без вопроса к ИИ
   const q = asked.length;

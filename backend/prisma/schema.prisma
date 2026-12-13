@@ -209,7 +209,7 @@ model SupportThread {
   id        String   @id @default(uuid())
   userId    String?
   name      String   @default("")
-  closedAt  DateTime? // посетитель завершил чат после ответа; без ответа цепочка живёт
+  closedAt  DateTime? // посетитель завершил чат; следующая переписка начнётся с нуля
   humanAt   DateTime? // позвали оператора: дальше сообщения идут владельцу напрямую, без ИИ
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
