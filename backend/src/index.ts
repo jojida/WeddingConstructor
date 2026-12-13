@@ -2,8 +2,12 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import dotenv from 'dotenv';
+import dns from 'dns';
 
 dotenv.config();
+// Сервер выходит в сеть и по IPv6, а Brevo пускает только адреса из списка (там IPv4 сервера):
+// на IPv6 он отвечает 401 и письма с кодами не уходят (13.12.26).
+dns.setDefaultResultOrder('ipv4first');
 
 import { findPublicDomain } from './lib/domains';
 import prisma from './lib/prisma';
