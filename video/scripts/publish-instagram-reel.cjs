@@ -140,7 +140,7 @@ async function submitReel(graph, token, account, job, prepareOnly) {
       share_to_feed: !args.trial,
       ...(args.trial ? { trial_params: { graduation_strategy: 'MANUAL' } } : {}),
       ...(args['ai-generated'] ? { is_ai_generated: true } : {}),
-      audio_configuration: { audio_id: args['audio-id'] },
+      audio_configuration: { audio_id: args['audio-id'], audio_volume: 100, video_volume: 0 },
     });
     record = {
       containerId: requireId(response.id, 'Контейнер'),

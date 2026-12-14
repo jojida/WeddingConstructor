@@ -5,6 +5,13 @@ on:
     branches:
       - codex/weddingcraft-cloud-reels
   workflow_dispatch:
+  schedule:
+    - cron: '42 8 * * *'
+      timezone: Europe/Moscow
+    - cron: '42 13 * * *'
+      timezone: Europe/Moscow
+    - cron: '42 18 * * *'
+      timezone: Europe/Moscow
 
 permissions:
   contents: read
@@ -16,8 +23,11 @@ concurrency:
 jobs:
   render:
     name: Render and verify a Weddingcraft Reel
+    if: github.event_name != 'schedule' || vars.WEDDINGCRAFT_CLOUD_ENABLED == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 35
+    env:
+      WC_OUTPUT_DIR: ${{ runner.temp }}/weddingcraft-render
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,22 +49,47 @@ jobs:
         continue-on-error: true
         run: node video/scripts/publish-instagram-reel.cjs check
       - name: Render the Photobooth demo
-        env:
-          WC_OUTPUT_DIR: ${{ runner.temp }}/weddingcraft-render
+        if: github.event_name != 'schedule'
         run: node video/scripts/render-trial-reels.cjs 04-photobooth
-      - name: Check dimensions, pixel format and full decoding
+      - name: Render the scheduled release
+        if: github.event_name == 'schedule'
         env:
-          WC_OUTPUT_DIR: ${{ runner.temp }}/weddingcraft-render
+          WC_EVENT_SCHEDULE: ${{ github.event.schedule }}
+          WC_CLOUD_START_AT: ${{ vars.WEDDINGCRAFT_CLOUD_START_AT }}
         run: |
-          video="$WC_OUTPUT_DIR/04-photobooth.mp4"
+          node video/scripts/plan-cloud-reel.cjs
+          WC_REEL_PLAN="$WC_OUTPUT_DIR/plan.json" node video/scripts/render-trial-reels.cjs
+      - name: Check dimensions, pixel format and full decoding
+        run: |
+          video=$(find "$WC_OUTPUT_DIR" -maxdepth 1 -name '*.mp4' -type f -print -quit)
+          test -n "$video"
           ffprobe -v error -show_streams -show_format -of json "$video" | node video/scripts/check-cloud-reel.cjs
           ffmpeg -v error -xerror -nostdin -i "$video" -f null -
+      - name: Verify the Instagram library track and its audio signal
+        if: steps.meta.outcome == 'success'
+        id: audio
+        continue-on-error: true
+        env:
+          WC_META_ACCESS_TOKEN: ${{ secrets.WC_META_ACCESS_TOKEN }}
+        run: |
+          video=$(find "$WC_OUTPUT_DIR" -maxdepth 1 -name '*.mp4' -type f -print -quit)
+          ffprobe -v error -show_format -of json "$video" | node video/scripts/cloud-reel-audio.cjs "$WC_OUTPUT_DIR/audio.json"
       - uses: actions/upload-artifact@v7
         with:
-          name: weddingcraft-cloud-reel-smoke
+          name: weddingcraft-reel-${{ github.run_id }}
           path: ${{ runner.temp }}/weddingcraft-render/
           if-no-files-found: error
           retention-days: 2
+      - name: Publish to the Weddingcraft feed and check the result
+        if: github.event_name == 'schedule' && steps.meta.outcome == 'success' && steps.audio.outcome == 'success'
+        env:
+          WC_META_ACCESS_TOKEN: ${{ secrets.WC_META_ACCESS_TOKEN }}
+        run: node video/scripts/send-cloud-reel.cjs
+      - name: Report missing audio
+        if: steps.audio.outcome == 'failure'
+        run: |
+          echo "::error::No catalog audio passed verification. The video is available as a workflow artifact, and the post was held."
+          exit 1
       - name: Report access verification
         if: steps.meta.outcome != 'success'
         run: |

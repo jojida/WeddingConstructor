@@ -117,6 +117,9 @@ async function serveAsset(route, reel) {
 }
 
 function stage(reel) {
+  const escape = (text) => text.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character]);
   return `<!doctype html><html lang="ru"><meta charset="utf-8">
   <style>
     @font-face{font-family:Playfair;src:url('/fonts/playfair-display-cyrillic-wght-normal.woff2');font-weight:100 900;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -169,7 +172,7 @@ function stage(reel) {
   </style>
   <body class="${reel.theme}"><div class="intro">
   <img class="cover-photo" src="${reel.cover}" alt=""><div class="cover-shade"></div>
-  <div class="intro-copy"><h1>${reel.headline.map((line) => `<span>${line}</span>`).join('')}</h1></div>
+  <div class="intro-copy"><h1>${reel.headline.map((line) => `<span>${escape(line)}</span>`).join('')}</h1></div>
   </div>
   <div class="decks">${reel.scenes.map((id) => `<section class="deck" id="${id}" style="--tone:${templates[id].color};--backdrop:url('${templates[id].backdrop}')">
      <h2>«${templates[id].label}»</h2><div class="phone"><div class="screen"><iframe src="/invite/${id}/index.html"></iframe></div></div><p>weddingcraft.ru</p>
@@ -326,8 +329,10 @@ async function capture(browser, slug, reel) {
 }
 
 async function main() {
+  const planPath = process.env.WC_REEL_PLAN;
   const selected = process.argv.slice(2);
-  const jobs = selected.length ? selected.map((slug) => [slug, reels[slug]]) : Object.entries(reels);
+  const jobs = planPath ? [readPlan(planPath)]
+    : selected.length ? selected.map((slug) => [slug, reels[slug]]) : Object.entries(reels);
   if (jobs.some(([, reel]) => !reel)) throw new Error('Неизвестный ролик');
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ executablePath });
@@ -336,6 +341,18 @@ async function main() {
   } finally {
     await browser.close();
   }
+}
+
+function readPlan(planPath) {
+  const { id, theme, headline, scenes } = JSON.parse(fs.readFileSync(planPath, 'utf8'));
+  const covers = { linen: 'couple-linen', cherry: 'couple-cherry', garden: 'couple-garden' };
+  if (typeof id !== 'string' || !/^[a-z0-9-]{1,70}$/.test(id) || !Object.hasOwn(covers, theme)
+      || !Array.isArray(headline) || headline.length < 2 || headline.length > 3
+      || headline.some((line) => typeof line !== 'string' || line.length < 2 || line.length > 42)
+      || !Array.isArray(scenes) || scenes.length !== 1 || !Object.hasOwn(templates, scenes[0])) {
+    throw new Error('Некорректный план облачного ролика.');
+  }
+  return [id, { theme, cover: `/trial-photos/${covers[theme]}.webp`, headline, scenes }];
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });
