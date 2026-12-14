@@ -23,8 +23,6 @@ jobs:
     if: github.event_name != 'schedule' || vars.WEDDINGCRAFT_CLOUD_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
-    env:
-      WC_OUTPUT_DIR: ${{ runner.temp }}/weddingcraft-render
     steps:
       - uses: actions/checkout@v7
         with:
@@ -34,6 +32,7 @@ jobs:
           node-version: '24'
       - name: Install Chromium and FFmpeg
         run: |
+          echo "WC_OUTPUT_DIR=$RUNNER_TEMP/weddingcraft-render" >> "$GITHUB_ENV"
           npm install --prefix "$RUNNER_TEMP/weddingcraft-tools" --no-audit --no-fund --save-exact playwright@1.62.1
           "$RUNNER_TEMP/weddingcraft-tools/node_modules/.bin/playwright" install --with-deps chromium
           sudo apt-get install -y --no-install-recommends ffmpeg
