@@ -63,10 +63,19 @@
 }
 
 /* Телефон: приглашение во всю ширину, кнопка музыки шаблона — в правом нижнем
-   углу экрана (44px в 16px от края). Панель встаёт над ней, иначе закрыла бы её */
+   углу экрана (до 42px в 16px от края). Панель стоит с ней на одной линии —
+   слева, не заходя под кнопку (справа оставлено 64px), поэтому она компактнее */
 @media (max-width: 520px) {
-  .bar { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px); }
-  .cta { padding: 11px 16px; }
+  .bar {
+    left: 12px; transform: none;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 76px);
+  }
+  .back { padding: 10px 8px; gap: 6px; font-size: 13px; }
+  .cta { padding: 11px 14px; font-size: 14px; }
+}
+@media (max-width: 400px) {
+  .back svg { display: none; }
 }
 @media (max-width: 374px) {
   .cta { padding: 10px 14px; font-size: 14px; }
