@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const slots = { '42 8 * * *': 9, '42 13 * * *': 14, '42 18 * * *': 19 };
+const slots = { '42 5 * * *': 9, '42 10 * * *': 14, '42 15 * * *': 19 };
 const firstDay = Date.UTC(2026, 11, 14);
 const timeZone = 'Europe/Moscow';
 const dayMs = 86_400_000;

@@ -6,12 +6,9 @@ on:
       - codex/weddingcraft-cloud-reels
   workflow_dispatch:
   schedule:
-    - cron: '42 8 * * *'
-      timezone: Europe/Moscow
-    - cron: '42 13 * * *'
-      timezone: Europe/Moscow
-    - cron: '42 18 * * *'
-      timezone: Europe/Moscow
+    - cron: '42 5 * * *'
+    - cron: '42 10 * * *'
+    - cron: '42 15 * * *'
 
 permissions:
   contents: read
