@@ -1,0 +1,62 @@
+name: Weddingcraft cloud Reels
+
+on:
+  push:
+    branches:
+      - codex/weddingcraft-cloud-reels
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weddingcraft-cloud-reels-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render and verify a Weddingcraft Reel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Install Chromium and FFmpeg
+        run: |
+          npm install --prefix "$RUNNER_TEMP/weddingcraft-tools" --no-audit --no-fund --save-exact playwright@1.62.1
+          "$RUNNER_TEMP/weddingcraft-tools/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          echo "WC_PLAYWRIGHT_PATH=$RUNNER_TEMP/weddingcraft-tools/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Verify the Meta account with a read-only request
+        id: meta
+        env:
+          WC_META_ACCESS_TOKEN: ${{ secrets.WC_META_ACCESS_TOKEN }}
+          WC_META_IG_USER_ID: '17841443279117900'
+        continue-on-error: true
+        run: node video/scripts/publish-instagram-reel.cjs check
+      - name: Render the Photobooth demo
+        env:
+          WC_OUTPUT_DIR: ${{ runner.temp }}/weddingcraft-render
+        run: node video/scripts/render-trial-reels.cjs 04-photobooth
+      - name: Check dimensions, pixel format and full decoding
+        env:
+          WC_OUTPUT_DIR: ${{ runner.temp }}/weddingcraft-render
+        run: |
+          video="$WC_OUTPUT_DIR/04-photobooth.mp4"
+          ffprobe -v error -show_streams -show_format -of json "$video" | node video/scripts/check-cloud-reel.cjs
+          ffmpeg -v error -xerror -nostdin -i "$video" -f null -
+      - uses: actions/upload-artifact@v7
+        with:
+          name: weddingcraft-cloud-reel-smoke
+          path: ${{ runner.temp }}/weddingcraft-render/
+          if-no-files-found: error
+          retention-days: 2
+      - name: Report access verification
+        if: steps.meta.outcome != 'success'
+        run: |
+          echo "::error::The render succeeded, but the approved Meta credential did not pass the read-only account check."
+          exit 1
