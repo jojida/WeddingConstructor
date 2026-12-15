@@ -97,6 +97,8 @@ export default function VadimDaryaTemplate({ data, apiBase, fullPage, slug, edit
           rsvpChildren: dataRef.current.customData?.rsvpChildren,
           rsvpQuestions: dataRef.current.customData?.rsvpQuestions,
           rsvpCustomQ: dataRef.current.customData?.rsvpCustomQ,
+          rsvpCustomQs: dataRef.current.customData?.rsvpCustomQs,
+          rsvpDrinks: dataRef.current.customData?.rsvpDrinks,
           // Выбор блюд и пищевые ограничения у каждого гостя (кладёт сервер, если пара включила)
           wcMenu: dataRef.current.customData?.wcMenu,
           // Напоминание перед свадьбой — галочка в анкете (тоже кладёт сервер)

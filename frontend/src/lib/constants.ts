@@ -642,6 +642,10 @@ export const TEMPLATE_GREETING_KEY: Record<string, string> = {
 export interface ScheduleItem { time: string; title: string; icon: string; desc?: string; }
 export interface DrinkOption  { value: string; label: string; }
 /** Сообщение переписки пары («Клубника»): слева — он (собеседник в шапке чата), справа — она */
+/** Свой вопрос анкеты: свободный ответ или выбор одного / нескольких вариантов */
+export interface RsvpCustomQ { q: string; t: 'text' | 'one' | 'many'; options?: string[]; }
+export const RSVP_CUSTOM_MAX = 5;
+
 export interface ChatMessage  { from: 'him' | 'her'; text: string; }
 
 export type FieldType =
@@ -649,6 +653,7 @@ export type FieldType =
   | 'toggle'                  // галочка: значение true/false, по умолчанию включено (см. defaultOff)
   | 'choice'                  // выбор одного варианта из options (кружки-образцы цвета)
   | 'rsvpQuestions'           // список готовых вопросов анкеты (RSVP_QUESTIONS)
+  | 'customQuestions'         // свои вопросы анкеты: текст, тип ответа, варианты (RsvpCustomQ[])
   | 'chat';                   // переписка пары: сообщения «он / она» (ChatMessage[])
 
 export interface ChoiceOption {
@@ -1162,10 +1167,12 @@ export const RSVP_QUESTIONS: { id: string; label: string; hint: string }[] = [
     анкеты (withRsvpFields). «Пока не знаю» новым сайтам включено в
     templateCustomDefaults, у уже опубликованных анкета не меняется сама. */
 const RSVP_FIELDS: TemplateField[] = [
+  { id: 'rsvpDrinks',    type: 'toggle', label: 'Спрашивать, что гости будут пить', scope: 'custom' },
   { id: 'rsvpMaybe',     type: 'toggle', label: 'Вариант ответа «Пока не знаю»', scope: 'custom', defaultOff: true },
   { id: 'rsvpChildren',  type: 'toggle', label: 'Спрашивать отдельно про детей', scope: 'custom', defaultOff: true },
   { id: 'rsvpQuestions', type: 'rsvpQuestions', label: 'Дополнительные вопросы', scope: 'custom' },
   { id: 'rsvpCustomQ',   type: 'text', label: 'Свой вопрос', hint: 'Например: Нужна ли вам няня на вечер?', scope: 'custom', maxLength: 120 },
+  { id: 'rsvpCustomQs',  type: 'customQuestions', label: 'Ещё свои вопросы', hint: 'До 5 вопросов: свободный ответ или выбор из ваших вариантов', scope: 'custom' },
 ];
 
 /** Поля анкеты — в раздел шаблона со списком напитков / текстом к анкете;

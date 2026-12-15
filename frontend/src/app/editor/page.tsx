@@ -18,7 +18,7 @@ import { withSketchDemoPhotos } from '@/lib/sketch-demo-photos';
 import { withSketchLocation } from '@/lib/sketch-location';
 import { withGameDefaults } from '@/lib/game-defaults';
 import { useAuthStore } from '@/store/auth';
-import { TEMPLATES, ALL_TEMPLATES, templateForNewSite, TEMPLATE_FIELDS, TEMPLATE_DEFAULTS, ICON_SETS, BUILTIN_GALLERY, RSVP_QUESTIONS, PLANS, TemplateField, TemplateSection, ScheduleItem, DrinkOption, ChatMessage, templateCustomDefaults, templateMusic, musicLibraryFor, musicTrackByUrl } from '@/lib/constants';
+import { TEMPLATES, ALL_TEMPLATES, templateForNewSite, TEMPLATE_FIELDS, TEMPLATE_DEFAULTS, ICON_SETS, BUILTIN_GALLERY, RSVP_QUESTIONS, PLANS, TemplateField, TemplateSection, ScheduleItem, DrinkOption, ChatMessage, RsvpCustomQ, RSVP_CUSTOM_MAX, templateCustomDefaults, templateMusic, musicLibraryFor, musicTrackByUrl } from '@/lib/constants';
 import TemplatePreview from '@/components/TemplatePreview';
 import { reachGoal, GOAL } from '@/lib/metrika';
 import { ownPlace, quotePlace } from '@/lib/own-place';
@@ -1357,9 +1357,57 @@ function SchemaFieldRenderer({ field, value, fallback, onChange, apiBase, templa
           <RsvpQuestionsPicker value={Array.isArray(value) ? value : []} onChange={onChange} />
         </Field>
       );
+    case 'customQuestions':
+      return (
+        <Field label={field.label}>
+          <CustomQuestionsEditor value={Array.isArray(value) ? value : []} onChange={onChange} hint={field.hint} />
+        </Field>
+      );
     default:
       return null;
   }
+}
+
+/* Свои вопросы анкеты (до RSVP_CUSTOM_MAX): текст, тип ответа и, у выбора, варианты —
+   по одному в строке. Гость видит их в конце анкеты (общий модуль rsvp-count.js). */
+function CustomQuestionsEditor({ value, onChange, hint }: {
+  value: RsvpCustomQ[]; onChange: (v: RsvpCustomQ[]) => void; hint?: string;
+}) {
+  const items = value;
+  const set = (i: number, patch: Partial<RsvpCustomQ>) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
+  const remove = (i: number) => onChange(items.filter((_, j) => j !== i));
+  const add = () => onChange([...items, { q: '', t: 'text' }]);
+  return (
+    <div style={{ marginBottom: 4 }}>
+      {hint ? <div style={{ fontSize: 13, lineHeight: 1.45, color: '#8a8378', margin: '0 0 10px', fontFamily: 'var(--font-inter)' }}>{hint}</div> : null}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {items.map((it, i) => (
+          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 10, borderRadius: 14, background: '#f6f2ec' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, alignItems: 'center' }}>
+              <input className="input-field" style={{ minHeight: 48, padding: '0 14px' }} maxLength={120} placeholder="Вопрос гостям"
+                value={it.q} onChange={e => set(i, { q: e.target.value })} aria-label={`Вопрос ${i + 1}`} />
+              <button type="button" onClick={() => remove(i)} aria-label="Удалить вопрос" style={{ ...iconBtn(false), color: '#e74c3c' }}><X size={15} strokeWidth={2.2} aria-hidden /></button>
+            </div>
+            <select className="input-field" style={{ minHeight: 48, padding: '0 14px' }} value={it.t} aria-label={`Тип ответа на вопрос ${i + 1}`}
+              onChange={e => set(i, { t: e.target.value as RsvpCustomQ['t'] })}>
+              <option value="text">Гость пишет ответ сам</option>
+              <option value="one">Выбор одного варианта</option>
+              <option value="many">Выбор нескольких вариантов</option>
+            </select>
+            {it.t !== 'text' ? (
+              <textarea className="input-field" rows={3} style={{ padding: '12px 14px', resize: 'vertical' }}
+                placeholder={'Варианты — по одному в строке\nНужно минимум два'}
+                value={(it.options || []).join('\n')} aria-label={`Варианты ответа на вопрос ${i + 1}`}
+                onChange={e => set(i, { options: e.target.value.split('\n').slice(0, 8) })} />
+            ) : null}
+          </div>
+        ))}
+      </div>
+      {items.length < RSVP_CUSTOM_MAX ? (
+        <button type="button" onClick={add} className={styles.addRowBtn}>+ Добавить вопрос</button>
+      ) : null}
+    </div>
+  );
 }
 
 /* Готовые вопросы анкеты: галочка — вопрос появится у гостя. Текст вопросов и
@@ -1406,6 +1454,7 @@ const PREVIEW_TARGETS: Record<string, string[]> = {
   rsvpChildren: ['[data-rsvp-count]', 'form'],
   rsvpQuestions: ['[data-wc-q]', 'form'],
   rsvpCustomQ: ['[data-wc-q="custom"]', '[data-wc-q]', 'form'],
+  rsvpCustomQs: ['[data-wc-q^="cq"]', '[data-wc-q]', 'form'],
 };
 
 function findPreviewTarget(doc: Document, id: string): HTMLElement | null {

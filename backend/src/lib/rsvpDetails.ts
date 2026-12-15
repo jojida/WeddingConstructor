@@ -20,7 +20,7 @@ export function attendanceOf(r: { attendance?: string | null; attending: boolean
   return isAttendance(r.attendance) ? r.attendance : (r.attending ? 'yes' : 'no');
 }
 
-const MAX_ANSWERS = 12;
+const MAX_ANSWERS = 16;
 const ID_RE = /^[a-z0-9_-]{1,40}$/;
 const TYPES: readonly string[] = ['one', 'many', 'text'];
 
