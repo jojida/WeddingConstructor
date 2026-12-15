@@ -759,13 +759,24 @@
   window.addEventListener('message', function (e) {
     if (e.origin !== window.location.origin || e.source !== window.parent) return;
     var msg = e.data;
-    if (msg && msg.type === 'wc:data' && msg.payload) applyData(msg.payload);
+    if (msg && msg.type === 'wc:data' && msg.payload) { applyData(msg.payload); releaseDefaults(); }
   });
+
+  /* Фото дизайна лежат в разметке как data-def, а в src — пустая картинка: иначе гость
+     сначала видел бы (и качал) фото шаблона, а своё — только когда оно докачается.
+     Фото дизайна подставляем, когда пришли данные пары и своего фото в этой рамке нет
+     (или данные не пришли за 3,5 с, или страница открыта без родителя). */
+  function releaseDefaults() {
+    document.querySelectorAll('img[data-edit][data-def]').forEach(function (img) {
+      if (/^data:/.test(img.getAttribute('src') || '')) img.src = img.getAttribute('data-def');
+    });
+  }
 
   function init() {
     document.querySelectorAll('img[data-edit]').forEach(function (img) {
-      img.setAttribute('data-def', img.getAttribute('src') || '');
+      if (!img.hasAttribute('data-def')) img.setAttribute('data-def', img.getAttribute('src') || '');
     });
+    if (window.parent === window) releaseDefaults(); else setTimeout(releaseDefaults, 3500);
     rebuildSuits(DEFAULT_MEN);
     initLooks();
     initReveal();
