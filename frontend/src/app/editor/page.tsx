@@ -1527,11 +1527,23 @@ function AudioPicker({ value, onChange, apiBase, templateId, uploadAudio, hint }
   const ownName = own ? decodeURIComponent(own.split('/').pop() || 'мелодия') : '';
 
   useEffect(() => () => { audioRef.current?.pause(); }, []);
+  // Музыка сайта в превью пошла (кнопка в углу или выбор мелодии) — прослушивание замолкает
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin === window.location.origin && e.data?.type === 'wc:music' && e.data.playing) audioRef.current?.pause();
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
 
   const toggle = (url: string) => {
     const a = audioRef.current;
     if (!a) return;
     if (playing === url) { a.pause(); return; }
+    // Музыка сайта в превью (оно в iframe того же сайта) — на паузу: две мелодии вместе не играют
+    document.querySelectorAll('iframe').forEach(f => {
+      try { (f.contentWindow as (Window & { WCMusic?: { pause: () => void } }) | null)?.WCMusic?.pause(); } catch { /* чужой iframe */ }
+    });
     a.src = resolve(url);
     a.play().then(() => setPlaying(url)).catch(() => setPlaying(''));
   };
