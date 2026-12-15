@@ -105,15 +105,18 @@ router.put('/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: 'Приглашение не найдено' });
     }
 
-    // Опубликованный сайт тоже правится: опечатку в имени или перенос времени
-    // пара должна исправить сама, а не через поддержку. Изменения видны гостям
-    // сразу — редактор об этом предупреждает.
+    // Опубликованный сайт правится, кроме имён: так одно приглашение не достанется
+    // другой паре. Опечатку в имени исправляет поддержка. Изменения видны гостям сразу.
+    const namesLocked = isPaid(invite.status);
 
     const {
-      groomName, brideName, weddingDate, weddingTime, venue, venueAddress,
+      groomName: bodyGroom, brideName: bodyBride, weddingDate, weddingTime, venue, venueAddress,
       mapLink, story, inviteText, dressCode, dressCodeColors, dressCodePhoto, schedule, coverPhoto, coverVideo, galleryPhotos, colorScheme,
       musicUrl, templateId, title, enabledSections, customData,
     } = req.body;
+
+    const groomName = namesLocked ? undefined : bodyGroom;
+    const brideName = namesLocked ? undefined : bodyBride;
 
     // Slug стабилен: задаётся один раз при создании, далее меняется только
     // вручную через PATCH /:id/slug. Обновление данных адрес сайта НЕ меняет.

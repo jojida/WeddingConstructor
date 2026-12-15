@@ -31,7 +31,7 @@ export interface SetupData {
 
 type SetupKey = 'groomName' | 'brideName' | 'weddingDate' | 'weddingTime';
 
-export default function SetupStep({ templateId, initialData, previewBase, apiBase, device, onDevice, onComplete, onClose }: {
+export default function SetupStep({ templateId, initialData, previewBase, apiBase, device, onDevice, onComplete, onClose, lockNames }: {
   templateId: string;
   initialData?: Partial<SetupData>;
   /** Приглашение слева: пример шаблона (lib/demo-invite.ts) или уже начатое — если анкету открыли из редактора */
@@ -44,6 +44,8 @@ export default function SetupStep({ templateId, initialData, previewBase, apiBas
   onComplete: (d: SetupData) => void;
   /** Анкету открыли из редактора («Имена и дата»): крестик возвращает туда. Без него — к шаблонам */
   onClose?: () => void;
+  /** Сайт опубликован: имена не меняются (одно приглашение — одна пара), остальное можно */
+  lockNames?: boolean;
 }) {
   const template = ALL_TEMPLATES.find(t => t.id === templateId) || TEMPLATES[0];
   // Имена, вписанные в каталоге шаблонов (lib/preview-names.ts), — сразу в анкету:
@@ -73,13 +75,13 @@ export default function SetupStep({ templateId, initialData, previewBase, apiBas
     // Обязательны имена, дата и время. Место и адрес можно указать позже:
     // они входят в «Премиум» и «Максимум», а в бесплатном тарифе скрыты.
     const next: Partial<Record<SetupKey, string>> = {};
-    if (!groomName.trim()) next.groomName = 'Введите имя жениха';
-    if (!brideName.trim()) next.brideName = 'Введите имя невесты';
+    if (!lockNames && !groomName.trim()) next.groomName = 'Введите имя жениха';
+    if (!lockNames && !brideName.trim()) next.brideName = 'Введите имя невесты';
     // Дата должна быть корректной: не в прошлом и не слишком далеко.
     // Сравнение ISO-строк (YYYY-MM-DD) хронологично и не зависит от таймзоны.
     if (!weddingDate) next.weddingDate = 'Укажите дату свадьбы';
     else if (Number.isNaN(new Date(weddingDate + 'T00:00:00').getTime())) next.weddingDate = 'Неверная дата свадьбы';
-    else if (weddingDate < todayStr) next.weddingDate = 'Дата свадьбы не может быть в прошлом';
+    else if (weddingDate < todayStr && !(lockNames && weddingDate === initialData?.weddingDate)) next.weddingDate = 'Дата свадьбы не может быть в прошлом';
     else if (weddingDate > maxDateStr) next.weddingDate = 'Дата слишком далеко — проверьте год';
     if (!weddingTime) next.weddingTime = 'Укажите время начала';
 
@@ -88,8 +90,8 @@ export default function SetupStep({ templateId, initialData, previewBase, apiBas
     if (firstInvalid) { document.getElementById(`setup-${firstInvalid}`)?.focus(); return; }
 
     onComplete({
-      groomName: groomName.trim(),
-      brideName: brideName.trim(),
+      groomName: lockNames ? initialData?.groomName || '' : groomName.trim(),
+      brideName: lockNames ? initialData?.brideName || '' : brideName.trim(),
       weddingDate,
       weddingTime,
       venue: venue.trim(),
@@ -176,20 +178,22 @@ export default function SetupStep({ templateId, initialData, previewBase, apiBas
           <p className={styles.eyebrow}>Шаблон: {template.name}</p>
           <h1 id="setup-title" className={styles.title}>Расскажите о вашей свадьбе</h1>
           <p className={styles.lead}>
-            Имена и дата сразу появятся в приглашении. Всё можно изменить потом.
+            {lockNames
+              ? 'Имена после публикации не меняются. Если в них опечатка, напишите нам на support@weddingcraft.ru. Дату, время и место менять можно.'
+              : 'Имена и дата сразу появятся в приглашении. До публикации можно менять всё, после — всё, кроме имён пары.'}
           </p>
 
           <div className={styles.fields}>
             {/* Плейсхолдеры с «Например» — голые «Вадим»/«Дарья» принимали за уже введённые имена */}
             <div className={styles.pair}>
               <SetupField label="Имя жениха" htmlFor="setup-groomName" required error={errors.groomName}>
-                <input id="setup-groomName" className="input-field" placeholder="Например, Вадим" value={groomName} maxLength={24}
+                <input id="setup-groomName" className="input-field" placeholder="Например, Вадим" value={groomName} maxLength={24} disabled={lockNames}
                   aria-invalid={!!errors.groomName} style={errors.groomName ? SETUP_INVALID : undefined}
                   onChange={e => { setGroomName(e.target.value); clearError('groomName'); }}
-                  onKeyDown={e => e.key === 'Enter' && handleSubmit()} autoFocus={!small} />
+                  onKeyDown={e => e.key === 'Enter' && handleSubmit()} autoFocus={!small && !lockNames} />
               </SetupField>
               <SetupField label="Имя невесты" htmlFor="setup-brideName" required error={errors.brideName}>
-                <input id="setup-brideName" className="input-field" placeholder="Например, Дарья" value={brideName} maxLength={24}
+                <input id="setup-brideName" className="input-field" placeholder="Например, Дарья" value={brideName} maxLength={24} disabled={lockNames}
                   aria-invalid={!!errors.brideName} style={errors.brideName ? SETUP_INVALID : undefined}
                   onChange={e => { setBrideName(e.target.value); clearError('brideName'); }}
                   onKeyDown={e => e.key === 'Enter' && handleSubmit()} />
@@ -233,7 +237,7 @@ export default function SetupStep({ templateId, initialData, previewBase, apiBas
       {small && !panelInView && !full && (
         <button type="button" className={styles.toForm}
           onClick={() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-          Ввести имена и дату <ArrowDown size={16} aria-hidden />
+          {lockNames ? 'Изменить дату и место' : 'Ввести имена и дату'} <ArrowDown size={16} aria-hidden />
         </button>
       )}
     </div>

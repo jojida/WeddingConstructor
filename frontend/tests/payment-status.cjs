@@ -23,6 +23,7 @@ function harness(query, response, shared = { storage: new Map(), goals: [] }) {
         useEffect(callback) { effects.push(callback); },
       };
       if (name === 'react/jsx-runtime') return { jsx: () => null, jsxs: () => null };
+      if (name === 'lucide-react') return { Check: () => null };
       if (name === 'next/navigation') return { useSearchParams: () => new URLSearchParams(query) };
       if (name === 'next/link' || name.endsWith('.css')) return { default: () => null, __esModule: true };
       if (name === 'react-hot-toast') return { default: { error() {} }, __esModule: true };

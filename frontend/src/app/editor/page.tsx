@@ -803,6 +803,7 @@ function EditorContent() {
     return (
       <SetupStep templateId={data.templateId} initialData={data} previewBase={setupPreviewBase} apiBase={apiBase}
         device={device} onDevice={setDevice}
+        lockNames={isPublished}
         onComplete={handleSetupComplete} onClose={setupFromEditor ? () => goStep('editor') : undefined} />
     );
   }
@@ -848,8 +849,8 @@ function EditorContent() {
           </div>
           <div className={styles.topBarRight}>
             <button className={styles.topBarBtnOutline} onClick={openSetup}>
-              <span className={styles.phoneHidden}>Имена и дата</span>
-              <span className={styles.phoneOnly}>Имена</span>
+              <span className={styles.phoneHidden}>{isPublished ? 'Дата и место' : 'Имена и дата'}</span>
+              <span className={styles.phoneOnly}>{isPublished ? 'Дата' : 'Имена'}</span>
             </button>
             {canAutosave && autoSaveState !== 'idle' && (
               <span className={`${styles.autoSaveNote} ${autoSaveState === 'error' ? styles.autoSaveError : ''} ${styles.phoneHidden}`} aria-live="polite">
@@ -878,7 +879,7 @@ function EditorContent() {
 
         {isPublished && (
           <div style={{ background: '#f6efe2', borderBottom: '1px solid #e3d5b8', color: '#6b5b35', padding: '10px 20px', textAlign: 'center', fontSize: 14 }}>
-            Сайт опубликован — правьте что угодно, гости увидят изменения сразу после сохранения.
+            Сайт опубликован — правьте что угодно, кроме имён: гости увидят изменения сразу после сохранения.
             Ссылка для гостей и ответы — в{' '}
             <Link href="/dashboard" style={{ textDecoration: 'underline', color: 'inherit' }}>личном кабинете</Link>.
           </div>
@@ -1001,8 +1002,8 @@ function EditorContent() {
                         <div className={styles.sectionBody}>
                           {shownSection.fields.length === 0 && (shownSection.required
                             ? <>
-                                <p className={styles.sectionsHint}>Здесь ваши имена и дата свадьбы — их задают на первом шаге.</p>
-                                <button type="button" className={styles.sectionSetup} onClick={openSetup}>Изменить имена и дату</button>
+                                <p className={styles.sectionsHint}>{isPublished ? 'Здесь дата и место свадьбы. Имена после публикации не меняются.' : 'Здесь ваши имена и дата свадьбы — их задают на первом шаге.'}</p>
+                                <button type="button" className={styles.sectionSetup} onClick={openSetup}>{isPublished ? 'Изменить дату и место' : 'Изменить имена и дату'}</button>
                               </>
                             : <p className={styles.sectionsHint}>Настраивать здесь нечего — блок можно убрать и вернуть переключателем.</p>)}
                           {/* Поле с условием (showIf) — только когда оно к месту: цвет печати — у конвертов */}
