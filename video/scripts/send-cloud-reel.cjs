@@ -52,6 +52,7 @@ async function writeReport(plan, audio, post, folder) {
   const note = `Опубликован ${date} мск, @weddingcraft.invite.\n\n${plan.template}. Музыка «${audio.title}»${artist}. [Открыть Reels](${href}).\n\nФайл и библиотечная дорожка проверены до отправки. ${sound}\n`;
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, note);
   console.log(`Публикация подтверждена: ${href}`);
+  console.log(JSON.stringify({ kind: 'weddingcraft-published', reel: plan.template, link: href, publishedAt: post.timestamp, track: audio.title, artist: audio.artist, audioVerified: audible }));
 }
 
 async function main() {
