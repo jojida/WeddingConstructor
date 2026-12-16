@@ -139,6 +139,11 @@ function ManageInviteSession() {
           </div>
         </div>
 
+        <div style={{ margin: '4px 0 12px' }}>
+          <Link href={`/editor?id=${invite.id}`} className="btn-outline" style={{ textDecoration: 'none', padding: '8px 18px', fontSize: 14 }}>✎ Редактировать сайт</Link>
+          <span style={{ fontSize: 12.5, color: '#7d766c', marginLeft: 12 }}>После публикации можно менять всё, кроме имён пары. Гости увидят правки после сохранения.</span>
+        </div>
+
         <SiteAddressCard invite={invite} origin={origin} onSaved={loadInvite} />
 
         {/* Tabs */}

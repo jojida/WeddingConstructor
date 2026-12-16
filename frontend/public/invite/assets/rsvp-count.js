@@ -3,7 +3,9 @@
    включает в редакторе (customData, см. RSVP_FIELDS в constants.ts):
      rsvpMaybe: true      — третий вариант ответа «Пока не знаю»;
      rsvpChildren: true   — отдельно взрослые и дети;
-     rsvpQuestions: [id]  — готовые вопросы (QUESTIONS ниже), rsvpCustomQ — свой.
+     rsvpQuestions: [id]  — готовые вопросы (QUESTIONS ниже), rsvpCustomQ — свой;
+     rsvpCustomQs: [{ q, t: 'text'|'one'|'many', options }] — ещё до 5 своих вопросов;
+     rsvpDrinks: false    — не спрашивать про напитки (вопрос прячется целиком).
    Из кабинета пары (сервер кладёт в данные страницы): wcMenu — блюда у каждого гостя,
    wcRemind — галочка «Напомнить о свадьбе» с телефоном и Telegram.
    Настройки модуль берёт сам из postMessage('wc:data'), как и шаблон, —
@@ -58,7 +60,7 @@
   // menu — выбор блюда и пищевые ограничения у каждого гостя (кабинет «Меню»): сервер кладёт
   // в данные страницы wcMenu = { askMenu, askDiet, options: [{ id, label, note }] }
   // remind — напоминание перед свадьбой (кабинет «Напоминания»): wcRemind = { days, sms, tg }
-  var CFG = { maybe: false, children: false, questions: [], customQ: '', menu: null, remind: null };
+  var CFG = { maybe: false, children: false, questions: [], customQ: '', customQs: [], drinks: true, menu: null, remind: null };
 
   // Обычные классы в начале <head>: сильнее сброса шаблона, слабее его правил
   var CSS =
@@ -312,11 +314,47 @@
       list.push({ id: id, meta: QUESTIONS[id] });
     });
     if (CFG.customQ) list.push({ id: 'custom', meta: { q: CFG.customQ, t: 'text', placeholder: 'Ваш ответ' } });
+    CFG.customQs.forEach(function (c, i) {
+      list.push({ id: 'cq' + (i + 1), meta: { q: c.q, t: c.t, options: c.options, placeholder: 'Ваш ответ' } });
+    });
     return list;
   }
 
+  // Свои вопросы пары: до 5, текст до 120 знаков; у выбора — 2–8 вариантов без запятых
+  // (мультивыбор уходит одной строкой через «, »), иначе вопрос остаётся со свободным ответом
+  function cleanCustomQs(raw) {
+    if (!Array.isArray(raw)) return [];
+    var out = [];
+    raw.slice(0, 5).forEach(function (c) {
+      var q = c && typeof c.q === 'string' ? c.q.trim().slice(0, 120) : '';
+      if (!q) return;
+      var t = c.t === 'one' || c.t === 'many' ? c.t : 'text';
+      var options = [];
+      if (t !== 'text' && Array.isArray(c.options)) {
+        c.options.slice(0, 8).forEach(function (o) {
+          o = typeof o === 'string' ? o.replace(/,/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+          if (o && options.indexOf(o) < 0) options.push(o);
+        });
+      }
+      if (t !== 'text' && options.length < 2) t = 'text';
+      out.push({ q: q, t: t, options: options });
+    });
+    return out;
+  }
+
+  // «Спрашивать про напитки» выключено — вопрос прячется целиком (с подписью), поля не уходят в ответ
+  function applyDrinks(form) {
+    form.querySelectorAll('[data-edit="drinks"]').forEach(function (el) {
+      var group = el.closest('fieldset') || el;
+      var cap = group === el && el.tagName !== 'FIELDSET' ? el.previousElementSibling : null;
+      if (cap && !/^(P|LEGEND|H[1-6]|LABEL)$/.test(cap.tagName)) cap = null;
+      [group, cap].forEach(function (n) { if (n) n.classList.toggle('wc-off', !CFG.drinks); });
+      el.querySelectorAll('input').forEach(function (i) { i.disabled = !CFG.drinks; });
+    });
+  }
+
   function buildQuestions(form) {
-    var sig = JSON.stringify([CFG.questions, CFG.customQ, !!(CFG.menu && CFG.menu.askMenu), !!(CFG.menu && CFG.menu.askDiet)]);
+    var sig = JSON.stringify([CFG.questions, CFG.customQ, CFG.customQs, !!(CFG.menu && CFG.menu.askMenu), !!(CFG.menu && CFG.menu.askDiet)]);
     if (form.__wcqSig === sig) return;
     form.__wcqSig = sig;
     var old = form.querySelector('[data-wc-questions]');
@@ -670,6 +708,7 @@
   function apply(form) {
     applyMaybe(form);
     applyChildren(form);
+    applyDrinks(form);
     buildQuestions(form);
     buildPeople(form);
     buildRemind(form);
@@ -713,6 +752,8 @@
         : [];
     }
     if ('rsvpCustomQ' in d) CFG.customQ = typeof d.rsvpCustomQ === 'string' ? d.rsvpCustomQ.trim().slice(0, 200) : '';
+    if ('rsvpCustomQs' in d) CFG.customQs = cleanCustomQs(d.rsvpCustomQs);
+    if ('rsvpDrinks' in d) CFG.drinks = d.rsvpDrinks !== false;
     if ('wcMenu' in d) CFG.menu = normalizeMenu(d.wcMenu);
     if ('wcRemind' in d) CFG.remind = normalizeRemind(d.wcRemind);
     forms().forEach(function (f) { if (f.__wcCount) apply(f); });

@@ -18,7 +18,7 @@ import { withSketchDemoPhotos } from '@/lib/sketch-demo-photos';
 import { withSketchLocation } from '@/lib/sketch-location';
 import { withGameDefaults } from '@/lib/game-defaults';
 import { useAuthStore } from '@/store/auth';
-import { TEMPLATES, ALL_TEMPLATES, templateForNewSite, TEMPLATE_FIELDS, TEMPLATE_DEFAULTS, ICON_SETS, BUILTIN_GALLERY, RSVP_QUESTIONS, PLANS, TemplateField, TemplateSection, ScheduleItem, DrinkOption, ChatMessage, templateCustomDefaults, templateMusic, musicLibraryFor, musicTrackByUrl } from '@/lib/constants';
+import { TEMPLATES, ALL_TEMPLATES, templateForNewSite, TEMPLATE_FIELDS, TEMPLATE_DEFAULTS, ICON_SETS, BUILTIN_GALLERY, RSVP_QUESTIONS, PLANS, TemplateField, TemplateSection, ScheduleItem, DrinkOption, ChatMessage, RsvpCustomQ, RSVP_CUSTOM_MAX, templateCustomDefaults, templateMusic, musicLibraryFor, musicTrackByUrl } from '@/lib/constants';
 import TemplatePreview from '@/components/TemplatePreview';
 import { reachGoal, GOAL } from '@/lib/metrika';
 import { ownPlace, quotePlace } from '@/lib/own-place';
@@ -803,6 +803,7 @@ function EditorContent() {
     return (
       <SetupStep templateId={data.templateId} initialData={data} previewBase={setupPreviewBase} apiBase={apiBase}
         device={device} onDevice={setDevice}
+        lockNames={isPublished}
         onComplete={handleSetupComplete} onClose={setupFromEditor ? () => goStep('editor') : undefined} />
     );
   }
@@ -848,8 +849,8 @@ function EditorContent() {
           </div>
           <div className={styles.topBarRight}>
             <button className={styles.topBarBtnOutline} onClick={openSetup}>
-              <span className={styles.phoneHidden}>Имена и дата</span>
-              <span className={styles.phoneOnly}>Имена</span>
+              <span className={styles.phoneHidden}>{isPublished ? 'Дата и место' : 'Имена и дата'}</span>
+              <span className={styles.phoneOnly}>{isPublished ? 'Дата' : 'Имена'}</span>
             </button>
             {canAutosave && autoSaveState !== 'idle' && (
               <span className={`${styles.autoSaveNote} ${autoSaveState === 'error' ? styles.autoSaveError : ''} ${styles.phoneHidden}`} aria-live="polite">
@@ -878,7 +879,7 @@ function EditorContent() {
 
         {isPublished && (
           <div style={{ background: '#f6efe2', borderBottom: '1px solid #e3d5b8', color: '#6b5b35', padding: '10px 20px', textAlign: 'center', fontSize: 14 }}>
-            Сайт опубликован — правьте что угодно, гости увидят изменения сразу после сохранения.
+            Сайт опубликован — правьте что угодно, кроме имён: гости увидят изменения сразу после сохранения.
             Ссылка для гостей и ответы — в{' '}
             <Link href="/dashboard" style={{ textDecoration: 'underline', color: 'inherit' }}>личном кабинете</Link>.
           </div>
@@ -1001,8 +1002,8 @@ function EditorContent() {
                         <div className={styles.sectionBody}>
                           {shownSection.fields.length === 0 && (shownSection.required
                             ? <>
-                                <p className={styles.sectionsHint}>Здесь ваши имена и дата свадьбы — их задают на первом шаге.</p>
-                                <button type="button" className={styles.sectionSetup} onClick={openSetup}>Изменить имена и дату</button>
+                                <p className={styles.sectionsHint}>{isPublished ? 'Здесь дата и место свадьбы. Имена после публикации не меняются.' : 'Здесь ваши имена и дата свадьбы — их задают на первом шаге.'}</p>
+                                <button type="button" className={styles.sectionSetup} onClick={openSetup}>{isPublished ? 'Изменить дату и место' : 'Изменить имена и дату'}</button>
                               </>
                             : <p className={styles.sectionsHint}>Настраивать здесь нечего — блок можно убрать и вернуть переключателем.</p>)}
                           {/* Поле с условием (showIf) — только когда оно к месту: цвет печати — у конвертов */}
@@ -1357,9 +1358,57 @@ function SchemaFieldRenderer({ field, value, fallback, onChange, apiBase, templa
           <RsvpQuestionsPicker value={Array.isArray(value) ? value : []} onChange={onChange} />
         </Field>
       );
+    case 'customQuestions':
+      return (
+        <Field label={field.label}>
+          <CustomQuestionsEditor value={Array.isArray(value) ? value : []} onChange={onChange} hint={field.hint} />
+        </Field>
+      );
     default:
       return null;
   }
+}
+
+/* Свои вопросы анкеты (до RSVP_CUSTOM_MAX): текст, тип ответа и, у выбора, варианты —
+   по одному в строке. Гость видит их в конце анкеты (общий модуль rsvp-count.js). */
+function CustomQuestionsEditor({ value, onChange, hint }: {
+  value: RsvpCustomQ[]; onChange: (v: RsvpCustomQ[]) => void; hint?: string;
+}) {
+  const items = value;
+  const set = (i: number, patch: Partial<RsvpCustomQ>) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
+  const remove = (i: number) => onChange(items.filter((_, j) => j !== i));
+  const add = () => onChange([...items, { q: '', t: 'text' }]);
+  return (
+    <div style={{ marginBottom: 4 }}>
+      {hint ? <div style={{ fontSize: 13, lineHeight: 1.45, color: '#8a8378', margin: '0 0 10px', fontFamily: 'var(--font-inter)' }}>{hint}</div> : null}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {items.map((it, i) => (
+          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 10, borderRadius: 14, background: '#f6f2ec' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, alignItems: 'center' }}>
+              <input className="input-field" style={{ minHeight: 48, padding: '0 14px' }} maxLength={120} placeholder="Вопрос гостям"
+                value={it.q} onChange={e => set(i, { q: e.target.value })} aria-label={`Вопрос ${i + 1}`} />
+              <button type="button" onClick={() => remove(i)} aria-label="Удалить вопрос" style={{ ...iconBtn(false), color: '#e74c3c' }}><X size={15} strokeWidth={2.2} aria-hidden /></button>
+            </div>
+            <select className="input-field" style={{ minHeight: 48, padding: '0 14px' }} value={it.t} aria-label={`Тип ответа на вопрос ${i + 1}`}
+              onChange={e => set(i, { t: e.target.value as RsvpCustomQ['t'] })}>
+              <option value="text">Гость пишет ответ сам</option>
+              <option value="one">Выбор одного варианта</option>
+              <option value="many">Выбор нескольких вариантов</option>
+            </select>
+            {it.t !== 'text' ? (
+              <textarea className="input-field" rows={3} style={{ padding: '12px 14px', resize: 'vertical' }}
+                placeholder={'Варианты — по одному в строке\nНужно минимум два'}
+                value={(it.options || []).join('\n')} aria-label={`Варианты ответа на вопрос ${i + 1}`}
+                onChange={e => set(i, { options: e.target.value.split('\n').slice(0, 8) })} />
+            ) : null}
+          </div>
+        ))}
+      </div>
+      {items.length < RSVP_CUSTOM_MAX ? (
+        <button type="button" onClick={add} className={styles.addRowBtn}>+ Добавить вопрос</button>
+      ) : null}
+    </div>
+  );
 }
 
 /* Готовые вопросы анкеты: галочка — вопрос появится у гостя. Текст вопросов и
@@ -1406,6 +1455,7 @@ const PREVIEW_TARGETS: Record<string, string[]> = {
   rsvpChildren: ['[data-rsvp-count]', 'form'],
   rsvpQuestions: ['[data-wc-q]', 'form'],
   rsvpCustomQ: ['[data-wc-q="custom"]', '[data-wc-q]', 'form'],
+  rsvpCustomQs: ['[data-wc-q^="cq"]', '[data-wc-q]', 'form'],
 };
 
 function findPreviewTarget(doc: Document, id: string): HTMLElement | null {
@@ -1478,11 +1528,23 @@ function AudioPicker({ value, onChange, apiBase, templateId, uploadAudio, hint }
   const ownName = own ? decodeURIComponent(own.split('/').pop() || 'мелодия') : '';
 
   useEffect(() => () => { audioRef.current?.pause(); }, []);
+  // Музыка сайта в превью пошла (кнопка в углу или выбор мелодии) — прослушивание замолкает
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin === window.location.origin && e.data?.type === 'wc:music' && e.data.playing) audioRef.current?.pause();
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
 
   const toggle = (url: string) => {
     const a = audioRef.current;
     if (!a) return;
     if (playing === url) { a.pause(); return; }
+    // Музыка сайта в превью (оно в iframe того же сайта) — на паузу: две мелодии вместе не играют
+    document.querySelectorAll('iframe').forEach(f => {
+      try { (f.contentWindow as (Window & { WCMusic?: { pause: () => void } }) | null)?.WCMusic?.pause(); } catch { /* чужой iframe */ }
+    });
     a.src = resolve(url);
     a.play().then(() => setPlaying(url)).catch(() => setPlaying(''));
   };

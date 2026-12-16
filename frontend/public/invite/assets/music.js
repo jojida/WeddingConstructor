@@ -116,7 +116,11 @@
     audio.preload = 'none';
     audio.setAttribute('playsinline', '');
     document.body.appendChild(audio);
-    audio.addEventListener('play',  function () { playing = true;  render(); if (btn) btn.classList.remove('mc-hint'); });
+    audio.addEventListener('play',  function () {
+      playing = true; render(); if (btn) btn.classList.remove('mc-hint');
+      // Редактор: музыка сайта пошла — его прослушивание мелодий замолкает (не играть вместе)
+      try { if (window.parent !== window) window.parent.postMessage({ type: 'wc:music', playing: true }, window.location.origin); } catch (e) {}
+    });
     audio.addEventListener('pause', function () { playing = false; render(); });
 
     btn = document.createElement('button');
@@ -182,5 +186,5 @@
     if (!enabled && audio) audio.pause();
     if (btn) btn.style.display = enabled ? 'flex' : 'none';
   }
-  window.WCMusic = { set: set, setEnabled: setEnabled };
+  window.WCMusic = { set: set, setEnabled: setEnabled, pause: function () { if (audio) audio.pause(); } };
 })();

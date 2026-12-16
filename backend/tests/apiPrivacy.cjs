@@ -105,9 +105,63 @@ test('API ownership, public privacy, persistent OTP, domain ownership and Telegr
     const saved = await call('/api/invites/' + invite.id, 'PUT', { customData: { apiBase: 'https://bad.test', guestName: 'Fake', wcMenu: { askDiet: true }, plan: 'maximum', caption: 'Updated' } });
     assert.equal(saved.status, 200);
     assert.deepEqual(JSON.parse((await prisma.invitation.findUnique({ where: { id: invite.id } })).customData), { caption: 'Updated' });
+    // Опубликованный сайт правится, но имена не меняются (одно приглашение — одна пара)
+    const before = await prisma.invitation.findUnique({ where: { id: invite.id } });
+    assert.equal((await call('/api/invites/' + invite.id, 'PUT', { groomName: 'Другой', brideName: 'Другая', venue: 'Новое место' })).status, 200);
+    const after = await prisma.invitation.findUnique({ where: { id: invite.id } });
+    assert.equal(after.venue, 'Новое место');
+    assert.deepEqual([after.groomName, after.brideName], [before.groomName, before.brideName]);
     const cards = (await call('/api/invites')).json;
     assert.equal(cards.length, 1);
     for (const key of ['customData', 'paymentId', 'telegramConnectToken', 'notifyEmail']) assert.equal(key in cards[0], false, key);
+  });
+
+  await t.test('existing published sites on every plan allow content edits while preserving names, links and guests', async () => {
+    for (const plan of ['free', 'premium', 'maximum', 'basic', 'lite', 'standard', 'pro']) {
+      for (const status of ['paid', 'published']) {
+        const label = `${plan}-${status}`;
+        const site = await prisma.invitation.create({ data: {
+          userId: owner.id, slug: `editable-${label}`, templateId: 'calla', plan, status,
+          groomName: 'Иван', brideName: 'Анна', paymentId: `payment-${label}`,
+          paidAt: new Date('2025-01-01'),
+        } });
+        const existingGuest = await prisma.guest.create({ data: { invitationId: site.id, names: 'Гость', token: `guest-${label}` } });
+        const answer = await prisma.guestResponse.create({ data: { invitationId: site.id, guestName: 'Гость', attending: true } });
+        const content = {
+          weddingDate: '2027-06-12', weddingTime: '16:00', venue: 'Новое место', venueAddress: 'Новый адрес',
+          mapLink: 'https://maps.example.test/new', story: 'Наша история', inviteText: 'Приглашаем!',
+          dressCode: 'Вечерний', dressCodePhoto: '/uploads/dress.jpg', dressCodeColors: ['#ffffff'],
+          schedule: [{ time: '16:00', title: 'Встреча' }], coverPhoto: '/uploads/cover.jpg',
+          coverVideo: '/uploads/cover.mp4', galleryPhotos: ['/uploads/gallery.jpg'],
+          colorScheme: 'rose', musicUrl: '/uploads/song.mp3', templateId: 'sketch', title: 'Наш сайт',
+          enabledSections: { gallery: false }, customData: { greeting: 'Дорогие гости!' },
+        };
+        const changed = await call('/api/invites/' + site.id, 'PUT', {
+          ...content, groomName: 'Другой', brideName: 'Другая', slug: 'replace-link', status: 'draft', plan: 'free',
+        });
+        assert.equal(changed.status, 200, label);
+        const stored = await prisma.invitation.findUnique({ where: { id: site.id } });
+        for (const [key, value] of Object.entries(content)) {
+          assert.deepEqual(typeof value === 'object' ? JSON.parse(stored[key]) : stored[key], value, `${label}: ${key}`);
+        }
+        for (const key of ['groomName', 'brideName', 'slug', 'status', 'plan', 'paymentId', 'paidAt']) {
+          assert.deepEqual(stored[key], site[key], `${label}: ${key} is preserved`);
+        }
+        assert.deepEqual(await prisma.guest.findUnique({ where: { id: existingGuest.id } }), existingGuest);
+        assert.deepEqual(await prisma.guestResponse.findUnique({ where: { id: answer.id } }), answer);
+        const publicSite = await call('/api/invites/by-slug/' + site.slug, 'GET', undefined, null);
+        assert.equal(publicSite.status, 200, label);
+        assert.equal(publicSite.json.story, content.story);
+        assert.equal(publicSite.json.groomName, site.groomName);
+        assert.equal(publicSite.json.brideName, site.brideName);
+        assert.equal((await call('/api/invites/' + site.id, 'PUT', { story: 'Чужая правка' }, otherToken)).status, 404);
+      }
+    }
+    const draft = await prisma.invitation.create({ data: { userId: owner.id, slug: 'editable-draft', templateId: 'calla' } });
+    const renamed = await call('/api/invites/' + draft.id, 'PUT', { groomName: 'Пётр', brideName: 'Мария' });
+    assert.equal(renamed.status, 200);
+    assert.equal(renamed.json.groomName, 'Пётр');
+    assert.equal(renamed.json.brideName, 'Мария');
   });
 
   await t.test('every owner operation rejects a stranger and malformed bodies fail cleanly', async () => {

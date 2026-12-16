@@ -203,9 +203,14 @@ function DashboardSession() {
                           </Link>
                         </>
                       ) : (
-                        <Link href={`/dashboard/${invite.id}`} className="btn-primary">
-                          Управление
-                        </Link>
+                        <>
+                          <Link href={`/editor?id=${invite.id}`} className="btn-outline">
+                            Редактировать
+                          </Link>
+                          <Link href={`/dashboard/${invite.id}`} className="btn-primary">
+                            Управление
+                          </Link>
+                        </>
                       )}
                       <button
                         className={styles.deleteBtn}
