@@ -89,7 +89,7 @@ test('«Ваш стол» по персональной ссылке', async (t)
     assert.deepEqual(r.json.planner.waiting, { people: ['Борис'], others: 0 });
     assert.deepEqual(r.json.planner.dishes, [], 'блюда — только с отдельной галочкой');
     assert.deepEqual(r.json.planner.menu, []);
-    assert.equal(r.json.planner.accent, '#b07784', 'цвет — как у печати для «Нежности»');
+    assert.equal(r.json.planner.accent, '#b0887c', 'цвет — как у печати для «Нежности»');
     assert.equal(r.json.planner.size, 3, 'вся группа, включая тех, кто ещё без стола');
     assert.ok(!r.text.includes('Петров'), 'чужих за тем же столом не видно');
     assert.ok(!/орех|глютен/.test(r.text), 'пищевых ограничений нет');

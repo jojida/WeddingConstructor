@@ -9,7 +9,7 @@ import { errName } from '../lib/planner/util';
 import { isPaid, hasRsvp, rsvpVisibleLimit } from '../lib/plans';
 import { inviteDrinkLabels } from '../lib/drinks';
 import { rateLimit } from '../middleware/rateLimit';
-import { Attendance, attendanceOf, cleanAnswers, isAttendance, parseAnswers, summarizeAnswers } from '../lib/rsvpDetails';
+import { Attendance, appendAnswer, attendanceOf, cleanAnswers, isAttendance, parseAnswers, summarizeAnswers } from '../lib/rsvpDetails';
 import { record } from '../lib/inviteValidation';
 import { formatPhone, parseRemind, saveReminder } from '../lib/reminders';
 
@@ -60,8 +60,8 @@ router.post('/:slug', rateLimit(30, 10 * 60_000), async (req: Request, res: Resp
       : status !== 'no' && Number.isInteger(childrenCount) ? Math.min(childrenCount as number, people - 1) : 0;
     // Кто и что выбрал — ещё и строкой ответа: видно во вкладке «Ответы» и в уведомлении
     // (без пищевых ограничений), и сохранится, даже если список людей обновить не выйдет.
-    const finalAnswers = listed && menu && cleanedAnswers.length < 12
-      ? [...cleanedAnswers.filter((a) => a.id !== 'people'), peopleAnswer(listed, menu)]
+    const finalAnswers = listed && menu
+      ? appendAnswer(cleanedAnswers, peopleAnswer(listed, menu))
       : cleanedAnswers;
 
     // Персональная ссылка (продвинутый тариф): связываем ответ с гостем.
