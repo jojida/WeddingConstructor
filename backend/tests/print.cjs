@@ -10,6 +10,9 @@ const tmp = fs.mkdtempSync(path.join(root, '.test-tmp/print-'));
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'isolated-print-test-secret-at-least-32-characters';
 process.env.DATABASE_URL = `file:${path.join(tmp, 'test.db').replace(/\\/g, '/')}`;
+// Свой каталог загрузок: иначе тесты пишут в рабочий из backend/.env
+process.env.UPLOADS_DIR = path.join(tmp, 'uploads');
+fs.mkdirSync(process.env.UPLOADS_DIR);
 process.env.YOOKASSA_SHOP_ID = '';
 process.env.YOOKASSA_SECRET_KEY = '';
 process.env.YUMONEY_SHOP_ID = '';
@@ -134,7 +137,7 @@ test('print purchase and PDF use a separate, owner-bound product', async t => {
     const upload = await realFetch(base + '/api/upload/image', { method: 'POST', body: form });
     assert.equal(upload.status, 200);
     const { url } = await upload.json();
-    const normalizedPhoto = fs.readFileSync(path.join(root, 'uploads', path.basename(url)));
+    const normalizedPhoto = fs.readFileSync(path.join(process.env.UPLOADS_DIR, path.basename(url)));
     try {
       const data = { ...PRINT_SAMPLE, photo: url, photoPosition: 'xMinYMax' };
       const preview = await request('/preview', 'POST', { templateId: 'azure-bloom', data }, '');
@@ -157,7 +160,7 @@ test('print purchase and PDF use a separate, owner-bound product', async t => {
       assert.ok(Buffer.from(await croppedPdf.arrayBuffer()).includes(normalizedPhoto));
       assert.equal((await request(`/orders/${sample.id}`, 'PUT', { data: { ...data, photo: '' } })).status, 200);
       assert.ok(!(await (await request(`/orders/${sample.id}`)).json()).data.photo);
-    } finally { fs.unlinkSync(path.join(root, 'uploads', path.basename(url))); }
+    } finally { fs.unlinkSync(path.join(process.env.UPLOADS_DIR, path.basename(url))); }
   });
   await t.test('all designs produce downloadable PDFs with correct page boxes', async () => {
     const output = path.join(root, '.test-tmp/print-samples'); fs.mkdirSync(output, { recursive: true });

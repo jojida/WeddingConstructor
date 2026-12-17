@@ -13,6 +13,9 @@ const tmp = fs.mkdtempSync(path.join(tmpRoot, 'security-'));
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret-for-security-suite-only-32-bytes';
 process.env.DATABASE_URL = `file:${path.join(tmp, 'test.db').replace(/\\/g, '/')}`;
+// Свой каталог загрузок: иначе тесты пишут в рабочий из backend/.env
+process.env.UPLOADS_DIR = path.join(tmp, 'uploads');
+fs.mkdirSync(process.env.UPLOADS_DIR);
 for (const key of ['RESEND_API_KEY', 'BREVO_API_KEY', 'SMTP_USER', 'SMTP_PASS', 'TELEGRAM_BOT_TOKEN', 'YOOKASSA_SHOP_ID', 'YOOKASSA_SECRET_KEY', 'YUMONEY_SHOP_ID', 'YUMONEY_SECRET_KEY']) process.env[key] = '';
 const db = new DatabaseSync(path.join(tmp, 'test.db'));
 for (const dir of fs.readdirSync(path.join(root, 'prisma/migrations')).sort()) {
@@ -107,7 +110,7 @@ test('security and functional regressions on an isolated migrated database', asy
     assert.equal(result.status, 200);
     const { url } = await result.json();
     assert.match(url, /\.png$/);
-    uploaded.push(path.join(root, 'uploads', path.basename(url)));
+    uploaded.push(path.join(process.env.UPLOADS_DIR, path.basename(url)));
     const served = await fetch(base + url);
     assert.equal(served.headers.get('x-content-type-options'), 'nosniff');
     assert.match(served.headers.get('content-security-policy'), /sandbox/);
@@ -120,7 +123,7 @@ test('security and functional regressions on an isolated migrated database', asy
     assert.equal(range.status, 206);
     assert.deepEqual(Buffer.from(await range.arrayBuffer()), cleanImage.subarray(0, 8));
     assert.equal((await request('/api/health')).headers.get('cache-control'), 'no-store');
-    const legacy = path.join(root, 'uploads', 'cache-regression-legacy.png');
+    const legacy = path.join(process.env.UPLOADS_DIR, 'cache-regression-legacy.png');
     fs.writeFileSync(legacy, image); uploaded.push(legacy);
     const legacyResponse = await fetch(base + '/uploads/cache-regression-legacy.png');
     assert.equal(legacyResponse.headers.get('cache-control'), 'public, max-age=0');
@@ -133,14 +136,14 @@ test('security and functional regressions on an isolated migrated database', asy
     for (let i = 0; i < raw.length; i++) raw[i] = ((i % 5400) / 22 + Math.random() * 60) & 255;
     const png = await sharp(raw, { raw: { width, height, channels: 3 } }).png().toBuffer();
     assert.ok(png.length > 512 * 1024);
-    const incoming = path.join(root, 'uploads', '.incoming');
+    const incoming = path.join(process.env.UPLOADS_DIR, '.incoming');
     const before = new Set(fs.readdirSync(incoming));
     const form = new FormData(); form.append('image', new Blob([png], { type: 'image/png' }), 'photo.png');
     const result = await fetch(base + '/api/upload/image', { method: 'POST', body: form });
     assert.equal(result.status, 200);
     const { url } = await result.json();
     assert.match(url, /^\/uploads\/[0-9a-f-]{36}\.jpg$/);
-    uploaded.push(path.join(root, 'uploads', path.basename(url)));
+    uploaded.push(path.join(process.env.UPLOADS_DIR, path.basename(url)));
     const served = Buffer.from(await (await fetch(base + url)).arrayBuffer());
     const meta = await sharp(served).metadata();
     assert.equal(meta.format, 'jpeg'); assert.equal(meta.width, 1800);

@@ -20,7 +20,8 @@ export function attendanceOf(r: { attendance?: string | null; attending: boolean
   return isAttendance(r.attendance) ? r.attendance : (r.attending ? 'yes' : 'no');
 }
 
-const MAX_ANSWERS = 16;
+/** Самая длинная анкета: 9 готовых вопросов, «Свой вопрос», ещё 5 своих и строка «Гости и блюда». */
+export const MAX_ANSWERS = 16;
 const ID_RE = /^[a-z0-9_-]{1,40}$/;
 const TYPES: readonly string[] = ['one', 'many', 'text'];
 
@@ -43,6 +44,13 @@ export function cleanAnswers(raw: unknown): RsvpAnswer[] | null {
     out.push({ id, q: q.trim() || id, a: answer, t: type as RsvpAnswer['t'] });
   }
   return out;
+}
+
+/** Добавляет к ответам строку, собранную сервером (заменяет присланную с тем же id). Сверх
+    предела не добавляем: parseAnswers такой список не прочитает и потеряет все ответы. */
+export function appendAnswer(answers: RsvpAnswer[], extra: RsvpAnswer): RsvpAnswer[] {
+  const rest = answers.filter((x) => x.id !== extra.id);
+  return rest.length < MAX_ANSWERS ? [...rest, extra] : answers;
 }
 
 /** Ответы из колонки answers (JSON). Битое или старое значение — пустой список. */
