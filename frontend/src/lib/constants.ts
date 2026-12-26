@@ -50,8 +50,11 @@ export function sampleWeddingDate(daysAhead = 90, now = Date.now()): string {
 /** Дата свадьбы в демо и карточке шаблона: у шаблона может быть своя
     (sampleDaysAhead в TEMPLATES), чтобы демо не показывали одну и ту же. */
 export function templateSampleDate(tpl?: unknown, now?: number): string {
-  const days = (tpl as { sampleDaysAhead?: number } | undefined)?.sampleDaysAhead;
-  return sampleWeddingDate(typeof days === 'number' ? days : 90, now);
+  const sample = tpl as { sampleDaysAhead?: number; sampleDateArtwork?: boolean } | undefined;
+  // «12 | 13 | 12» в «Кружевном сердце» — часть рисунка. Когда пара
+  // выберет дату, она заменит рисунок и в редакторе, и на открытке.
+  if (sample?.sampleDateArtwork) return '';
+  return sampleWeddingDate(typeof sample?.sampleDaysAhead === 'number' ? sample.sampleDaysAhead : 90, now);
 }
 
 /** Дедлайн ответа гостей по умолчанию: за 3 недели до свадьбы, формат ДД.ММ.ГГ.
@@ -104,6 +107,19 @@ export function demoMapPoint(address?: string): { q: string; lat: number; lon: n
    четыре таких на 12 мест полностью не развести: рядом по вертикали только
    Вечер в саду и Айвори. */
 const HANDMADE_TEMPLATES = [
+  {
+    id: 'lace-heart',
+    name: 'Кружевное сердце',
+    description: 'Голубое кружево, алые розы и портрет пары в овальной раме на бордовом фоне.',
+    tags: ['Бордовый', 'Голубой', 'Винтаж', 'Розы', 'С фото'],
+    colors: ['#630819', '#c5dbf0', '#fffdf6', '#a90725'],
+    preview: '/invite/lace-heart/assets/preview.jpg',
+    defaultCover: '/invite/lace-heart/assets/couple.webp',
+    defaultGallery: [] as string[],
+    sampleDateArtwork: true,
+    sampleBride: 'Надежда',
+    sampleGroom: 'Евгений',
+  },
   {
     id: 'vitrage',
     name: 'Витраж',
@@ -369,7 +385,7 @@ const HANDMADE_TEMPLATES = [
    Шаблон не из списка (новый, из «Верстака») встаёт в конец. */
 const CATALOG_ORDER = [
   'tenderness', 'powder', 'ivory', 'photobooth', 'velvet', 'game', 'strawberry', 'vitrage', 'calla', 'forest', 'garden-evening',
-  'sketch', 'vadimdarya', 'mediterranean', 'turquoise', 'garden-arch', 'angels', 'floral',
+  'sketch', 'vadimdarya', 'mediterranean', 'turquoise', 'garden-arch', 'angels', 'floral', 'lace-heart',
 ];
 const catalogRank = (id: string) => {
   const i = CATALOG_ORDER.indexOf(id);
@@ -609,6 +625,7 @@ export const formatDrinkChoice = (choice: string, labels: Record<string, string>
 
 /** Ключ data-edit строки-приветствия в каждом шаблоне (для персонализации гостя). */
 export const TEMPLATE_GREETING_KEY: Record<string, string> = {
+  'lace-heart': 'greetingTitle',
   vitrage: 'greetingTitle',
   tenderness: 'greetingTitle',
   powder: 'greetingTitle',
@@ -755,6 +772,7 @@ const heartSwatch = (color: string, d: string, box: string) =>
 const HEART_D = 'M32 56C14 43.2 2 32.4 2 18.2 2 8.8 9.4 2 18.2 2c6 0 11.3 3.3 13.8 8.5C34.5 5.3 39.8 2 45.8 2 54.6 2 62 8.8 62 18.2 62 32.4 50 43.2 32 56z';
 /** Свой значок шаблона на треке: его ключ в списке (если он там есть) и образец */
 const OWN_MARKER: Record<string, { key?: string; image: string; tile?: string }> = {
+  'lace-heart':     { image: heartSwatch('#a90725', HEART_D, '0 0 64 58') },
   mediterranean:    { image: '/invite/assets/icons/heart.svg' },
   'garden-arch':    { image: '/invite/garden-arch/assets/icons/heart_green.svg' },
   calla:            { key: 'pearl', image: markerImg('pearl') },
@@ -1188,6 +1206,96 @@ function withRsvpFields(sections: TemplateSection[]): TemplateSection[] {
 }
 
 const HANDMADE_TEMPLATE_FIELDS: Record<string, TemplateSection[]> = {
+  'lace-heart': [
+    introSection('lace-heart'),
+    {
+      title: 'Обложка', icon: '🖼',
+      fields: [
+        { id: 'heroTitle', type: 'text', label: 'Надпись над сердцем', scope: 'custom', maxLength: 40 },
+      ],
+    },
+    {
+      title: 'Приветствие', icon: '✍️',
+      fields: [
+        { id: 'greetingTitle', type: 'text', label: 'Обращение', hint: 'По персональной ссылке здесь будет обращение к гостю', scope: 'custom', maxLength: 60 },
+        { id: 'inviteText', type: 'textarea', label: 'Текст приглашения', scope: 'data', maxLength: 300 },
+      ],
+    },
+    {
+      title: 'Фото в рамке', icon: '🖼',
+      fields: [{ id: 'coverPhoto', type: 'image', label: 'Портрет пары в овальной раме', scope: 'data' }],
+    },
+    {
+      title: 'Локация', icon: '📍',
+      fields: [
+        { id: 'venueTitle', type: 'text', label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'venueSub', type: 'text', label: 'Подпись под заголовком', scope: 'custom', maxLength: 30 },
+        { id: 'venueText', type: 'textarea', label: 'Текст над адресом', scope: 'custom', maxLength: 160 },
+        { id: 'venue', type: 'text', label: 'Название места', scope: 'data', maxLength: 60 },
+        MAP_ADDRESS, MAP_LINK,
+        { id: 'venuePhoto', type: 'image', label: 'Фото зала', scope: 'custom' },
+        { id: 'mapButton', type: 'text', label: 'Кнопка открытия карты', scope: 'custom', maxLength: 26 },
+      ],
+    },
+    {
+      title: 'Программа дня', icon: '⏱',
+      fields: [
+        { id: 'programTitle', type: 'text', label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'programSub', type: 'text', label: 'Подпись под заголовком', scope: 'custom', maxLength: 30 },
+        { id: 'schedule', type: 'schedule', label: 'Пункты программы', scope: 'data', withDesc: true, noIcon: true },
+      ],
+    },
+    {
+      title: 'Детали', icon: '💌',
+      fields: [
+        { id: 'detailsTitle', type: 'text', label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'story', type: 'textarea', label: 'Пожелания гостям', scope: 'data', maxLength: 440 },
+      ],
+    },
+    {
+      title: 'Дресс-код', icon: '👗',
+      fields: [
+        { id: 'dressTitle', type: 'text', label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'dressText', type: 'textarea', label: 'Текст о нарядах', scope: 'custom', maxLength: 150 },
+        { id: 'dressCodeColors', type: 'colorList', label: 'Палитра', scope: 'data' },
+        { id: 'menLabel', type: 'text', label: 'Название левой вкладки', scope: 'custom', maxLength: 16 },
+        { id: 'womenLabel', type: 'text', label: 'Название правой вкладки', scope: 'custom', maxLength: 16 },
+        { id: 'dressCodePhoto', type: 'image', label: 'Женщины, образ 1', scope: 'data' },
+        { id: 'dressPhoto2', type: 'image', label: 'Женщины, образ 2', scope: 'custom' },
+        { id: 'dressPhoto3', type: 'image', label: 'Женщины, образ 3', scope: 'custom' },
+        { id: 'dressMan1', type: 'image', label: 'Мужчины, образ 1', scope: 'custom' },
+        { id: 'dressMan2', type: 'image', label: 'Мужчины, образ 2', scope: 'custom' },
+        { id: 'dressMan3', type: 'image', label: 'Мужчины, образ 3', scope: 'custom' },
+      ],
+    },
+    {
+      title: 'Меню', icon: '🍽',
+      fields: [
+        { id: 'menuTitle', type: 'text', label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'menuSub', type: 'text', label: 'Подпись под заголовком', scope: 'custom', maxLength: 30 },
+        { id: 'menuTopic', type: 'text', label: 'Тема', scope: 'custom', maxLength: 32 },
+        { id: 'menuText', type: 'textarea', label: 'Текст о меню', scope: 'custom', maxLength: 180 },
+      ],
+    },
+    {
+      title: 'Анкета гостя', icon: '📝',
+      fields: [
+        { id: 'surveyTitle', type: 'text', label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'surveyText', type: 'textarea', label: 'Текст над кнопкой', hint: 'Анкета открывается по кнопке в этом блоке', scope: 'custom', maxLength: 140 },
+        { id: 'surveyButton', type: 'text', label: 'Кнопка открытия анкеты', scope: 'custom', maxLength: 26 },
+        { id: 'drinks', type: 'drinks', label: 'Список напитков', scope: 'custom' },
+      ],
+    },
+    {
+      title: 'Завершение', icon: '💍',
+      fields: [
+        { id: 'closingTitle', type: 'text', label: 'Заголовок', scope: 'custom', maxLength: 30 },
+        { id: 'closingSign', type: 'text', label: 'Подпись под заголовком', scope: 'custom', maxLength: 30 },
+        { id: 'closingPhoto', type: 'image', label: 'Фото в полароиде', scope: 'custom' },
+      ],
+    },
+    MUSIC_SECTION,
+  ],
   vitrage: [
     // своя заставка — двери (инициалы на медальоне — из имён); раздел включает/выключает
     // её, а превью при открытии раздела показывает, как они раздвинутся
@@ -2779,7 +2887,7 @@ function withSectionControls(templateId: string, sections: TemplateSection[]): T
     if (id === 'venue') {
       result.push({ id: 'map', title: 'Карта', icon: '🗺', fields: [MAP_LINK], previewFields: ['venueAddress'] });
     }
-    if (id === 'schedule' && templateId !== 'sketch' && templateId !== 'powder' && templateId !== 'velvet') {
+    if (id === 'schedule' && !['sketch', 'powder', 'velvet', 'lace-heart'].includes(templateId)) {
       result.push({ id: 'countdown', title: 'Таймер', icon: '⏳', fields: [], previewFields: ['countdownTitle'] });
     }
   }
@@ -2791,6 +2899,53 @@ function withSectionControls(templateId: string, sections: TemplateSection[]): T
 }
 
 const HANDMADE_TEMPLATE_DEFAULTS: Record<string, TemplateDefaults> = {
+  'lace-heart': {
+    inviteText: 'Мы приглашаем разделить с нами один из самых радостных дней - дня нашей свадьбы!\n\nБудем рады увидеть вас на нашем празднике, вы украсите его своим присутствием!',
+    venue: '',
+    venueAddress: 'Дворцовая усадьба, 19',
+    schedule: [
+      { time: '15:00', title: 'Сбор гостей', desc: 'Сбор гостей и фуршет, где вы можете отдохнуть и насладиться угощениями!', icon: '' },
+      { time: '16:00', title: 'Банкет', desc: 'Время вкусной еды, приятных пожеланий, музыки и танцев', icon: '' },
+      { time: '18:00', title: 'Торт', desc: 'Свадебный торт, плавное завершение вечера и начало новой истории', icon: '' },
+    ],
+    story: 'Пожалуйста оставьте своих деток в надежных руках на вечер торжества, так как наша программа не предполагает детской зоны и аниматоров\n\nМы будем очень рады, если вместо цветов Вы захватите бутылочку полусладкого красного вина, так как мы не успеем насладиться их красотой до нашего отъезда',
+    dressCodeColors: ['#a90725', '#c5dbf0', '#630819', '#e0dcd2'],
+    dressCodePhoto: '/invite/lace-heart/assets/look1.webp',
+    drinks: [
+      { value: 'sparkling', label: 'Шампанское' },
+      { value: 'white', label: 'Белое вино' },
+      { value: 'red', label: 'Красное вино' },
+      { value: 'no_alcohol', label: 'Без алкоголя' },
+    ],
+    custom: {
+      heroTitle: 'Приглашение на свадьбу',
+      greetingTitle: 'Дорогие Семья Коростинских',
+      venueTitle: 'Локация',
+      venueSub: 'дня',
+      venueText: 'Трогательная церемония и последующий уютный вечер будут проходить в',
+      venuePhoto: '/invite/lace-heart/assets/hall.webp',
+      mapButton: 'Отправить',
+      programTitle: 'Свадебное',
+      programSub: 'расписание',
+      detailsTitle: 'Детали',
+      dressTitle: 'Дресс код',
+      dressText: 'Мы будем рады видеть вас в элегантных вечерних нарядах',
+      menLabel: 'Мужчины',
+      womenLabel: 'Женщины',
+      dressPhoto2: '/invite/lace-heart/assets/look2.webp',
+      dressPhoto3: '/invite/lace-heart/assets/look3.webp',
+      menuTitle: 'Меню',
+      menuSub: 'на празднике',
+      menuTopic: 'Тема',
+      menuText: 'Мы будем рады видеть вас в элегантных вечерних нарядах',
+      surveyTitle: 'Анкета',
+      surveyText: '',
+      surveyButton: 'Отправить',
+      closingTitle: 'До встречи',
+      closingSign: 'на празднике',
+      closingPhoto: '/invite/lace-heart/assets/placeholder.jpg',
+    },
+  },
   vitrage: {
     inviteText: 'Пусть за окном зима — этот день согреют любовь и ваши улыбки. Приходите на нашу свадьбу!',
     venue: 'Юсуповский дворец',

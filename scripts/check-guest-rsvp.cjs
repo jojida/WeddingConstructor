@@ -10,7 +10,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'C:/Users/Asus/.cach
 const base = process.env.GUEST_BASE_URL || 'http://localhost:3000';
 const shots = process.env.SHOTS_DIR || '';
 const TEMPLATES = ['tenderness', 'powder', 'game', 'family', 'strawberry', 'photobooth', 'turquoise', 'ivory', 'calla', 'forest', 'garden-evening', 'sketch', 'vadimdarya',
-  'mediterranean', 'garden-arch', 'vitrage', 'angels', 'floral', 'velvet'];
+  'mediterranean', 'garden-arch', 'vitrage', 'angels', 'floral', 'velvet', 'lace-heart'];
 const routeFor = id => `/invite/${id === 'mediterranean' ? '' : `${id}/`}index.html?intro=0`;
 
 (async () => {
@@ -34,6 +34,7 @@ const routeFor = id => `/invite/${id === 'mediterranean' ? '' : `${id}/`}index.h
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (overflow > 2) problems.push(`страница шире экрана на ${overflow}px`);
 
+      if (id === 'lace-heart') await page.locator('.survey-trigger').click();
       const form = page.locator('form:has([name="guestName"])').first();
       if (await form.count()) {
         await form.scrollIntoViewIfNeeded();

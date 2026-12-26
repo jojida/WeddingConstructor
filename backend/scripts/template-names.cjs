@@ -6,4 +6,5 @@ module.exports = {
   mediterranean: 'Средиземноморье', 'garden-arch': 'Цветущая арка', vadimdarya: 'Тёмная элегантность',
   velvet: 'Бархат', turquoise: 'Бирюза', game: 'Новый уровень', family: 'Создание семьи', photobooth: 'Фотобудка',
   strawberry: 'Клубника',
+  'lace-heart': 'Кружевное сердце',
 };

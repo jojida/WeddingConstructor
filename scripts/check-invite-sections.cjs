@@ -110,9 +110,10 @@ const routeFor = id => `/invite/${id === 'mediterranean' ? '' : `${id}/`}index.h
     await page.setViewportSize({ width: 1440, height: 1000 });
     await scheduleSwitch.click();
     await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
-    const fullFrame = page.frameLocator('iframe').first();
+    // У ещё пустого iframe расписание уже hidden. Сначала ждём сам шаблон.
+    const fullFrame = page.frameLocator('iframe.wc-guest-frame').first();
+    await fullFrame.locator('.cal').waitFor({ state: 'visible' });
     await fullFrame.locator('[data-wc-section="schedule"]').waitFor({ state: 'hidden' });
-    assert.equal(await fullFrame.locator('.cal').isVisible(), true);
     console.log('Editor: keyboard switches, protected rows, live preview, draft reload, mobile layout, and full-page bridge passed.');
     await context.close();
   } finally { await browser.close(); }

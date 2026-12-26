@@ -1,0 +1,48 @@
+/* Одна обложка для сайта, витрины и печати. Координаты в системе SVG 1024 × 13962.75. */
+@font-face {
+  font-family: LaceScript;
+  src: url('../assets/fonts/google/80b935e653c6426a8780.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+2116;
+  font-display: swap;
+}
+@font-face {
+  font-family: LaceScript;
+  src: url('../assets/fonts/google/c59dc73d29daf142ef24.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+  font-display: swap;
+}
+.lace-cover {
+  width: 100%; overflow: hidden; position: relative; container-type: inline-size;
+  background: #630819; color: white; text-align: center;
+}
+.lace-front {
+  position: relative; width: 100%; aspect-ratio: 1024 / 1970;
+  font-weight: 400; letter-spacing: normal; text-transform: none;
+}
+.lace-front > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lace-front > img {
+  display: block; position: absolute; max-width: none; height: auto;
+  pointer-events: none; transform-origin: top left;
+}
+.lace-front .lace-heart { width: 115.76%; left: -12.772%; top: 26.953cqw; transform: rotate(-8.107deg); }
+.lace-front .lace-rose-a { width: 34.114%; left: 32.248%; top: 90.028cqw; transform: scaleX(-1); }
+.lace-front .lace-rose-b { width: 27.819%; left: 76.099%; top: 17.077cqw; }
+.lace-front .lace-petals-a { width: 47.73%; left: 42.656%; top: 120.768cqw; transform: rotate(60.105deg); clip-path: inset(0 1.65% 13.46% .28%); }
+.lace-front .lace-petals-b { width: 45.9%; left: 100.4%; top: 120.605cqw; transform: rotate(60.105deg); clip-path: inset(0 2.25% 11.6% 1%); }
+.lace-caption, .lace-name, .lace-date {
+  display: flex; position: absolute; justify-content: center; align-items: center;
+  white-space: nowrap; padding: 0; margin: 0; text-align: center;
+}
+.lace-caption {
+  left: 5%; width: 90%; top: 5.2cqw; height: 9.5cqw;
+  font: normal 4.1cqw/1 Georgia, serif; text-transform: uppercase; letter-spacing: .16em;
+}
+.lace-name {
+  font: normal 12cqw/1 LaceScript, cursive; color: #630819;
+  transform: rotate(-8.107deg); width: 46%; height: 12cqw; left: 29%;
+}
+.lace-groom { top: 57.3cqw; }
+.lace-bride { width: 40%; left: 32.8%; top: 72.8cqw; }
+.lace-date { width: 66%; left: 20.7%; height: 9cqw; top: 125.8cqw; font: normal 6.1cqw/1 'Times New Roman', serif; }
+.lace-front .original { color: transparent; overflow: hidden; }
+.lace-front [hidden] { display: none; }
