@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Евгений и Надежда — приглашение на свадьбу</title>
+  <link rel="preload" as="image" href="assets/heart.webp">
+  <link rel="stylesheet" href="cover.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../assets/intro-preview.js"></script>
+</head>
+<body>
+  <script src="../assets/intro-choice.js" data-groom="Евгений" data-bride="Надежда"></script>
+  <main class="invite">
+    <section class="lace-cover" data-wc-section="cover">
+      <div class="lace-front">
+        <img class="lace-heart" src="assets/heart.webp" alt="" fetchpriority="high">
+        <img class="lace-rose-a" src="assets/rose.webp" alt="">
+        <img class="lace-rose-b" src="assets/rose.webp" alt="">
+        <img class="lace-petals-a" src="assets/petals.webp" alt="">
+        <img class="lace-petals-b" src="assets/petals.webp" alt="">
+        <svg viewBox="0 0 1024 1970" aria-hidden="true">
+          <use id="title" href="assets/cover.svg#title"/>
+          <use id="groom" href="assets/cover.svg#groom"/>
+          <use href="assets/cover.svg#and"/>
+          <use id="bride" href="assets/cover.svg#bride"/>
+          <use id="date" href="assets/cover.svg#date"/>
+        </svg>
+        <p class="lace-caption original" data-edit="heroTitle" data-ink="title">Приглашение на свадьбу</p>
+        <h1 data-edit="names">
+          <span class="lace-name lace-groom original" data-edit="groomName" data-ink="groom">Евгений</span>
+          <span class="sr"> и </span>
+          <span class="lace-name lace-bride original" data-edit="brideName" data-ink="bride">Надежда</span>
+        </h1>
+        <p class="lace-date original" data-edit="heroDate" data-wc-section="date" data-ink="date">12 | 13 | 12</p>
+      </div>
+    </section>
+
+    <!-- У каждого блока свои границы в общем viewBox. Векторная надпись
+         заменяется текстом только при изменении соответствующего поля. -->
+    <section class="block greeting" data-wc-section="greeting" style="--start:1970;--height:946.5">
+      <svg class="art" viewBox="0 1970 1024 946.5" aria-hidden="true">
+        <use href="assets/art.svg#paper"/>
+        <use id="greeting" href="assets/art.svg#greeting"/>
+        <use id="invite" href="assets/art.svg#invite"/>
+      </svg>
+      <h2 class="slot salutation original" data-edit="greetingTitle" data-ink="greeting" style="--x:168;--y:2080;--w:716;--h:237">Дорогие Семья Коростинских</h2>
+      <p class="slot left original" data-edit="inviteText" data-ink="invite" style="--x:173;--y:2340;--w:690;--h:453">Мы приглашаем разделить с нами один из самых радостных дней - дня нашей свадьбы!
+
+Будем рады увидеть вас на нашем празднике, вы украсите его своим присутствием!</p>
+    </section>
+
+    <section class="block photos" data-wc-section="photos" style="--start:2835.5;--height:1372.5">
+      <svg class="art" viewBox="0 2835.5 1024 1372.5" aria-hidden="true"><use href="assets/art.svg#stripes"/></svg>
+      <div class="slot photo">
+        <img data-edit="coverPhoto" src="assets/couple.webp" loading="lazy" decoding="async" alt="Портрет пары">
+      </div>
+      <img class="slot frame" style="--x:-14.33;--y:2951.9;--w:1038.24;--h:1197.17" src="assets/frame.webp" loading="lazy" alt="">
+    </section>
+
+    <section class="block venue" data-wc-section="venue" style="--start:4208;--height:1542">
+      <h2 class="slot heading original" data-edit="venueTitle" data-ink="location" style="--x:100;--y:4275;--w:824;--h:143">Локация</h2>
+      <p class="slot sub original" data-edit="venueSub" data-ink="venueSub" style="--x:480;--y:4406;--w:470;--h:91">дня</p>
+      <svg class="art" viewBox="0 4208 1024 1542" aria-hidden="true">
+        <use id="location" href="assets/art.svg#location"/>
+        <use id="venueSub" href="assets/art.svg#venueSub"/>
+        <use id="venueText" href="assets/art.svg#venueText"/>
+        <use id="address" href="assets/art.svg#address"/>
+      </svg>
+      <p class="slot original" data-edit="venueText" data-ink="venueText" style="--x:170;--y:4536;--w:650;--h:210">Трогательная церемония и последующий уютный вечер будут проходить в</p>
+      <div class="slot address original" data-ink="address" style="--x:65;--y:4748;--w:880;--h:171"><span data-edit="venue"></span><span data-edit="venueAddress">Дворцовая усадьба, 19</span></div>
+      <div class="slot photo" style="--x:93.05;--y:4942.34;--w:837.9;--h:577.7">
+        <img data-edit="venuePhoto" src="assets/hall.webp" loading="lazy" alt="Зал торжества">
+      </div>
+      <button class="slot map-trigger" data-wc-section="map" style="--x:300;--y:5587;--w:437;--h:136" type="button" aria-label="Открыть карту" aria-haspopup="dialog">
+        <svg class="art" viewBox="300 5587 437 136" aria-hidden="true"><use href="assets/art.svg#pill"/><use id="mapButton" href="assets/art.svg#mapButton"/></svg>
+        <span class="original" data-edit="mapButton" data-ink="mapButton">Отправить</span>
+      </button>
+    </section>
+
+    <section class="block program" data-wc-section="schedule" style="--start:5750;--height:2185">
+      <h2 class="slot heading original" data-edit="programTitle" data-ink="scheduleTitle" style="--x:100;--y:5910;--w:864;--h:146">Свадебное</h2>
+      <p class="slot sub original" data-edit="programSub" data-ink="programSub" style="--x:170;--y:6054;--w:765;--h:143">расписание</p>
+      <svg class="art edge-top" viewBox="0 5750 1024 200" aria-hidden="true">
+        <use href="assets/art.svg#edges"/>
+      </svg>
+      <svg class="art edge-bottom" viewBox="0 7635 1024 300" aria-hidden="true">
+        <use href="assets/art.svg#edges"/>
+      </svg>
+      <svg class="art schedule-top" viewBox="0 5750 1024 2185" aria-hidden="true">
+        <use id="scheduleTitle" href="assets/art.svg#scheduleTitle"/>
+        <use id="programSub" href="assets/art.svg#programSub"/>
+        <use id="line" href="assets/art.svg#line"/>
+        <use id="event1" href="assets/art.svg#event1"/>
+        <use id="event2" href="assets/art.svg#event2"/>
+        <use id="event3" href="assets/art.svg#event3"/>
+      </svg>
+      <svg class="art" id="track" aria-hidden="true"><path fill="none"/></svg>
+      <div class="slot marker" data-wc-marker="own" data-edit="trackMarker" style="--x:643;--y:6301;--w:86;--h:79">
+        <svg class="art" viewBox="643 6301 86 79" aria-hidden="true"><use href="assets/art.svg#heart"/></svg>
+      </div>
+      <ol data-edit="schedule">
+        <li><time>15:00</time><h3>Сбор гостей</h3><p>Сбор гостей и фуршет, где вы можете отдохнуть и насладиться угощениями!</p></li>
+        <li><time>16:00</time><h3>Банкет</h3><p>Время вкусной еды, приятных пожеланий, музыки и танцев</p></li>
+        <li><time>18:00</time><h3>Торт</h3><p>Свадебный торт, плавное завершение вечера и начало новой истории</p></li>
+      </ol>
+    </section>
+
+    <section class="block details" data-wc-section="details" style="--start:7935;--height:1041.4">
+      <h2 class="slot heading original" data-edit="detailsTitle" data-ink="details" style="--x:110;--y:7937;--w:795;--h:155">Детали</h2>
+      <svg class="art" viewBox="0 7935 1024 1041.4" aria-hidden="true">
+        <use id="details" href="assets/art.svg#details"/>
+        <use id="wishes" href="assets/art.svg#wishes"/>
+      </svg>
+      <p class="slot original" data-edit="story" data-ink="wishes" style="--x:129;--y:8146;--w:766;--h:770">Пожалуйста оставьте своих деток в надежных руках на вечер торжества, так как наша программа не предполагает детской зоны и аниматоров
+
+Мы будем очень рады, если вместо цветов Вы захватите бутылочку полусладкого красного вина, так как мы не успеем насладиться их красотой до нашего отъезда</p>
+    </section>
+
+    <section class="block dress" data-wc-section="dresscode" style="--start:8976.4;--height:1883.6">
+      <svg class="art" viewBox="0 8976.4 1024 1883.6" aria-hidden="true">
+        <use href="assets/art.svg#dress"/>
+        <use id="dressTitle" href="assets/art.svg#dressTitle"/>
+        <use id="dressText" href="assets/art.svg#dressText"/>
+        <use id="colors" href="assets/art.svg#colors"/>
+      </svg>
+      <h2 class="slot heading original" data-edit="dressTitle" data-ink="dressTitle" style="--x:104;--y:9205;--w:811;--h:143">Дресс код</h2>
+      <p class="slot original" data-edit="dressText" data-ink="dressText" style="--x:145;--y:9351;--w:730;--h:205">Мы будем рады видеть вас в элегантных вечерних нарядах</p>
+      <div class="slot palette" data-edit="dressCodeColors" style="--x:110;--y:9594;--w:804;--h:165"></div>
+      <div class="slot tabs" role="tablist" aria-label="Примеры нарядов" style="--x:103;--y:9937;--w:800;--h:160">
+        <button type="button" id="men" role="tab" aria-selected="true" aria-controls="menswear">
+          <svg class="art" viewBox="103 9937 400 160" aria-hidden="true">
+            <use id="menLabel" href="assets/art.svg#men"/><use class="underline" href="assets/art.svg#underline"/>
+          </svg>
+          <span class="original" data-edit="menLabel" data-ink="menLabel">Мужчины</span>
+        </button>
+        <button type="button" id="women" role="tab" aria-selected="false" aria-controls="womenswear" tabindex="-1">
+          <svg class="art" viewBox="503 9937 400 160" aria-hidden="true">
+            <use id="womenLabel" href="assets/art.svg#women"/><use class="underline" href="assets/art.svg#underline" x="384"/>
+          </svg>
+          <span class="original" data-edit="womenLabel" data-ink="womenLabel">Женщины</span>
+        </button>
+      </div>
+      <div id="menswear" class="looks" role="tabpanel" aria-labelledby="men"></div>
+      <div id="womenswear" class="looks" role="tabpanel" aria-labelledby="women" hidden>
+        <div class="slot photo" style="--x:36.85;--y:10149;--w:293.85;--h:546.5">
+          <img data-edit="dressCodePhoto" src="assets/look1.webp" loading="lazy" alt="Первый образ">
+        </div>
+        <div class="slot photo" style="--x:342;--y:10149;--w:315.59;--h:546.5">
+          <img data-edit="dressPhoto2" src="assets/look2.webp" loading="lazy" alt="Второй образ">
+        </div>
+        <div class="slot photo" style="--x:669.17;--y:10149;--w:317.85;--h:546.5">
+          <img data-edit="dressPhoto3" src="assets/look3.webp" loading="lazy" alt="Третий образ">
+        </div>
+      </div>
+    </section>
+
+    <section class="block menu" data-wc-section="menu" style="--start:10860;--height:1121">
+      <h2 class="slot heading original" data-edit="menuTitle" data-ink="menu" style="--x:139;--y:10981;--w:810;--h:140">Меню</h2>
+      <p class="slot sub original" data-edit="menuSub" data-ink="menuSub" style="--x:105;--y:11105;--w:817;--h:129">на празднике</p>
+      <svg class="art" viewBox="0 10860 1024 1121" aria-hidden="true">
+        <use id="menu" href="assets/art.svg#menu"/>
+        <use id="menuSub" href="assets/art.svg#menuSub"/>
+        <use id="topic" href="assets/art.svg#topic"/>
+        <use id="menuText" href="assets/art.svg#menuText"/>
+      </svg>
+      <h3 class="slot original" data-edit="menuTopic" data-ink="topic" style="--x:80;--y:11421;--w:432;--h:123">Тема</h3>
+      <p class="slot original" data-edit="menuText" data-ink="menuText" style="--x:78;--y:11550;--w:432;--h:268">Мы будем рады видеть вас в элегантных вечерних нарядах</p>
+    </section>
+
+    <section class="block survey" data-wc-section="rsvp" style="--start:11981;--height:819">
+      <svg class="art" viewBox="0 11981 1024 819" aria-hidden="true">
+        <use href="assets/art.svg#survey"/><use id="surveyTitle" href="assets/art.svg#surveyTitle"/>
+      </svg>
+      <h2 class="slot heading original" data-edit="surveyTitle" data-ink="surveyTitle" style="--x:154;--y:12026;--w:735;--h:143">Анкета</h2>
+      <p class="slot" data-edit="surveyText" style="--x:156;--y:12175;--w:710;--h:257"></p>
+      <button type="button" class="slot survey-trigger" aria-haspopup="dialog" style="--x:230;--y:12441;--w:565;--h:195">
+        <svg class="art" viewBox="230 12441 565 195" aria-hidden="true"><use href="assets/art.svg#button"/><use id="submit" href="assets/art.svg#submit"/></svg>
+        <span class="original" data-edit="surveyButton" data-ink="submit">Отправить</span>
+      </button>
+      <p class="slot" id="rsvpThanks" hidden role="status" style="--x:135;--y:12366;--w:754;--h:282">Спасибо! Ваш ответ получен.</p>
+    </section>
+
+    <section class="block closing" data-wc-section="closing" style="--start:12800;--height:1162.75">
+      <h2 class="slot heading original" data-edit="closingTitle" data-ink="closing" style="--x:60;--y:12870;--w:890;--h:131">До встречи</h2>
+      <p class="slot sub original" data-edit="closingSign" data-ink="closingSign" style="--x:118;--y:13000;--w:770;--h:142">на празднике</p>
+      <svg class="art" viewBox="0 12800 1024 1162.75" aria-hidden="true">
+        <use id="closing" href="assets/art.svg#closing"/><use id="closingSign" href="assets/art.svg#closingSign"/>
+        <use href="assets/art.svg#polaroid"/>
+      </svg>
+      <div class="slot photo" style="--x:280;--y:13277.45;--w:456;--h:437.64">
+        <img data-edit="closingPhoto" src="assets/placeholder.jpg" loading="lazy" alt="Фотография в полароиде">
+      </div>
+      <svg class="art" viewBox="0 12800 1024 1162.75" aria-hidden="true"><use href="assets/art.svg#border"/></svg>
+    </section>
+  </main>
+
+  <dialog id="mapDialog" aria-label="Карта проезда">
+    <button class="close" type="button" aria-label="Закрыть">×</button>
+    <div class="wc-map" data-wc-map hidden></div>
+  </dialog>
+  <dialog id="surveyDialog" aria-label="Анкета гостя">
+    <button class="close" type="button" aria-label="Закрыть">×</button>
+    <form id="rsvpForm" novalidate>
+      <input class="answer" type="text" name="guestName" aria-label="Ваше имя и фамилия" placeholder="Ваше имя и фамилия" autocomplete="name" maxlength="120">
+      <fieldset>
+        <legend>Будете ли вы на празднике?</legend>
+        <label><input type="radio" name="attend" value="yes">Да, с радостью приду</label>
+        <label><input type="radio" name="attend" value="no">К сожалению, не смогу</label>
+      </fieldset>
+      <fieldset data-rsvp-count>
+        <legend>Сколько вас будет?</legend>
+        <div class="wc-count" data-wc-count>
+          <button type="button" class="wc-count__btn" data-step="-1" aria-label="Меньше">−</button>
+          <input class="wc-count__num" type="number" name="guestsCount" min="1" max="10" inputmode="numeric" value="1" aria-label="Сколько вас будет">
+          <button type="button" class="wc-count__btn" data-step="1" aria-label="Больше">+</button>
+        </div>
+      </fieldset>
+      <fieldset data-edit="drinks">
+        <legend>Что вы предпочитаете из напитков?</legend>
+        <label><input type="checkbox" name="drink" value="sparkling">Шампанское</label>
+        <label><input type="checkbox" name="drink" value="white">Белое вино</label>
+        <label><input type="checkbox" name="drink" value="red">Красное вино</label>
+        <label><input type="checkbox" name="drink" value="no_alcohol">Без алкоголя</label>
+      </fieldset>
+      <button type="submit">Отправить</button>
+      <p id="rsvpError" role="alert"></p>
+    </form>
+  </dialog>
+  <script src="../assets/preload.js"></script>
+  <script src="/invite/assets/sections.js"></script>
+  <script src="../assets/music.js"></script>
+  <script src="../assets/photo-frame.js"></script>
+  <script src="../assets/venue-map.js"></script>
+  <script src="../assets/rsvp-count.js"></script>
+  <script src="../assets/signature.js"></script>
+  <script src="../assets/brand.js"></script>
+  <script src="../assets/track-marker.js"></script>
+  <script src="script.js"></script>
+  <script src="../assets/smooth-scroll.js"></script>
+</body>
+</html>

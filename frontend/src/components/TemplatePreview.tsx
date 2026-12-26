@@ -24,6 +24,7 @@ const PhotoboothTemplate = dynamic(() => import('./PhotoboothTemplate'));
 const TurquoiseTemplate = dynamic(() => import('./TurquoiseTemplate'));
 const GameTemplate = dynamic(() => import('./GameTemplate'));
 const FamilyTemplate = dynamic(() => import('./FamilyTemplate'));
+const LaceHeartTemplate = dynamic(() => import('./LaceHeartTemplate'));
 const VelvetTemplate = dynamic(() => import('./VelvetTemplate'));
 const VitrageTemplate = dynamic(() => import('./VitrageTemplate'));
 const StudioTemplate = dynamic(() => import('./StudioTemplate'));
@@ -89,6 +90,9 @@ function TemplateFrame({ data, apiBase, fullPage, slug, editing }: Props) {
   // отдельный компонент на каждый новый шаблон писать не нужно.
   if (isStudioTemplate(data.templateId)) {
     return <StudioTemplate data={data} apiBase={apiBase} fullPage={fullPage} slug={slug} editing={editing} />;
+  }
+  if (data.templateId === 'lace-heart') {
+    return <LaceHeartTemplate data={data} apiBase={apiBase} fullPage={fullPage} slug={slug} editing={editing} />;
   }
   if (data.templateId === 'sketch') {
     return <SketchTemplate data={data} apiBase={apiBase} fullPage={fullPage} slug={slug} editing={editing} />;

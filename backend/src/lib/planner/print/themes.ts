@@ -70,7 +70,7 @@ export const THEMES: Theme[] = [
 // Шаблон приглашения → ближайшая по духу печатная тема
 const BY_TEMPLATE: Record<string, string> = {
   calla: 'classic', vadimdarya: 'classic', etalon: 'classic', turquoise: 'classic',
-  ivory: 'ivory', velvet: 'velvet',
+  ivory: 'ivory', velvet: 'velvet', 'lace-heart': 'velvet',
   angels: 'romance', tenderness: 'tenderness', sketch: 'romance', strawberry: 'romance',
   powder: 'powder',
   floral: 'garden', 'garden-arch': 'garden', 'garden-evening': 'garden', forest: 'garden',

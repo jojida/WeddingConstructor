@@ -19,6 +19,7 @@ const PALETTES: Record<string, Palette> = {
   tenderness:       { bg: '#f6efe9', ink: '#4a3b32', accent: '#b08968' },
   powder:           { bg: '#fdf3f3', ink: '#735e59', accent: '#cc7c72' },
   strawberry:       { bg: '#fbe3ec', ink: '#b0244f', accent: '#f16298' },
+  'lace-heart':     { bg: '#630819', ink: '#fffdf6', accent: '#c5dbf0' },
   photobooth:       { bg: '#fffaf2', ink: '#000000', accent: '#a83e3d' },
   turquoise:        { bg: '#eef6f6', ink: '#062456', accent: '#0e7c86' },
   game:             { bg: '#e6f0ff', ink: '#00498c', accent: '#ff01a1' },
