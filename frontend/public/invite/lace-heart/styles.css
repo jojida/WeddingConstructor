@@ -13,34 +13,80 @@
   src: url('../assets/fonts/kurale-cyrillic.woff2') format('woff2');
   unicode-range: U+0400-045F, U+2116;
 }
+
 :root {
-  --wine: #630819; --red: #a90725; --sky: #c5dbf0; --paper: #fffdf6;
-  --page: min(100vw, 500px);
-  --u: calc(var(--page) / 1024.5);
+  --wine: #630819;
+  --red: #a90725;
+  --sky: #c5dbf0;
+  --paper: #fffdf6;
+  --col: 500px;
+  --page: min(100vw, var(--col));
+  --u: calc(var(--page) / 1024);
   scrollbar-width: none;
 }
-@media (min-width: 1025px) and (orientation: landscape) {
-  :root { --page: clamp(400px, 60vh, 620px); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--wine);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
-* { box-sizing: border-box; }
-html::-webkit-scrollbar { display: none; }
-body { margin: 0; background: #ececec; font: 400 16px/1.36 LaceBody, sans-serif; color: var(--wine); }
+html, body {
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* Сверху — бордовый фон обложки, снизу — пудрово-голубой фон финала под подписью сервиса */
+  background: linear-gradient(var(--wine) 0 40vh, var(--sky) 40vh 100%);
+  font: 400 16px/1.36 LaceBody, sans-serif;
+  color: var(--wine);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--sky); color: var(--wine); }
+
 h1, h2, h3, ol, p { margin: 0; padding: 0; font: inherit; }
-button { font: inherit; color: inherit; background: none; padding: 0; border: 0; cursor: pointer; }
+button {
+  font: inherit; color: inherit; background: none; padding: 0; border: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 [hidden], use[hidden] { display: none !important; }
 .sr {
   position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
 }
-.invite { margin: auto; width: var(--page); background: var(--wine); overflow: hidden; }
-.invite .lace-cover { width: calc(1024 * var(--u)); }
-.block { position: relative; height: calc(var(--height) * var(--u)); }
+
+.invite {
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto;
+  width: 100%;
+  max-width: var(--col);
+  background: var(--wine);
+  overflow: hidden;
+}
+.invite .lace-cover { width: 100%; }
+.block {
+  position: relative;
+  width: var(--page);
+  margin: 0 auto;
+  height: calc(var(--height) * var(--u));
+}
 .art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .slot {
   position: absolute;
-  left: calc(var(--x) * var(--u)); top: calc((var(--y) - var(--start)) * var(--u));
-  width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  left: calc(var(--x) * var(--u));
+  top: calc((var(--y) - var(--start)) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
   display: flex; flex-direction: column; justify-content: center;
   font-size: calc(42 * var(--u)); text-align: center; white-space: pre-line; overflow-wrap: anywhere;
 }
@@ -53,31 +99,45 @@ button { font: inherit; color: inherit; background: none; padding: 0; border: 0;
 .menu .heading, .closing .heading { color: var(--paper); }
 .dress .heading { color: var(--red); }
 .left { text-align: left; }
+
 .greeting { z-index: 1; }
 .greeting:not(.wc-section-hidden) + .photos { margin-top: calc(-81 * var(--u)); }
 .salutation { text-align: left; color: var(--red); font: 400 calc(84 * var(--u))/1.12 LaceScript, cursive; }
 .salutation b { color: var(--wine); font: 400 1.08em/1.15 LaceHeading, serif; text-transform: uppercase; }
+
 .photo { overflow: hidden; display: block; white-space: normal; }
 .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* У образца собственный прямоугольный кадр из SVG. Загруженный портрет
-   заполняет просвет овальной рамы, углы снимка остаются за ней. */
-.photos .photo { --x: 220.53; --y: 3150; --w: 586.21; --h: 801.05; }
+/* Скругление 20% прячет прямоугольные углы образца за золотым барочным завитком рамы,
+   а загруженный парой снимок заполняет весь овальный просвет. */
+.photos .photo { --x: 220.53; --y: 3150; --w: 586.21; --h: 801.05; border-radius: 20%; }
 .photos .photo:has(img:not([src$="/couple.webp"])) {
   --x: 174; --y: 3135; --w: 674; --h: 833;
   border-radius: 50%;
 }
 .frame { pointer-events: none; }
+
 .venue, .details { color: var(--paper); }
 .address { font: 400 calc(78 * var(--u))/1.08 LaceScript, cursive; }
+.map-trigger, .survey-trigger {
+  transition: transform .2s ease, opacity .2s ease;
+}
+/* Невидимый запас до ≥ 44×44 px на узких экранах 320–360 px */
+.map-trigger::after, .survey-trigger::after {
+  content: ""; position: absolute; inset: -6px;
+}
 .map-trigger { align-items: center; color: var(--red); }
 .map-trigger span {
   width: 82%; height: 58%; position: relative;
-  display: grid; place-content: center; white-space: nowrap; font-size: calc(37 * var(--u));
+  display: grid; place-content: center; white-space: nowrap; overflow: hidden;
+  font-size: calc(37 * var(--u));
 }
 .map-trigger:focus-visible { outline-color: var(--sky); }
+.map-trigger:active, .survey-trigger:active { transform: scale(.98); }
+
 .program { overflow: hidden; background: var(--paper); color: var(--red); }
-.edge-top { height: calc(200 * var(--u)); }
-.edge-bottom { top: auto; height: calc(300 * var(--u)); }
+/* Перехлёст в 1 px убирает субпиксельную белую нитку на стыке рваного края при дробном DPR */
+.edge-top { top: -1px; height: calc(200 * var(--u) + 1px); }
+.edge-bottom { top: auto; bottom: -1px; height: calc(300 * var(--u) + 1px); }
 .schedule-top { height: calc(2185 * var(--u)); }
 .marker { pointer-events: none; }
 .program ol { position: absolute; inset: calc(500 * var(--u)) 0 calc(330 * var(--u)); list-style: none; }
@@ -96,7 +156,9 @@ button { font: inherit; color: inherit; background: none; padding: 0; border: 0;
 .program li p { width: 54%; height: calc(191 * var(--u)); top: calc(148 * var(--u)); }
 .program time { width: 24%; top: calc(54 * var(--u)); font: italic calc(84 * var(--u))/1 Georgia, serif; color: #bad8f2; white-space: nowrap; }
 .program.extended path { stroke: #000; stroke-width: 3; stroke-dasharray: 17 4; }
+
 .dress, .menu, .survey, .closing { background: var(--sky); }
+.dress, .menu, .survey { box-shadow: 0 1px 0 var(--sky); }
 .dress, .menu { color: black; }
 .palette, .tabs { flex-direction: row; align-items: center; }
 .palette i {
@@ -104,34 +166,288 @@ button { font: inherit; color: inherit; background: none; padding: 0; border: 0;
   border-radius: 50%; border: calc(3 * var(--u)) solid var(--paper);
 }
 .palette i + i { margin-left: max(-4.3%, calc(-22% / var(--count))); }
-.tabs button { position: relative; width: 50%; height: 100%; color: var(--paper); }
+.tabs button {
+  position: relative; width: 50%; height: 100%; min-height: 44px;
+  color: var(--paper); transition: color .2s ease, opacity .2s ease;
+}
 .tabs button span {
   position: absolute; left: 2.5%; width: 95%; top: 44%; transform: translateY(-50%);
-  font: calc(56 * var(--u))/1 LaceHeading, serif; text-transform: uppercase; white-space: nowrap;
+  font: calc(56 * var(--u))/1 LaceHeading, serif; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden;
 }
 .tabs [aria-selected="true"] { color: var(--red); }
 .tabs [aria-selected="false"] .underline { display: none; }
+
 .survey { color: var(--red); }
 .survey-trigger { border-radius: 999px; }
-.survey-trigger span { position: relative; display: block; width: 78%; margin: auto; white-space: nowrap; }
+.survey-trigger span {
+  position: relative; display: block; width: 78%; margin: auto;
+  white-space: nowrap; overflow: hidden;
+}
 .closing img { border-radius: calc(2 * var(--u)); }
 
-/* Обе кнопки из макета открывают диалоги поверх страницы. */
+@media (hover: hover) {
+  .map-trigger:hover, .survey-trigger:hover { transform: translateY(-1px); }
+  .tabs button:hover:not([aria-selected="true"]) { opacity: .86; }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   ПЛАНШЕТ В ПОРТРЕТЕ (501–1024 px, режим «Планшет» 768×1024 и складные
+   экраны): макет на всю ширину экрана без боковых полей.
+   ════════════════════════════════════════════════════════════════════ */
+@media (min-width: 501px) and (max-width: 1024px) and (orientation: portrait) {
+  :root { --col: 100vw; }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   ШИРОКИЕ ЭКРАНЫ — компьютер, ноутбук, планшет и телефон лёжа, а также
+   большие портретные мониторы (> 1024 px):
+   · Фоны всех разделов, полосатые обои и векторные рваные края бумаги
+     тянутся на всю ширину окна без серых полей.
+   · Обложка вписывается в высоту первого экрана вместе с датой и лепестками.
+   · Содержимое разделов выстроено центральной колонкой под тип устройства.
+   ════════════════════════════════════════════════════════════════════ */
+@media (min-width: 501px) and (orientation: landscape), (min-width: 1025px) {
+  :root {
+    --col: clamp(520px, 44vw, 660px);
+    --cover-h: min(100vh, 1080px);
+    --cover-w: min(var(--page), calc(var(--cover-h) * 1024 / 1760));
+  }
+  @supports (height: 100dvh) {
+    :root { --cover-h: min(100dvh, 1080px); }
+  }
+
+  .invite { max-width: none; }
+  .invite .lace-cover { width: 100%; overflow: hidden; }
+  .invite .lace-front {
+    width: var(--cover-w);
+    height: calc(var(--cover-w) * 1970 / 1024);
+    aspect-ratio: auto;
+    margin: 0 auto;
+    container-type: inline-size;
+    overflow: visible;
+  }
+
+  /* Полосатые обои под овальной рамой — единым непрерывным раппортом через всё окно */
+  .photos { overflow: visible; }
+  .photos > .art { display: none; }
+  .photos::before {
+    content: ""; position: absolute; z-index: -1;
+    top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw;
+    background:
+      linear-gradient(90deg,
+        var(--sky) 0 calc(32.61 * var(--u)),
+        var(--wine) calc(32.61 * var(--u)) calc(118.98 * var(--u)),
+        var(--sky) calc(118.98 * var(--u)) 100%)
+      calc(50vw + 1.49 * var(--u)) 0 / calc(151.585 * var(--u)) 100% repeat-x;
+  }
+
+  /* Свадебное расписание: кремовая бумага и векторные рваные края от края до края окна */
+  .program { background: none; overflow: visible; }
+  .program > .edge-top, .program > .edge-bottom { display: none; }
+  .program::before {
+    content: ""; position: absolute; z-index: -1;
+    top: -1px; bottom: -1px; left: calc(50% - 50vw); width: 100vw;
+    background:
+      linear-gradient(var(--wine), var(--wine)) 0 0 / 100% 3px no-repeat,
+      linear-gradient(var(--wine), var(--wine)) 0 100% / 100% 3px no-repeat,
+      url("assets/edge-top-wide.svg") calc(50vw - 512 * var(--u)) calc(-4 * var(--u)) / calc(2048 * var(--u)) calc(214 * var(--u)) repeat-x,
+      url("assets/edge-bottom-wide.svg") calc(50vw - 512 * var(--u)) calc(100% + 3.5 * var(--u)) / calc(2048 * var(--u)) calc(314 * var(--u)) repeat-x,
+      var(--paper);
+  }
+
+  /* Голубая половина приглашения и её верхний рваный бордовый край */
+  .dress, .menu, .survey, .closing { background: none; box-shadow: none; }
+  .dress::before, .menu::before, .survey::before, .closing::before {
+    content: ""; position: absolute; z-index: -1;
+    top: -1px; bottom: -1px; left: calc(50% - 50vw); width: 100vw;
+    background: var(--sky);
+  }
+  .closing::before { bottom: 0; }
+  .dress::before {
+    background:
+      linear-gradient(var(--wine), var(--wine)) 0 0 / 100% 3px no-repeat,
+      url("assets/dress-top-wide.svg") calc(50vw - 512 * var(--u)) calc(1px - 4.4 * var(--u)) / calc(2048 * var(--u)) calc(398 * var(--u)) repeat-x,
+      var(--sky);
+  }
+}
+
+/* Планшет в горизонтали (например iPad 1024×768) и неширокие окна ноутбука */
+@media (min-width: 501px) and (max-width: 1024px) and (orientation: landscape) and (min-height: 541px) {
+  :root {
+    --col: clamp(460px, 62vw, 560px);
+    --cover-h: min(100vh, 960px);
+  }
+  @supports (height: 100dvh) {
+    :root { --cover-h: min(100dvh, 960px); }
+  }
+}
+
+/* Телефон в горизонтальной ориентации (568×320, 667×375, 844×390, 932×430):
+   обложка с сердцем, именами и датой помещается в низкий экран целиком */
+@media (min-width: 501px) and (orientation: landscape) and (max-height: 540px) {
+  :root {
+    --col: clamp(340px, min(64vw, 105vh), 460px);
+    --cover-w: clamp(270px, 74vh, 380px);
+  }
+  @supports (height: 100dvh) {
+    :root {
+      --col: clamp(340px, min(64vw, 105dvh), 460px);
+      --cover-w: clamp(270px, 74dvh, 380px);
+    }
+  }
+}
+
+/* Крупные портретные экраны (iPad Pro 13", вертикальные мониторы > 1024 px) */
+@media (min-width: 1025px) and (orientation: portrait) {
+  :root {
+    --col: min(760px, 82vw);
+    --cover-h: min(100vh, 1366px);
+  }
+  @supports (height: 100dvh) {
+    :root { --cover-h: min(100dvh, 1366px); }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   ДИАЛОГИ КАРТЫ И АНКЕТЫ ГОСТЯ
+   ════════════════════════════════════════════════════════════════════ */
 html:has(dialog[open]) { overflow: hidden; }
 dialog {
-  width: min(92vw, 470px); max-height: 87dvh; padding: 48px clamp(18px, 6vw, 36px) 28px;
-  background: var(--paper); color: var(--wine); border: 1px solid var(--red);
-  overscroll-behavior: contain; scrollbar-width: thin; accent-color: var(--red);
+  width: min(calc(100vw - max(24px, env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px))), 470px);
+  max-height: min(88vh, 720px);
+  max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px));
+  padding: 10px clamp(18px, 5vw, 36px) max(26px, calc(18px + env(safe-area-inset-bottom, 0px)));
+  background: var(--paper);
+  color: var(--wine);
+  border: 1px solid var(--red);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  accent-color: var(--red);
 }
-dialog::backdrop { background: rgb(40 3 10 / .64); }
-.close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; font-size: 30px; }
-.wc-map { --wc-map-accent: var(--wine); --wc-map-radius: 0; --wc-map-h: min(48dvh, 380px); }
-dialog .wc-map { margin: 0; }
-fieldset { margin: 20px 0; padding: 0; min-width: 0; border: none; }
+dialog::backdrop {
+  background: rgb(40 3 10 / .64);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.close {
+  position: sticky;
+  top: 4px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  margin: 0 -10px 4px auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 28px;
+  line-height: 1;
+  background: rgb(255 253 246 / .92);
+  transition: background-color .18s ease, color .18s ease, transform .15s ease;
+}
+@media (hover: hover) {
+  .close:hover { background: rgb(169 7 37 / .1); color: var(--red); }
+}
+.close:active { transform: scale(.94); }
+
+.wc-map { --wc-map-width: 100%; --wc-map-accent: var(--wine); --wc-map-radius: 0; --wc-map-h: min(48dvh, 380px); }
+dialog .wc-map { margin: 0 auto; }
+
+fieldset { margin: 18px 0; padding: 0; min-width: 0; border: none; }
 legend { font-weight: 600; padding: 0; margin-bottom: 8px; overflow-wrap: anywhere; }
-form label { display: flex; align-items: center; gap: .55em; min-height: 36px; cursor: pointer; overflow-wrap: anywhere; }
-form :is([type="radio"],[type="checkbox"]) { flex: none; margin: 0; width: 18px; height: 18px; }
-.answer, form textarea { background: transparent; border: none; border-bottom: 1px solid currentColor; width: 100%; padding: 10px 0; color: inherit; font: inherit; }
-form button[type="submit"] { display: block; margin: 26px auto 0; border: 1px solid; border-radius: 999px; padding: 11px 40px; }
-form button[type="submit"]:disabled { opacity: .5; }
+form label {
+  display: flex; align-items: center; gap: .6em;
+  min-height: 40px; padding: 2px 0;
+  cursor: pointer; overflow-wrap: anywhere;
+}
+form :is([type="radio"],[type="checkbox"]) { flex: none; margin: 0; width: 18px; height: 18px; cursor: pointer; }
+.answer, form textarea {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgb(99 8 25 / .42);
+  border-radius: 0;
+  width: 100%;
+  padding: 10px 0;
+  color: inherit;
+  font: inherit;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.answer::placeholder, form textarea::placeholder { color: rgb(99 8 25 / .52); }
+.answer:focus, .answer:focus-visible,
+form textarea:focus, form textarea:focus-visible,
+dialog .wc-count__num:focus, dialog .wc-count__num:focus-visible {
+  outline: none;
+  border-bottom-color: var(--red);
+  box-shadow: 0 1px 0 var(--red);
+}
+form button[type="submit"] {
+  display: block;
+  margin: 24px auto 0;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 11px 42px;
+  transition: background-color .2s ease, color .2s ease, transform .15s ease;
+}
+@media (hover: hover) {
+  form button[type="submit"]:hover:not(:disabled) {
+    background: var(--wine);
+    color: var(--paper);
+  }
+}
+form button[type="submit"]:active:not(:disabled) { transform: scale(.98); }
+form button[type="submit"]:disabled { opacity: .5; cursor: default; }
 #rsvpError { color: var(--red); margin-top: 12px; }
+
+/* Узкие телефоны 320–374 px */
+@media (max-width: 374px) {
+  dialog {
+    width: calc(100vw - 16px);
+    padding-inline: 16px;
+  }
+}
+
+/* Планшеты и компьютеры: просторнее диалог и выше карта */
+@media (min-width: 640px) and (min-height: 600px) {
+  dialog {
+    width: min(88vw, 510px);
+    padding: 12px 40px 32px;
+  }
+  .wc-map { --wc-map-h: min(52dvh, 410px); }
+}
+
+/* Низкие экраны в горизонтали (телефон лёжа): карта и кнопка маршрута на одном экране */
+@media (max-height: 540px) and (orientation: landscape) {
+  dialog {
+    width: min(560px, calc(100vw - max(32px, env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px) + 16px)));
+    max-height: 92dvh;
+    padding: 6px clamp(18px, 4vw, 28px) 18px;
+  }
+  .close { width: 40px; height: 40px; margin-bottom: 0; }
+  .wc-map { --wc-map-h: min(50dvh, 200px); }
+  fieldset { margin: 12px 0; }
+  form button[type="submit"] { margin-top: 16px; }
+}
+
+/* Сенсорные экраны: увеличенные зоны нажатия ≥ 44 px */
+@media (pointer: coarse) {
+  form label { min-height: 44px; padding: 3px 0; }
+  form :is([type="radio"],[type="checkbox"]) { width: 20px; height: 20px; }
+  dialog .wc-count__btn { width: 42px; height: 42px; }
+  form button[type="submit"] { min-height: 46px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media print {
+  :root { --col: 100%; --page: 100%; }
+  body { background: var(--paper); }
+  .invite { max-width: none; }
+  dialog { display: none !important; }
+}

@@ -209,8 +209,15 @@
     const point = track.getPointAtLength(Math.max(0, Math.min(1, progress)) * length);
     marker.style.transform = 'translate(' + (point.x - 686) * unit + 'px,' + (point.y - 590) * unit + 'px)';
   }
+  function refreshLayout() { fitAll(); moveMarker(); }
   window.addEventListener('scroll', moveMarker, { passive: true });
-  window.addEventListener('resize', () => { fitAll(); moveMarker(); });
+  window.addEventListener('resize', refreshLayout);
+  window.addEventListener('orientationchange', refreshLayout);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(refreshLayout);
+    ro.observe($('.invite'));
+    ro.observe($('.lace-front'));
+  }
   schedule(sampleEvents.map(([time, title, desc]) => ({ time, title, desc })));
 
   const survey = byId('surveyDialog'), map = byId('mapDialog');
@@ -227,7 +234,7 @@
   mapButton.addEventListener('click', () => map.showModal());
   surveyButton.addEventListener('click', () => {
     survey.showModal();
-    form.elements.guestName.focus();
+    if (!matchMedia('(pointer: coarse)').matches) form.elements.guestName.focus();
   });
 
   function applyMap() {
