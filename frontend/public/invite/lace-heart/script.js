@@ -58,7 +58,8 @@
   function fitAll() {
     cancelAnimationFrame(fitFrame);
     fitFrame = requestAnimationFrame(() => {
-      document.querySelectorAll('[data-ink]:not(.original), .program li:not(.original) > *').forEach(fit);
+      document.querySelectorAll('[data-ink]:not(.original), .program h3, .program time').forEach(fit);
+      layoutTrack();
     });
   }
 
@@ -161,76 +162,81 @@
     }
   }
 
-  const program = $('.program');
   const list = $('.program ol');
-  const sampleEvents = [...list.children].map(row => [...row.children].map(n => n.textContent));
   const track = $('#track path');
   const marker = $('.marker');
-  let length = 0;
+  let length = 0, startY = 0, span = 0;
   let previousSchedule;
   function schedule(events) {
-    if (!Array.isArray(events) || !events.length || JSON.stringify(events) === previousSchedule) return;
-    previousSchedule = JSON.stringify(events);
-    const rows = events.filter(e => e && typeof e.title === 'string');
-    if (!rows.length) return;
+    if (!Array.isArray(events)) return;
+    // В редакторе «Добавить пункт» сначала создаёт пустую строку.
+    const rows = events.filter(Boolean).map(e => [e.time, e.title, e.desc].map(
+      value => typeof value === 'string' ? value.trim() : ''
+    )).filter(values => values.some(Boolean));
+    const signature = JSON.stringify(rows);
+    if (signature === previousSchedule) return;
+    previousSchedule = signature;
     list.replaceChildren();
-    const height = 2185 + (rows.length - 3) * 460;
-    program.style.setProperty('--height', height);
-    program.classList.toggle('extended', rows.length !== 3);
-    byId('track').setAttribute('viewBox', '0 0 1024 ' + height);
-    for (const id of ['line', 'event1', 'event2', 'event3']) byId(id).setAttribute('hidden', '');
-    let path = 'M686 590';
-    rows.forEach((event, i) => {
+    rows.forEach(values => {
       const row = document.createElement('li');
-      const values = [event.time || '', event.title, event.desc || ''];
       ['time', 'h3', 'p'].forEach((tag, j) => {
         const node = document.createElement(tag);
         node.textContent = values[j];
         row.append(node);
       });
-      if (rows.length === 3 && values.every((v, j) => v === sampleEvents[i][j])) {
-        row.className = 'original';
-        byId('event' + (i + 1)).removeAttribute('hidden');
-      }
       list.append(row);
-      const y = 590 + i * 460;
-      const x = i % 2 ? 270 : 770;
-      const last = i === rows.length - 1;
-      const endX = i % 2 ? 686 : 336;
-      path += last
-        ? ' C' + x + ' ' + (y + 210) + ' ' + (1024 - x) + ' ' + (y + 260) + ' ' + endX + ' ' + (y + 333)
-        : ' C' + x + ' ' + (y + 300) + ' ' + (1024 - x) + ' ' + (y + 108) + ' ' + endX + ' ' + (y + 460);
     });
-    if (rows.length === 3) {
-      byId('line').removeAttribute('hidden');
-      // Ось пунктирной линии макета (сама линия в оригинале разбита на контуры штрихов).
-      path = 'M686 590 C794 765 673 824 509 846 C365 865 294 938 287 1050 ' +
-        'C295 1177 357 1256 467 1303 C610 1357 738 1430 728 1555 C710 1767 575 1850 332 1841';
-    }
-    track.setAttribute('d', path);
-    length = track.getTotalLength();
-    moveMarker();
     fitAll();
   }
 
-  function moveMarker() {
-    if (!length || !program.offsetWidth) return;
-    const box = program.getBoundingClientRect();
-    const unit = box.width / 1024;
-    const progress = (innerHeight * .5 - box.top - 590 * unit) / (box.height - 930 * unit);
-    const point = track.getPointAtLength(Math.max(0, Math.min(1, progress)) * length);
-    marker.style.transform = 'translate(' + (point.x - 686) * unit + 'px,' + (point.y - 590) * unit + 'px)';
+  function layoutTrack() {
+    const count = list.childElementCount;
+    const width = list.getBoundingClientRect().width;
+    marker.hidden = !count;
+    if (!width || !count) {
+      track.removeAttribute('d');
+      length = 0;
+      return;
+    }
+    // Все строки сетки равны самой высокой. Оставляем между ними место
+    // для изгиба и сердца даже при длинных описаниях.
+    const rowHeight = list.firstElementChild.getBoundingClientRect().height;
+    list.style.setProperty('--row-space', rowHeight * .70 + 'px');
+    startY = rowHeight / 2;
+    span = list.getBoundingClientRect().height - rowHeight;
+    const step = count > 1 ? span / (count - 1) : 0;
+    const bend = step * .60;
+    let x = width * .67;
+    let path = 'M' + x + ' ' + startY;
+    // Одна зеркальная дуга на промежуток. Вертикальные касательные
+    // с обеих сторон стыка совпадают, после последнего пункта дуги нет.
+    for (let i = 1; i < count; i++) {
+      const y = startY + i * step;
+      const nextX = width - x;
+      path += ' C' + x + ' ' + (y - step + bend) + ' ' + nextX + ' ' + (y - bend) + ' ' + nextX + ' ' + y;
+      x = nextX;
+    }
+    track.setAttribute('d', path);
+    length = count > 1 ? track.getTotalLength() : 0;
+    if (length) moveMarker();
+    else marker.style.transform = 'translate(' + x + 'px,' + startY + 'px)';
   }
-  function refreshLayout() { fitAll(); moveMarker(); }
+
+  function moveMarker() {
+    if (!length || !list.offsetWidth) return;
+    const progress = (innerHeight * .5 - list.getBoundingClientRect().top - startY) / span;
+    const point = track.getPointAtLength(Math.max(0, Math.min(1, progress)) * length);
+    marker.style.transform = 'translate(' + point.x + 'px,' + point.y + 'px)';
+  }
   window.addEventListener('scroll', moveMarker, { passive: true });
-  window.addEventListener('resize', refreshLayout);
-  window.addEventListener('orientationchange', refreshLayout);
+  window.addEventListener('resize', fitAll);
+  window.addEventListener('orientationchange', fitAll);
   if (window.ResizeObserver) {
-    const ro = new ResizeObserver(refreshLayout);
+    const ro = new ResizeObserver(fitAll);
     ro.observe($('.invite'));
     ro.observe($('.lace-front'));
+    ro.observe(list);
   }
-  schedule(sampleEvents.map(([time, title, desc]) => ({ time, title, desc })));
 
   const map = byId('mapDialog');
   const form = byId('rsvpForm');

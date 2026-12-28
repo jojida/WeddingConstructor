@@ -22,6 +22,35 @@ const draft = id => ({
 });
 const routeFor = id => `/invite/${id === 'mediterranean' ? '' : `${id}/`}index.html`;
 
+async function checkLaceSchedule(page, sample) {
+  const extra = { time: '20:00', title: 'Танцы', desc: 'Приглашаем на танцпол!' };
+  for (const events of [[...sample, { time: '', title: '' }], [...sample, extra], sample.slice(1), [extra], sample]) {
+    const count = events.filter(e => e.title).length;
+    await page.evaluate(schedule => window.postMessage({ type: 'wc:data', payload: { schedule } }, location.origin), events);
+    await page.waitForFunction(count => document.querySelectorAll('.program li').length === count, count);
+    const result = await page.locator('.timeline').evaluate(async timeline => {
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const path = timeline.querySelector('path');
+      const length = path.getTotalLength();
+      const center = el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top + rect.height / 2 - timeline.getBoundingClientRect().top;
+      };
+      const rows = [...timeline.querySelectorAll('li')];
+      return {
+        times: rows.map(r => center(r.querySelector('time'))),
+        titles: rows.map(r => center(r.querySelector('h3'))),
+        length, last: center(rows.at(-1)), end: length && path.getPointAtLength(length).y,
+      };
+    });
+    assert.deepEqual(result.times, result.titles, 'Every time must line up with its event');
+    const step = result.times[1] - result.times[0];
+    assert.ok(result.times.every((y, i, a) => i < 2 || Math.abs(y - a[i - 1] - step) < .1), 'Uneven event spacing');
+    if (count === 1) assert.equal(result.length, 0);
+    else assert.ok(Math.abs(result.end - result.last) < .1, 'Track must stop at the last event');
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
   try {
@@ -38,6 +67,7 @@ const routeFor = id => `/invite/${id === 'mediterranean' ? '' : `${id}/`}index.h
         await page.waitForFunction(() => !!document.querySelector('.wc-music-btn'));
         const textBefore = await page.locator('[data-edit="inviteText"]').first().textContent().catch(() => null);
         if (id === 'lace-heart') {
+          await checkLaceSchedule(page, payload.schedule);
           const visibleLooks = () => page.locator('.looks img:visible').evaluateAll(imgs => imgs.map(img => new URL(img.src).pathname));
           const men = await visibleLooks();
           assert.deepEqual(men, [1, 2, 3].map(n => payload.customData['dressMan' + n]));

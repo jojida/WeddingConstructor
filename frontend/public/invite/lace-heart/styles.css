@@ -134,28 +134,52 @@ button {
 .map-trigger:focus-visible { outline-color: var(--sky); }
 .map-trigger:active, .survey-submit:active { transform: scale(.98); }
 
-.program { overflow: hidden; background: var(--paper); color: var(--red); }
+.program {
+  /* Нижний край бумаги занимает 300 единиц. Последняя строка остаётся над ним. */
+  height: auto; padding: calc(505 * var(--u)) 0 calc(375 * var(--u));
+  overflow: hidden; background: var(--paper); color: var(--red);
+}
 /* Перехлёст в 1 px убирает субпиксельную белую нитку на стыке рваного края при дробном DPR */
 .edge-top { top: -1px; height: calc(200 * var(--u) + 1px); }
 .edge-bottom { top: auto; bottom: -1px; height: calc(300 * var(--u) + 1px); }
-.schedule-top { height: calc(2185 * var(--u)); }
-.marker { pointer-events: none; }
-.program ol { position: absolute; inset: calc(500 * var(--u)) 0 calc(330 * var(--u)); list-style: none; }
-.program li {
-  position: relative; height: calc(460 * var(--u)); width: 100%; color: var(--wine);
-  font-size: calc(35 * var(--u)); overflow-wrap: anywhere;
+.schedule-top { height: calc(475 * var(--u)); }
+.timeline { position: relative; }
+#track path {
+  stroke: #2a2423; stroke-width: max(1px, calc(2.8 * var(--u)));
+  stroke-linecap: round; stroke-dasharray: calc(13 * var(--u)) calc(10 * var(--u));
 }
-.program li.original { clip-path: inset(50%); }
-.program li > * { position: absolute; }
-.program li:nth-child(odd) > :is(h3,p) { left: 3%; }
-.program li:nth-child(even) > :is(h3,p) { right: 3%; text-align: center; }
-.program li:nth-child(odd) time { right: 2.5%; }
-.program li:nth-child(even) time { left: 3%; }
-.program h3 { font: 400 calc(80 * var(--u))/1 LaceHeading, serif; text-transform: uppercase; color: var(--red); }
-.program h3 { width: 57%; height: calc(115 * var(--u)); display: grid; align-items: center; }
-.program li p { width: 54%; height: calc(191 * var(--u)); top: calc(148 * var(--u)); }
-.program time { width: 24%; top: calc(54 * var(--u)); font: italic calc(84 * var(--u))/1 Georgia, serif; color: #bad8f2; white-space: nowrap; }
-.program.extended path { stroke: #000; stroke-width: 3; stroke-dasharray: 17 4; }
+.marker {
+  position: absolute; left: 0; top: 0; pointer-events: none;
+  width: calc(86 * var(--u)); height: calc(79 * var(--u));
+  translate: -50% -50%;
+}
+.program ol {
+  display: grid; grid-auto-rows: 1fr; row-gap: max(calc(175 * var(--u)), var(--row-space, 0px));
+  list-style: none;
+}
+.program li {
+  display: grid; grid-template-columns: 3% 53% 19% 22% 3%;
+  grid-template-areas: ". title . time ." ". desc . . .";
+  align-content: start; color: var(--wine); text-align: center;
+  font-size: max(12px, calc(35 * var(--u))); overflow-wrap: anywhere;
+}
+.program li:nth-child(even) {
+  grid-template-columns: 3% 22% 19% 53% 3%;
+  grid-template-areas: ". time . title ." ". . . desc .";
+}
+.program h3, .program time {
+  display: grid; align-content: safe center; height: calc(112 * var(--u)); min-width: 0;
+}
+.program h3 {
+  grid-area: title; font: 400 calc(77 * var(--u))/1.04 LaceHeading, serif;
+  text-transform: uppercase; color: var(--red);
+}
+.program time {
+  grid-area: time; font: italic calc(82 * var(--u))/1 Georgia, serif;
+  font-variant-numeric: tabular-nums; color: #bad8f2; white-space: nowrap;
+}
+.program li p { grid-area: desc; white-space: pre-line; }
+.program li p:not(:empty) { margin-top: calc(20 * var(--u)); }
 
 .dress, .menu, .survey, .closing { background: var(--sky); }
 .dress, .menu, .survey { box-shadow: 0 1px 0 var(--sky); }
