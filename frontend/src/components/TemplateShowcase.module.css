@@ -39,7 +39,7 @@
    Вытянут примерно как обычный телефон (весь ~1 : 1,9), но окно с
    приглашением — 9:16,4, почти пропорции открытки: в длинном окне миниатюры
    приходилось отдалять, и сверху и снизу оставались поля. Остаток высоты —
-   адресная строка с доменом пары внизу экрана. Стоит справа, выше открытки
+   индикатор жестов внизу экрана. Стоит справа, выше открытки
    и перекрывает её край; рамка тонкая (0,8cqw), как у weddingpost. */
 .phone {
   position: absolute;
@@ -71,24 +71,12 @@
   aspect-ratio: 9 / 16.4;
   overflow: hidden;
 }
-/* Адресная строка браузера: домен из имён пары (evgeniy-nadezhda.ru) —
-   свой домен можно подключить на любом тарифе. Кегль для длинных имён
-   уменьшается в TemplateShowcase.tsx, крайний случай — многоточие. */
-.address {
+/* Нижняя панель телефона сохраняет прежнюю высоту превью. */
+.screen::after {
+  content: '';
   display: block;
   height: 5.6cqw;
-  padding: 0 1.8cqw;
-  background: #eeebe6;
-  border-top: 0.15cqw solid rgba(60,45,30,.08);
-  color: #7a7268;
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-weight: 500;
-  line-height: 5.6cqw;
-  letter-spacing: .01em;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  background: linear-gradient(#484440 0 0) center / 14cqw 0.95cqw no-repeat #eeebe6;
 }
 
 .stage:hover .paper { transform: translateY(-1cqw) rotate(-0.6deg); }

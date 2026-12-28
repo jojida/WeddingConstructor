@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { Check, ListChecks, Mail, Plus, Send } from 'lucide-react';
-import { useAuthStore } from '@/store/auth';
+import { Check, Images, LayoutGrid, ListChecks, Plus } from 'lucide-react';
+import Navbar from '@/components/Navbar';
+import { FREE_RSVP_LIMIT } from '@/lib/plans';
 import api from '@/lib/api';
 import { TEMPLATES, ALL_TEMPLATES, SITE_URL, VK_URL, YANDEX_REVIEWS_URL, LEGAL, PLANS, sampleWeddingDate, templateSampleDate } from '@/lib/constants';
 import { templateCardData } from '@/lib/template-card';
@@ -16,82 +17,6 @@ import { usePreviewNames } from '@/lib/use-preview-names';
 import { reachGoal, GOAL } from '@/lib/metrika';
 import styles from './page.module.css';
 import card from '@/components/PlanCard.module.css';
-
-// ─── Header ───────────────────────────────────────────────────────────────────
-function Header() {
-  const { user, logout } = useAuthStore();
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  return (
-    <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ''}`}>
-      <div className={styles.headerInner}>
-        <Link href="/" className={styles.logo}>
-          <img src="/brand/logo-mark.svg" alt="" width="31" height="22" style={{ display: 'block' }} />
-          WeddingCraft
-        </Link>
-
-        <nav className={styles.nav}>
-          <Link href="/templates" className={styles.navLink}>Шаблоны</Link>
-          <Link href="/print" className={styles.navLink}>Для печати</Link>
-          <a href="#how" className={styles.navLink}>Возможности</a>
-          <a href="#rsvp" className={styles.navLink}>Управление</a>
-          <Link href="/blog" className={styles.navLink}>Статьи</Link>
-          <a href="#pricing" className={styles.navLink}>Цены</a>
-        </nav>
-
-        <div className={styles.headerActions}>
-          {user ? (
-            <>
-              <Link href="/dashboard" className={styles.btnLogin}>Мои сайты</Link>
-              <button onClick={logout} className={styles.btnLogin}>Выйти</button>
-            </>
-          ) : (
-            <>
-              <Link href="/auth" className={styles.btnLogin}>Войти</Link>
-              <Link href="/templates" className={styles.btnStart}>Начать</Link>
-            </>
-          )}
-        </div>
-
-        <button className={styles.burger} onClick={() => setMenuOpen(!menuOpen)} aria-label="Меню">
-          <span className={styles.burgerLine} />
-          <span className={styles.burgerLine} />
-          <span className={styles.burgerLine} />
-        </button>
-      </div>
-
-      {menuOpen && (
-        <div className={styles.mobileMenu}>
-          <Link href="/templates" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Шаблоны</Link>
-          <Link href="/print" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Печатные приглашения · 290 ₽</Link>
-          <a href="#how" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Возможности</a>
-          <a href="#rsvp" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Управление</a>
-          <Link href="/blog" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Статьи</Link>
-          <a href="#pricing" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Цены</a>
-          <div className={styles.mobileDivider} />
-          {user ? (
-            <>
-              <Link href="/dashboard" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Мои сайты</Link>
-              <button onClick={() => { logout(); setMenuOpen(false); }} className={styles.mobileLink}>Выйти</button>
-            </>
-          ) : (
-            <>
-              <Link href="/auth" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Войти</Link>
-              <Link href="/templates" className={styles.mobileCta} onClick={() => setMenuOpen(false)}>Начать создание</Link>
-            </>
-          )}
-        </div>
-      )}
-    </header>
-  );
-}
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 /* Первый экран: слева обещание и кнопка, справа телефон с живым приглашением
@@ -120,26 +45,27 @@ function Hero() {
               тексте фраза стоит 3 раза — здесь, в заголовке «Как это работает» и в FAQ.
               Больше не добавлять: Яндекс понижает тексты, написанные для роботов. */}
           <p className={styles.heroSubtitle}>
-            Сделайте приглашение на свадьбу онлайн: ваши фото и музыка в одной красивой ссылке для всех гостей.
-            Начните бесплатно, а карту и программу дня добавьте, когда будете готовы.
+            Сделайте приглашение на свадьбу онлайн. Добавьте любимые фотографии и музыку,
+            отправьте гостям одну ссылку и узнайте, кто придёт.
           </p>
 
           <div className={styles.heroCtas}>
             <Link href="/templates" className={styles.heroCtaPrimary}>Создать бесплатно</Link>
             <a href="#how" className={styles.heroCtaLink}>Как это работает ↓</a>
           </div>
-          <div className={styles.heroNote}>Редактор без регистрации · Разовая оплата, без подписки</div>
+          <div className={styles.heroNote}>Редактор без регистрации. Бесплатно видны первые {FREE_RSVP_LIMIT}&nbsp;ответов.</div>
 
-          <ul className={styles.heroPerks}>
-            <li><Mail size={15} strokeWidth={1.8} aria-hidden="true" />Конверт и живая обложка</li>
+          <ul className={styles.heroPerks} aria-label="В бесплатном тарифе">
+            <li><LayoutGrid size={15} strokeWidth={1.8} aria-hidden="true" />Любой шаблон</li>
+            <li><Images size={15} strokeWidth={1.8} aria-hidden="true" />Фото и музыка</li>
             <li><ListChecks size={15} strokeWidth={1.8} aria-hidden="true" />Анкета для гостей</li>
-            <li><Send size={15} strokeWidth={1.8} aria-hidden="true" />Ответы в Telegram</li>
           </ul>
         </div>
 
-        <div className={styles.heroDevice}>
+        <figure className={styles.heroDevice}>
           <HeroPhone />
-        </div>
+          <figcaption className={styles.heroNote}>Анимация конверта доступна с тарифа «Премиум»</figcaption>
+        </figure>
       </div>
     </section>
   );
@@ -269,7 +195,7 @@ function Pricing() {
         </div>
 
         <p className={styles.pricingNote} data-animate>
-          Ссылка на WeddingCraft входит в тариф. Свой домен можно купить отдельно и подключить в кабинете.
+          Во все тарифы входит ссылка на weddingcraft.ru. Свой домен можно купить отдельно и подключить в кабинете.
         </p>
       </div>
     </section>
@@ -323,7 +249,7 @@ function Footer() {
             <ul className={styles.footerLinks}>
               <li><Link href="/templates" className={styles.footerLink}>Шаблоны приглашений</Link></li>
               <li><Link href="/print" className={styles.footerLink}>Печатные приглашения · 290 ₽</Link></li>
-              <li><a href="#rsvp" className={styles.footerLink}>Управление</a></li>
+              <li><a href="#rsvp" className={styles.footerLink}>Анкета для гостей</a></li>
               <li><Link href="/rassadka-gostey-na-svadbu" className={styles.footerLink}>Рассадка гостей</Link></li>
             </ul>
           </div>
@@ -389,14 +315,14 @@ function Footer() {
    «Анкета для гостей на свадьбу» — поисковый запрос, его не менять. */
 function RsvpSection() {
   const simple = [
-    'Участие и напитки — в одной анкете',
-    'Уведомления в Telegram или на почту',
-    'Все ответы — в вашем кабинете',
+    'Гости отмечают, придут ли и с кем',
+    'Выбирают напитки в той же анкете',
+    `В кабинете видны первые ${FREE_RSVP_LIMIT} ответов. Остальные сохраняются`,
   ];
   const advanced = [
-    'Составьте список приглашённых',
-    'Отправьте каждому ссылку с личным обращением',
-    'Посмотрите, кто уже ответил',
+    'Отправьте каждому гостю именную ссылку',
+    'Получайте уведомления в Telegram или на почту',
+    'Смотрите все ответы и статистику в кабинете',
   ];
 
   // Тёплая полоса во всю ширину и две колонки без карточек: между карточками
@@ -411,8 +337,8 @@ function RsvpSection() {
 
         <div className={styles.rsvpCols} data-animate>
           <div className={styles.rsvpCol}>
-            <span className={styles.chip}>Ответы гостей</span>
-            <h3 className={styles.rsvpTitle}>Анкета + уведомления</h3>
+            <span className={styles.chip}>Бесплатно</span>
+            <h3 className={styles.rsvpTitle}>Кто придёт на свадьбу</h3>
             <ul className={styles.rsvpList}>
               {simple.map(t => (
                 <li key={t}><Check className={styles.listCheck} size={16} strokeWidth={2.2} aria-hidden="true" />{t}</li>
@@ -420,9 +346,8 @@ function RsvpSection() {
             </ul>
           </div>
           <div className={styles.rsvpCol}>
-            <span className={`${styles.chip} ${styles.chipWarm}`}>Именные приглашения</span>
-            <h3 className={styles.rsvpTitle}>Каждому — своё приглашение</h3>
-            {/* Номера — это порядок действий: список → ссылки → ответы */}
+            <span className={`${styles.chip} ${styles.chipWarm}`}>Премиум и Максимум</span>
+            <h3 className={styles.rsvpTitle}>Все ответы и уведомления</h3>
             <ol className={styles.rsvpSteps}>
               {advanced.map((t, i) => (
                 <li key={t}><span className={styles.rsvpNum} aria-hidden="true">{i + 1}</span>{t}</li>
@@ -587,7 +512,7 @@ const FAQ_ITEMS: { q: string; a: string; more?: { href: string; text: string } }
   },
   {
     q: 'Можно ли опубликовать сайт бесплатно?',
-    a: 'Да: любой шаблон, имена, дата, тексты, фото и музыка входят в бесплатный тариф. Анкета тоже работает — в кабинете видно первые 5 ответов. Карта проезда, программа дня и анимация открытия — в платных.',
+    a: `Да. В бесплатный тариф входят любой шаблон, имена, дата, тексты, фото, музыка и анкета. В кабинете видны первые ${FREE_RSVP_LIMIT} ответов. Анимация открытия конверта, карта и программа дня доступны с тарифа «Премиум».`,
   },
   {
     q: 'Можно ли редактировать сайт после оплаты?',
@@ -595,7 +520,7 @@ const FAQ_ITEMS: { q: string; a: string; more?: { href: string; text: string } }
   },
   {
     q: 'Что умеет анкета для гостей?',
-    a: 'Собирает подтверждения участия и выбор напитков. Ответы видны в кабинете; уведомления можно получать в Telegram или на почту.',
+    a: `Гости подтверждают участие и выбирают напитки. Бесплатно видны первые ${FREE_RSVP_LIMIT} ответов. С тарифа «Премиум» доступны все ответы, статистика и уведомления в Telegram или на почту.`,
   },
   {
     q: 'Есть ли печатные приглашения на свадьбу?',
@@ -710,7 +635,7 @@ export default function HomePage() {
     // владельца): страница показывается сразу. В окне сайта редактора она осталась.
     <div className={styles.page}>
       <JsonLd />
-      <Header />
+      <Navbar />
       <Hero />
       <TemplatesSection />
       {/* Старые ссылки «/#features» (закладки, поиск) — к «Как это работает» */}

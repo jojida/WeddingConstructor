@@ -49,8 +49,9 @@ export default function TemplatesCatalog({ sampleFrom }: { sampleFrom: number })
           <p className={styles.subtitle}>
             {TEMPLATES.length} дизайнов для вашего дня. Откройте пример и найдите свой стиль.
           </p>
-          <p className={styles.subtitle} style={{ marginTop: 6, fontSize: 14, opacity: 0.85 }}>
-            Редактор без регистрации. Начать можно бесплатно.
+          <p className={styles.catalogNote}>
+            Редактор доступен без регистрации. Ссылка на weddingcraft.ru входит в любой тариф.
+            Свой домен можно купить отдельно.
           </p>
           <div className={styles.names}>
             <div className={styles.namesTitle} id="catalog-names-title">Посмотрите шаблоны со своими именами</div>

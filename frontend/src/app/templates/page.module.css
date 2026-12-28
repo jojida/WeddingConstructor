@@ -44,9 +44,17 @@
   font-size: 17px;
   color: var(--on-surface-variant);
   max-width: 520px;
-  margin: 0 auto 40px;
+  margin: 0 auto;
   line-height: 1.7;
   font-family: var(--font-inter);
+}
+.catalogNote {
+  max-width: 500px;
+  margin: 10px auto 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--on-surface-variant);
+  text-wrap: balance;
 }
 
 /* ─── Filters ───────────────────────────────────────────────────────────────── */

@@ -44,126 +44,6 @@
 }
 .listCheck { flex-shrink: 0; margin-top: 2px; color: var(--wine); }
 
-/* ── Header ─────────────────────────────────────────────────────────────────── */
-.header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 100;
-  background: rgba(250, 248, 245, 0.80);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(206, 197, 186, 0.3);
-  transition: padding 0.3s ease;
-}
-.headerScrolled { padding: 0; }
-
-.headerInner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 16px 80px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 40px;
-}
-.headerScrolled .headerInner { padding: 10px 80px; }
-
-.logo {
-  /* Монограмма и слово — одной строкой, gap вместо отступов у картинки. */
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--font-playfair);
-  font-size: 20px;
-  font-weight: 500;
-  color: var(--on-surface);
-  text-decoration: none;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.nav { display: flex; align-items: center; gap: 40px; }
-.navLink {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--on-surface-variant);
-  text-decoration: none;
-  transition: color 0.3s;
-  white-space: nowrap;
-}
-.navLink:hover { color: var(--wine); }
-/* С пунктом «Статьи» их шесть: на узком экране компьютера (1101–1280 px) «Для печати»
-   переносилось на вторую строку. Пункты не переносим, промежутки там делаем уже. */
-@media (max-width: 1280px) { .nav { gap: 26px; } }
-
-.headerActions { display: flex; align-items: center; gap: 24px; }
-.btnLogin {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--on-surface-variant);
-  text-decoration: none;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: var(--font-inter);
-  transition: color 0.2s;
-}
-.btnLogin:hover { color: var(--wine); }
-
-.btnStart {
-  padding: 10px 24px;
-  background: var(--charcoal);
-  color: #fff;
-  border-radius: 50px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-family: var(--font-inter);
-  text-decoration: none;
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: 0 4px 20px rgba(54, 69, 79, 0.25);
-  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-}
-.btnStart:hover { opacity: 0.9; transform: translateY(-1px); }
-
-.burger { display: none; background: none; border: none; cursor: pointer; padding: 4px; flex-direction: column; gap: 5px; }
-.burgerLine { display: block; width: 22px; height: 1.5px; background: var(--on-surface); transition: all 0.2s; }
-
-.mobileMenu {
-  display: none;
-  flex-direction: column;
-  padding: 16px 24px 28px;
-  border-top: 1px solid rgba(206,197,186,0.3);
-  background: rgba(250,248,245,0.98);
-}
-.mobileLink {
-  padding: 14px 0; font-size: 15px; color: var(--on-surface);
-  text-decoration: none; border: none; border-bottom: 1px solid rgba(206,197,186,0.2);
-  background: none; cursor: pointer; font-family: var(--font-inter); text-align: left;
-  display: block; transition: color 0.2s;
-}
-.mobileLink:hover { color: var(--wine); }
-.mobileDivider { height: 1px; background: rgba(206,197,186,0.2); margin: 8px 0; }
-.mobileCta {
-  display: block; margin-top: 16px; padding: 14px; background: var(--charcoal);
-  color: #fff; border-radius: 50px; font-size: 13px; font-weight: 600;
-  text-decoration: none; text-align: center; letter-spacing: 0.06em; text-transform: uppercase;
-  transition: opacity 0.2s;
-}
-.mobileCta:hover { opacity: 0.9; }
-
-@media (max-width: 1100px) {
-  .nav, .headerActions { display: none; }
-  .burger { display: flex; }
-  .mobileMenu { display: flex; }
-  .headerInner, .headerScrolled .headerInner { padding-left: 24px; padding-right: 24px; }
-}
-
 /* ── Hero ───────────────────────────────────────────────────────────────────── */
 .hero {
   position: relative;
@@ -190,13 +70,13 @@
   max-width: 1280px; margin: 0 auto;
   padding: 48px 80px 40px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.09fr);
   align-items: center;
   gap: 48px;
   width: 100%;
 }
 
-.heroText { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; text-align: left; }
+.heroText { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; text-align: left; container-type: inline-size; }
 
 /* Появление первого экрана — чистый CSS, без ожидания JS. Раньше эти блоки
    были [data-animate] и оставались прозрачными до гидратации: на медленной
@@ -237,7 +117,8 @@
 
 .heroHeadline {
   font-family: var(--font-playfair);
-  font-size: 58px;
+  /* «Сайт-приглашение» должно помещаться в свою колонку рядом с телефоном. */
+  font-size: min(58px, 11.1cqw);
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -262,7 +143,15 @@
   padding-bottom: 2px; transition: border-color .2s, color .2s;
 }
 .heroCtaLink:hover { color: var(--wine); border-color: var(--wine); }
-.heroNote { margin-top: -8px; font-family: var(--font-inter); font-size: 13px; color: #8a8378; letter-spacing: 0.02em; }
+.heroNote {
+  margin-top: -8px;
+  font-family: var(--font-inter);
+  font-size: 13px;
+  color: #6b6258;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+.heroDevice .heroNote { text-align: center; margin-top: 6px; }
 .heroPerks {
   display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 6px 0 0; padding: 0;
 }
@@ -478,6 +367,7 @@
 
 /* ── Секции с заголовком и карточками (анкета, сравнение, FAQ…) ─────────────── */
 .featuresSection { padding: 64px 0; }
+.featuresSection, .pricingSection, .templatesSection { scroll-margin-top: 69px; }
 /* Невидимый якорь для старых ссылок «/#features» — под шапкой, как у секций */
 .anchor { display: block; height: 0; scroll-margin-top: 60px; }
 
@@ -762,9 +652,7 @@
 /* ── Responsive ─────────────────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .sectionInner { padding: 0 40px; }
-  .headerInner { padding: 16px 40px; }
-  .heroGrid { padding: 40px 40px; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 32px; }
-  .heroHeadline { font-size: 52px; }
+  .heroGrid { padding: 40px; gap: 32px; }
   .footerGrid { grid-template-columns: 1fr 1fr; gap: 40px; }
   .pricingNote { padding: 0 20px; }
   .rsvpCol { padding: 4px 32px 8px; }
@@ -779,7 +667,6 @@
 
 @media (max-width: 768px) {
   .sectionInner { padding: 0 20px; }
-  .headerInner { padding: 14px 20px; }
   .heroGrid { grid-template-columns: 1fr; padding: 28px 20px 24px; gap: 8px; }
   .heroText { align-items: center; text-align: center; gap: 18px; }
   .heroCtas { justify-content: center; }
@@ -788,7 +675,7 @@
   /* телефон: секции плотнее — на узком экране пустота заметнее */
   .templatesSection, .howSection, .featuresSection, .pricingSection, .ctaSection { padding: 44px 0; }
   .templatesSection { padding-top: 40px; }
-  .heroHeadline { font-size: 36px; }
+  .heroHeadline { font-size: min(36px, 11.1cqw); }
   .sectionTitle { font-size: 30px; }
   .howSteps { display: flex; flex-direction: column; gap: 0; }
   .howStep { flex-direction: row; gap: 16px; }
@@ -820,12 +707,4 @@
   .ctaBox { padding: 52px 22px; border-radius: 26px; }
   .ctaTitle { font-size: 31px; }
   .footerGrid { grid-template-columns: 1fr; gap: 32px; }
-  .nav, .headerActions { display: none; }
-  .burger { display: flex; }
-  .mobileMenu { display: flex; }
-}
-
-/* «Сайт-приглашение» не переносится: на 320px при 36px слово шире экрана */
-@media (max-width: 360px) {
-  .heroHeadline { font-size: 31px; }
 }

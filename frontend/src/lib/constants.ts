@@ -47,14 +47,17 @@ export function sampleWeddingDate(daysAhead = 90, now = Date.now()): string {
   return new Date(nextMonth + daysAhead * 86400000).toISOString().slice(0, 10);
 }
 
-/** Дата свадьбы в демо и карточке шаблона: у шаблона может быть своя
-    (sampleDaysAhead в TEMPLATES), чтобы демо не показывали одну и ту же. */
+/** Общая дата для демо и карточки. Сезонным дизайнам можно задать месяц и день. */
 export function templateSampleDate(tpl?: unknown, now?: number): string {
-  const sample = tpl as { sampleDaysAhead?: number; sampleDateArtwork?: boolean } | undefined;
+  const sample = tpl as { sampleDaysAhead?: number; sampleMonthDay?: string; sampleDateArtwork?: boolean } | undefined;
   // «12 | 13 | 12» в «Кружевном сердце» — часть рисунка. Когда пара
   // выберет дату, она заменит рисунок и в редакторе, и на открытке.
   if (sample?.sampleDateArtwork) return '';
-  return sampleWeddingDate(typeof sample?.sampleDaysAhead === 'number' ? sample.sampleDaysAhead : 90, now);
+  const earliest = sampleWeddingDate(sample?.sampleDaysAhead ?? 90, now);
+  if (!sample?.sampleMonthDay) return earliest;
+  // Сохраняем запас для обратного отсчёта и срока ответа гостей.
+  const year = Number(earliest.slice(0, 4)) + (sample.sampleMonthDay < earliest.slice(5) ? 1 : 0);
+  return `${year}-${sample.sampleMonthDay}`;
 }
 
 /** Дедлайн ответа гостей по умолчанию: за 3 недели до свадьбы, формат ДД.ММ.ГГ.
@@ -131,7 +134,7 @@ const HANDMADE_TEMPLATES = [
     defaultGallery: [] as string[],
     sampleBride: 'Александра',
     sampleGroom: 'Григорий',
-    sampleDaysAhead: 212,
+    sampleMonthDay: '12-12',
   },
   {
     id: 'forest',

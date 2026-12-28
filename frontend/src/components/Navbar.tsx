@@ -6,6 +6,15 @@ import { Menu, X } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
 import styles from './Navbar.module.css';
 
+const navigation = [
+  { href: '/templates', label: 'Шаблоны' },
+  { href: '/print', label: 'Для печати' },
+  { href: '/#how', label: 'Возможности' },
+  { href: '/#rsvp', label: 'Анкета для гостей' },
+  { href: '/blog', label: 'Статьи' },
+  { href: '/#pricing', label: 'Цены' },
+];
+
 export default function Navbar() {
   const { user, logout } = useAuthStore();
   const pathname = usePathname();
@@ -26,16 +35,13 @@ export default function Navbar() {
           WeddingCraft
         </Link>
 
-        <nav className={styles.links}>
-          <Link href="/templates" className={`${styles.link} ${pathname === '/templates' ? styles.active : ''}`}>
-            Шаблоны
-          </Link>
-          <Link href="/#how" className={styles.link}>Возможности</Link>
-          <Link href="/print" className={`${styles.link} ${pathname.startsWith('/print') ? styles.active : ''}`}>Для печати</Link>
-          <Link href="/#examples" className={styles.link}>Примеры</Link>
-          {/* Статьи были доступны только из подвала главной — в шапке их видно с любой страницы */}
-          <Link href="/blog" className={`${styles.link} ${pathname.startsWith('/blog') ? styles.active : ''}`}>Статьи</Link>
-          <Link href="/#pricing" className={styles.link}>Цены</Link>
+        <nav className={styles.links} aria-label="Основное меню">
+          {navigation.map(({ href, label }) => (
+            <Link key={href} href={href} className={styles.link}
+              aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined}>
+              {label}
+            </Link>
+          ))}
         </nav>
 
         <div className={styles.actions}>
@@ -52,19 +58,18 @@ export default function Navbar() {
           )}
         </div>
 
-        <button className={styles.burger} onClick={() => setMenuOpen(!menuOpen)} aria-label="Меню">
+        <button className={styles.burger} onClick={() => setMenuOpen(!menuOpen)} aria-label="Меню" aria-expanded={menuOpen}>
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
 
       {menuOpen && (
-        <div className={styles.mobileMenu}>
-          <Link href="/templates" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Шаблоны</Link>
-          <Link href="/#how" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Возможности</Link>
-          <Link href="/print" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Печатные приглашения · 290 ₽</Link>
-          <Link href="/#examples" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Примеры</Link>
-          <Link href="/blog" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Статьи</Link>
-          <Link href="/#pricing" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Цены</Link>
+        <nav className={styles.mobileMenu} aria-label="Основное меню">
+          {navigation.map(({ href, label }) => (
+            <Link key={href} href={href} className={styles.mobileLink} onClick={() => setMenuOpen(false)}>
+              {label}
+            </Link>
+          ))}
           <div className={styles.mobileDivider} />
           {user ? (
             <>
@@ -79,7 +84,7 @@ export default function Navbar() {
               </Link>
             </>
           )}
-        </div>
+        </nav>
       )}
     </header>
   );

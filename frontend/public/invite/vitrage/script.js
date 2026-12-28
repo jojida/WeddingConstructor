@@ -13,16 +13,14 @@
   // intro=0 — анимация открытия не входит в тариф: обложка сразу в финале, как в редакторе
   var NO_INTRO = new URLSearchParams(window.location.search).get('intro') === '0';
 
-  // Дата по умолчанию — через 212 дней, как на таймере в макете
-  function isoDate(t) {
-    var d = new Date(t);
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  }
-  function pad(n) { return String(n).padStart(2, '0'); }
+  // Только для прямого открытия без даты. Как в templateSampleDate,
+  // с сентября выбираем декабрь следующего года, оставляя не менее трёх месяцев.
+  var today = new Date();
+  var demoDate = (today.getUTCFullYear() + (today.getUTCMonth() >= 8 ? 1 : 0)) + '-12-12';
 
   var STATE = {
     apiBase: '', slug: '', guestToken: '', guestName: '',
-    date: isoDate(Date.now() + 212 * 86400000), time: '15:00',
+    date: demoDate, time: '15:00',
     groom: 'Григорий', bride: 'Александра',
     looksSeen: false,       // данные дресс-кода уже приходили (дальше правки переключают вкладку)
     scheduleSig: '',
@@ -196,7 +194,7 @@
     if (cdTimer) clearInterval(cdTimer);
     var t = STATE.time.length === 4 ? '0' + STATE.time : STATE.time;
     var target = new Date(STATE.date + 'T' + t + ':00');
-    if (isNaN(target.getTime())) target = new Date(Date.now() + 212 * 86400000);
+    if (isNaN(target.getTime())) target = new Date(demoDate + 'T15:00:00');
     var els = {
       d: document.getElementById('cdD'), h: document.getElementById('cdH'), m: document.getElementById('cdM'),
       dl: document.getElementById('cdDl'), hl: document.getElementById('cdHl'), ml: document.getElementById('cdMl')

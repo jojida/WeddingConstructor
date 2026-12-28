@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { FREE_RSVP_LIMIT } from '@/lib/plans';
 import styles from './FeatureDemo.module.css';
 
 /* «Как это работает»: пять вкладок, в каждой — короткая анимированная сцена
@@ -376,10 +377,10 @@ function Phone({ left, top, width, light, hiddenUntil, children }: {
 // ─── Вкладки ─────────────────────────────────────────────────────────────
 const SCENES = [
   { tab: 'Редактор', head: ['Редактор', 'без регистрации'], text: 'Меняйте имена, дату, фото и музыку — приглашение обновляется на глазах.', plan: '', cta: ['Выбрать шаблон', '/templates'], Scene: EditorScene },
-  { tab: 'Анкета гостя', head: ['Гости отвечают', 'за минуту'], text: 'Придут ли, сколько их, что будут пить — без приложений и звонков.', plan: 'Премиум', cta: ['Посмотреть пример', '/demo/vitrage'], Scene: RsvpScene },
-  { tab: 'Ответы в Telegram', head: ['Ответы', 'сразу у вас'], text: 'Каждый ответ приходит в Telegram и на почту, а в кабинете — сводка: кто придёт, кто нет.', plan: 'Премиум', cta: ['Как это работает', '/#rsvp'], Scene: TelegramScene },
+  { tab: 'Анкета гостя', head: ['Гости отвечают', 'за минуту'], text: `Гости подтверждают участие и выбирают напитки. На бесплатном тарифе в кабинете видны первые ${FREE_RSVP_LIMIT} ответов.`, plan: 'На всех тарифах', cta: ['Посмотреть пример', '/demo/vitrage'], Scene: RsvpScene },
+  { tab: 'Ответы в Telegram', head: ['Ответы', 'сразу у вас'], text: 'Получайте уведомления в Telegram или на почту. В кабинете видны все ответы и статистика.', plan: 'Премиум и Максимум', cta: ['Как это работает', '/#rsvp'], Scene: TelegramScene },
   { tab: 'Рассадка', head: ['Рассадка', 'без таблиц'], text: 'Перетащите гостей по столам — план зала и карточки на столы можно распечатать.', plan: 'Максимум', cta: ['Сравнить тарифы', '/#pricing'], Scene: SeatingScene },
-  { tab: 'Именные ссылки', head: ['Каждому —', 'своё приглашение'], text: 'Отдельная ссылка с личным обращением для каждого гостя, и видно, кто уже ответил.', plan: 'Премиум', cta: ['Попробовать бесплатно', '/templates'], Scene: LinksScene },
+  { tab: 'Именные ссылки', head: ['Каждому —', 'своё приглашение'], text: 'Отдельная ссылка с личным обращением для каждого гостя, и видно, кто уже ответил.', plan: 'Премиум и Максимум', cta: ['Выбрать шаблон', '/templates'], Scene: LinksScene },
 ] as const;
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -542,7 +543,7 @@ export default function FeatureDemo() {
               <article key={sc.tab} ref={el => { blockRefs.current[i] = el; }} className={`${styles.block} ${i === tab ? styles.blockOn : ''}`}>
                 <h3 className={styles.blockTitle}>{sc.head[0]} <em>{sc.head[1]}</em></h3>
                 <p className={styles.copyText}>{sc.text}</p>
-                {sc.plan && <span className={styles.plan}>Тариф «{sc.plan}»</span>}
+                {sc.plan && <span className={styles.plan}>{sc.plan}</span>}
                 <Link href={sc.cta[1]} className={styles.cta}>{sc.cta[0]}</Link>
               </article>
             ))}
