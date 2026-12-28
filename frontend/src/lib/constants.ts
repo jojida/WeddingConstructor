@@ -2947,7 +2947,7 @@ const HANDMADE_TEMPLATE_DEFAULTS: Record<string, TemplateDefaults> = {
       rsvpQuestions: ['menu', 'allergy'],
       closingTitle: 'До встречи',
       closingSign: 'на празднике',
-      closingPhoto: '/invite/lace-heart/assets/placeholder.jpg',
+      closingPhoto: '/invite/lace-heart/assets/placeholder.jpg?v=2',
     },
   },
   vitrage: {
