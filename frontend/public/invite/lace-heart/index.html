@@ -155,30 +155,55 @@
       </div>
     </section>
 
-    <section class="block menu" data-wc-section="menu" style="--start:10860;--height:1121">
+    <section class="menu" data-wc-section="menu" style="--start:10860">
       <h2 class="slot heading original" data-edit="menuTitle" data-ink="menu" style="--x:139;--y:10981;--w:810;--h:140">Меню</h2>
       <p class="slot sub original" data-edit="menuSub" data-ink="menuSub" style="--x:105;--y:11105;--w:817;--h:129">на празднике</p>
-      <svg class="art" viewBox="0 10860 1024 1121" aria-hidden="true">
+      <svg class="art" viewBox="0 10860 1024 420" aria-hidden="true">
         <use id="menu" href="assets/art.svg#menu"/>
         <use id="menuSub" href="assets/art.svg#menuSub"/>
-        <use id="topic" href="assets/art.svg#topic"/>
-        <use id="menuText" href="assets/art.svg#menuText"/>
       </svg>
-      <h3 class="slot original" data-edit="menuTopic" data-ink="topic" style="--x:80;--y:11421;--w:432;--h:123">Тема</h3>
-      <p class="slot original" data-edit="menuText" data-ink="menuText" style="--x:78;--y:11550;--w:432;--h:268">Мы будем рады видеть вас в элегантных вечерних нарядах</p>
+      <img class="menu-cloche" src="../powder/assets/ic-cloche.webp" width="375" height="370" alt="" loading="lazy">
+      <h3 data-edit="menuTopic"></h3>
+      <p class="menu-text" data-edit="menuText">В анкете ниже можно выбрать горячее и указать, какие продукты вы не едите.</p>
     </section>
 
-    <section class="block survey" data-wc-section="rsvp" style="--start:11981;--height:819">
-      <svg class="art" viewBox="0 11981 1024 819" aria-hidden="true">
-        <use href="assets/art.svg#survey"/><use id="surveyTitle" href="assets/art.svg#surveyTitle"/>
-      </svg>
-      <h2 class="slot heading original" data-edit="surveyTitle" data-ink="surveyTitle" style="--x:154;--y:12026;--w:735;--h:143">Анкета</h2>
-      <p class="slot" data-edit="surveyText" style="--x:156;--y:12175;--w:710;--h:257"></p>
-      <button type="button" class="slot survey-trigger" aria-haspopup="dialog" style="--x:230;--y:12441;--w:565;--h:195">
-        <svg class="art" viewBox="230 12441 565 195" aria-hidden="true"><use href="assets/art.svg#button"/><use id="submit" href="assets/art.svg#submit"/></svg>
-        <span class="original" data-edit="surveyButton" data-ink="submit">Отправить</span>
-      </button>
-      <p class="slot" id="rsvpThanks" hidden role="status" style="--x:135;--y:12366;--w:754;--h:282">Спасибо! Ваш ответ получен.</p>
+    <section class="survey" id="rsvp" data-wc-section="rsvp" style="--start:11981">
+      <div class="survey-card">
+        <svg class="art" viewBox="80 11981 864 208" aria-hidden="true">
+          <use id="surveyTitle" href="assets/art.svg#surveyTitle"/>
+        </svg>
+        <h2 class="slot heading original" data-edit="surveyTitle" data-ink="surveyTitle" style="--x:74;--y:12026;--w:716;--h:143">Анкета</h2>
+        <p class="survey-lead" data-edit="surveyText">Пожалуйста, подтвердите своё присутствие.</p>
+        <form id="rsvpForm" novalidate>
+          <input class="answer" type="text" name="guestName" aria-label="Ваше имя и фамилия" placeholder="Ваше имя и фамилия" autocomplete="name" maxlength="120">
+          <fieldset>
+            <legend>Будете ли вы на празднике?</legend>
+            <label><input type="radio" name="attend" value="yes">Да, с радостью приду</label>
+            <label><input type="radio" name="attend" value="no">К сожалению, не смогу</label>
+          </fieldset>
+          <fieldset data-rsvp-count>
+            <legend>Сколько вас будет?</legend>
+            <div class="wc-count" data-wc-count>
+              <button type="button" class="wc-count__btn" data-step="-1" aria-label="Меньше">−</button>
+              <input class="wc-count__num" type="number" name="guestsCount" min="1" max="10" inputmode="numeric" value="1" aria-label="Сколько вас будет">
+              <button type="button" class="wc-count__btn" data-step="1" aria-label="Больше">+</button>
+            </div>
+          </fieldset>
+          <fieldset data-edit="drinks">
+            <legend>Что вы предпочитаете из напитков?</legend>
+            <label><input type="checkbox" name="drink" value="sparkling">Шампанское</label>
+            <label><input type="checkbox" name="drink" value="white">Белое вино</label>
+            <label><input type="checkbox" name="drink" value="red">Красное вино</label>
+            <label><input type="checkbox" name="drink" value="no_alcohol">Без алкоголя</label>
+          </fieldset>
+          <button type="submit" class="survey-submit">
+            <svg class="art" viewBox="230 12441 565 195" aria-hidden="true"><use href="assets/art.svg#button"/><use id="submit" href="assets/art.svg#submit"/></svg>
+            <span class="original" data-edit="surveyButton" data-ink="submit">Отправить</span>
+          </button>
+          <p id="rsvpError" role="alert"></p>
+        </form>
+        <p id="rsvpThanks" hidden role="status" tabindex="-1">Спасибо! Ваш ответ получен.</p>
+      </div>
     </section>
 
     <section class="block closing" data-wc-section="closing" style="--start:12800;--height:1162.75">
@@ -198,34 +223,6 @@
   <dialog id="mapDialog" aria-label="Карта проезда">
     <button class="close" type="button" aria-label="Закрыть">×</button>
     <div class="wc-map" data-wc-map hidden></div>
-  </dialog>
-  <dialog id="surveyDialog" aria-label="Анкета гостя">
-    <button class="close" type="button" aria-label="Закрыть">×</button>
-    <form id="rsvpForm" novalidate>
-      <input class="answer" type="text" name="guestName" aria-label="Ваше имя и фамилия" placeholder="Ваше имя и фамилия" autocomplete="name" maxlength="120">
-      <fieldset>
-        <legend>Будете ли вы на празднике?</legend>
-        <label><input type="radio" name="attend" value="yes">Да, с радостью приду</label>
-        <label><input type="radio" name="attend" value="no">К сожалению, не смогу</label>
-      </fieldset>
-      <fieldset data-rsvp-count>
-        <legend>Сколько вас будет?</legend>
-        <div class="wc-count" data-wc-count>
-          <button type="button" class="wc-count__btn" data-step="-1" aria-label="Меньше">−</button>
-          <input class="wc-count__num" type="number" name="guestsCount" min="1" max="10" inputmode="numeric" value="1" aria-label="Сколько вас будет">
-          <button type="button" class="wc-count__btn" data-step="1" aria-label="Больше">+</button>
-        </div>
-      </fieldset>
-      <fieldset data-edit="drinks">
-        <legend>Что вы предпочитаете из напитков?</legend>
-        <label><input type="checkbox" name="drink" value="sparkling">Шампанское</label>
-        <label><input type="checkbox" name="drink" value="white">Белое вино</label>
-        <label><input type="checkbox" name="drink" value="red">Красное вино</label>
-        <label><input type="checkbox" name="drink" value="no_alcohol">Без алкоголя</label>
-      </fieldset>
-      <button type="submit">Отправить</button>
-      <p id="rsvpError" role="alert"></p>
-    </form>
   </dialog>
   <script src="../assets/preload.js"></script>
   <script src="/invite/assets/sections.js"></script>

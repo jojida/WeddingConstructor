@@ -58,8 +58,27 @@
   function fitAll() {
     cancelAnimationFrame(fitFrame);
     fitFrame = requestAnimationFrame(() => {
-      document.querySelectorAll('[data-ink]:not(.original), [data-edit="surveyText"], .program li:not(.original) > *').forEach(fit);
+      document.querySelectorAll('[data-ink]:not(.original), .program li:not(.original) > *').forEach(fit);
     });
+  }
+
+  const menuText = $('.menu-text');
+  const defaultMenu = menuText.textContent;
+  const defaultLead = $('.survey-lead').textContent;
+  function applyMenu() {
+    // В ранних черновиках сохранились заглушки из исходного SVG.
+    const oldText = STATE.menuText === 'Мы будем рады видеть вас в элегантных вечерних нарядах';
+    const topic = STATE.menuTopic;
+    $('[data-edit="menuTopic"]').textContent = typeof topic === 'string' && topic !== 'Тема' ? topic.trim() : '';
+    const text = typeof STATE.menuText === 'string' && !oldText ? STATE.menuText.trim() : defaultMenu;
+    const menuEnabled = STATE.wcMenu?.askMenu || $('[data-wc-q="menu"]');
+    const dietEnabled = STATE.wcMenu?.askDiet || $('[data-wc-q="allergy"]');
+    menuText.textContent = text === defaultMenu && !(WCSections.enabled('rsvp') && menuEnabled && dietEnabled)
+      ? 'Если у вас есть аллергия или особые пожелания к меню, пожалуйста, сообщите нам заранее.'
+      : text;
+    if (typeof STATE.surveyText === 'string') {
+      $('.survey-lead').textContent = oldText && !STATE.surveyText ? defaultLead : STATE.surveyText.trim();
+    }
   }
 
   function applyText(d) {
@@ -72,10 +91,11 @@
       if (key === 'greetingTitle' && !node.classList.contains('original')) greeting(node, text);
     }
     const address = $('.address');
-    for (const key of ['venue', 'venueAddress', 'surveyText']) {
+    for (const key of ['venue', 'venueAddress']) {
       if (typeof d[key] === 'string') $('main [data-edit="' + key + '"]').textContent = d[key].trim();
     }
     showOriginal(address, address.textContent);
+    applyMenu();
     if (typeof d.weddingDate === 'string') {
       const date = $('.lace-date');
       const [y, m, day] = d.weddingDate.split('-');
@@ -220,21 +240,15 @@
   }
   schedule(sampleEvents.map(([time, title, desc]) => ({ time, title, desc })));
 
-  const survey = byId('surveyDialog'), map = byId('mapDialog');
+  const map = byId('mapDialog');
   const form = byId('rsvpForm');
-  const mapButton = $('.map-trigger'), surveyButton = $('.survey-trigger');
-  document.querySelectorAll('dialog').forEach(dialog => {
-    dialog.querySelector('.close').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', e => {
-      if (e.target !== dialog) return;
-      const r = dialog.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
-    });
-  });
+  const mapButton = $('.map-trigger');
   mapButton.addEventListener('click', () => map.showModal());
-  surveyButton.addEventListener('click', () => {
-    survey.showModal();
-    if (!matchMedia('(pointer: coarse)').matches) form.elements.guestName.focus();
+  map.querySelector('.close').addEventListener('click', () => map.close());
+  map.addEventListener('click', e => {
+    if (e.target !== map) return;
+    const r = map.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) map.close();
   });
 
   function applyMap() {
@@ -297,10 +311,12 @@
           return;
         }
       }
-      survey.close();
-      surveyButton.hidden = true;
-      byId('rsvpThanks').hidden = false;
-      byId('rsvpThanks').scrollIntoView({ block: 'center' });
+      form.hidden = true;
+      $('.survey-lead').hidden = true;
+      const thanks = byId('rsvpThanks');
+      thanks.hidden = false;
+      thanks.focus({ preventScroll: true });
+      thanks.scrollIntoView({ block: 'center', behavior: 'instant' });
     } catch {
       error.textContent = 'Нет связи с сервером. Попробуйте ещё раз.';
     } finally { submit.disabled = false; }
@@ -309,7 +325,6 @@
   function applyData(d) {
     Object.assign(STATE, d);
     WCSections.apply(d);
-    if (!WCSections.enabled('rsvp')) survey.close();
     applyText(d);
     applyPhotos(d);
     applyMap();
@@ -328,6 +343,9 @@
   for (const [param, key] of [['groom', 'groomName'], ['bride', 'brideName'], ['date', 'weddingDate']]) {
     if (params.has(param)) initial[key] = params.get(param);
   }
+  // При открытии HTML напрямую или из первого выпуска шаблона список
+  // вопросов может отсутствовать. Явный выбор пары, включая [], имеет приоритет.
+  WCRsvp.config({ rsvpQuestions: ['menu', 'allergy'] });
   applyData(initial);
   document.fonts.ready.then(fitAll);
   document.fonts.addEventListener('loadingdone', fitAll);

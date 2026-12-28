@@ -118,11 +118,11 @@ button {
 
 .venue, .details { color: var(--paper); }
 .address { font: 400 calc(78 * var(--u))/1.08 LaceScript, cursive; }
-.map-trigger, .survey-trigger {
+.map-trigger, .survey-submit {
   transition: transform .2s ease, opacity .2s ease;
 }
 /* Невидимый запас до ≥ 44×44 px на узких экранах 320–360 px */
-.map-trigger::after, .survey-trigger::after {
+.map-trigger::after {
   content: ""; position: absolute; inset: -6px;
 }
 .map-trigger { align-items: center; color: var(--red); }
@@ -132,7 +132,7 @@ button {
   font-size: calc(37 * var(--u));
 }
 .map-trigger:focus-visible { outline-color: var(--sky); }
-.map-trigger:active, .survey-trigger:active { transform: scale(.98); }
+.map-trigger:active, .survey-submit:active { transform: scale(.98); }
 
 .program { overflow: hidden; background: var(--paper); color: var(--red); }
 /* Перехлёст в 1 px убирает субпиксельную белую нитку на стыке рваного края при дробном DPR */
@@ -151,7 +151,7 @@ button {
 .program li:nth-child(even) > :is(h3,p) { right: 3%; text-align: center; }
 .program li:nth-child(odd) time { right: 2.5%; }
 .program li:nth-child(even) time { left: 3%; }
-.program h3, .menu h3 { font: 400 calc(80 * var(--u))/1 LaceHeading, serif; text-transform: uppercase; color: var(--red); }
+.program h3 { font: 400 calc(80 * var(--u))/1 LaceHeading, serif; text-transform: uppercase; color: var(--red); }
 .program h3 { width: 57%; height: calc(115 * var(--u)); display: grid; align-items: center; }
 .program li p { width: 54%; height: calc(191 * var(--u)); top: calc(148 * var(--u)); }
 .program time { width: 24%; top: calc(54 * var(--u)); font: italic calc(84 * var(--u))/1 Georgia, serif; color: #bad8f2; white-space: nowrap; }
@@ -178,16 +178,40 @@ button {
 .tabs [aria-selected="true"] { color: var(--red); }
 .tabs [aria-selected="false"] .underline { display: none; }
 
-.survey { color: var(--red); }
-.survey-trigger { border-radius: 999px; }
-.survey-trigger span {
-  position: relative; display: block; width: 78%; margin: auto;
+/* Заголовки из макета, высота разделов определяется текстом и вопросами. */
+.menu, .survey {
+  position: relative; width: var(--page); margin: 0 auto;
+  font-size: clamp(16px, calc(42 * var(--u)), 22px); overflow-wrap: anywhere;
+}
+.menu { padding: calc(420 * var(--u)) calc(102 * var(--u)) calc(115 * var(--u)); text-align: center; }
+.menu .art { height: calc(420 * var(--u)); }
+.menu-cloche { display: block; width: 50%; max-width: 290px; height: auto; margin: 0 auto calc(45 * var(--u)); }
+.menu h3:not(:empty) { font: 400 1.4em/1.2 LaceHeading, serif; color: var(--red); margin-bottom: .4em; }
+.menu-text, .survey-lead { white-space: pre-line; line-height: 1.45; }
+.survey { padding: 0 calc(80 * var(--u)) calc(95 * var(--u)); }
+.survey-card {
+  position: relative; background: var(--paper); border: 1px solid var(--red);
+  padding: calc(212 * var(--u)) calc(70 * var(--u)) calc(62 * var(--u));
+  accent-color: var(--red);
+}
+.survey-card > .art { height: calc(208 * var(--u)); }
+.survey-card .heading { color: var(--red); }
+.survey-lead:not(:empty) { margin-bottom: 1.15em; }
+.survey-submit {
+  position: relative; display: grid; place-items: center; width: 78%; aspect-ratio: 565 / 195;
+  margin: 1.6em auto 0; border-radius: 999px; color: var(--red);
+}
+.survey-submit span {
+  position: relative; display: block; width: 80%; min-width: 0;
   white-space: nowrap; overflow: hidden;
 }
+.survey-submit:disabled { opacity: .5; cursor: wait; }
+#rsvpThanks { font: 400 1.4em/1.3 LaceHeading, serif; color: var(--red); }
+#rsvpError:not(:empty) { color: var(--red); margin-top: 12px; text-align: center; }
 .closing img { border-radius: calc(2 * var(--u)); }
 
 @media (hover: hover) {
-  .map-trigger:hover, .survey-trigger:hover { transform: translateY(-1px); }
+  .map-trigger:hover, .survey-submit:hover:not(:disabled) { transform: translateY(-1px); }
   .tabs button:hover:not([aria-selected="true"]) { opacity: .86; }
 }
 
@@ -310,7 +334,7 @@ button {
 }
 
 /* ════════════════════════════════════════════════════════════════════
-   ДИАЛОГИ КАРТЫ И АНКЕТЫ ГОСТЯ
+   КАРТА И АНКЕТА ГОСТЯ
    ════════════════════════════════════════════════════════════════════ */
 html:has(dialog[open]) { overflow: hidden; }
 dialog {
@@ -353,14 +377,21 @@ dialog::backdrop {
 .wc-map { --wc-map-width: 100%; --wc-map-accent: var(--wine); --wc-map-radius: 0; --wc-map-h: min(48dvh, 380px); }
 dialog .wc-map { margin: 0 auto; }
 
-fieldset { margin: 18px 0; padding: 0; min-width: 0; border: none; }
-legend { font-weight: 600; padding: 0; margin-bottom: 8px; overflow-wrap: anywhere; }
+fieldset { margin: 1.5em 0 0; padding: 0; min-width: 0; border: none; }
+legend { font: 400 1.21em/1.2 LaceHeading, serif; padding: 0; margin-bottom: .45em; color: var(--red); max-width: 100%; }
 form label {
   display: flex; align-items: center; gap: .6em;
   min-height: 40px; padding: 2px 0;
   cursor: pointer; overflow-wrap: anywhere;
 }
-form :is([type="radio"],[type="checkbox"]) { flex: none; margin: 0; width: 18px; height: 18px; cursor: pointer; }
+form :is([type="radio"],[type="checkbox"]) {
+  flex: none; margin: 0; width: 1.12em; height: 1.12em; font: inherit; cursor: pointer;
+  appearance: none; border: 1px solid var(--red); border-radius: 3px;
+}
+form [type="radio"] { border-radius: 50%; }
+form :is([type="radio"],[type="checkbox"]):checked {
+  background: var(--red); box-shadow: inset 0 0 0 3px var(--paper);
+}
 .answer, form textarea {
   background: transparent;
   border: none;
@@ -372,32 +403,19 @@ form :is([type="radio"],[type="checkbox"]) { flex: none; margin: 0; width: 18px;
   font: inherit;
   transition: border-color .2s ease, box-shadow .2s ease;
 }
-.answer::placeholder, form textarea::placeholder { color: rgb(99 8 25 / .52); }
+.answer::placeholder, form textarea::placeholder { color: #825760; }
 .answer:focus, .answer:focus-visible,
 form textarea:focus, form textarea:focus-visible,
-dialog .wc-count__num:focus, dialog .wc-count__num:focus-visible {
+form .wc-count__num:focus, form .wc-count__num:focus-visible {
   outline: none;
   border-bottom-color: var(--red);
   box-shadow: 0 1px 0 var(--red);
 }
-form button[type="submit"] {
-  display: block;
-  margin: 24px auto 0;
-  min-height: 44px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 11px 42px;
-  transition: background-color .2s ease, color .2s ease, transform .15s ease;
-}
-@media (hover: hover) {
-  form button[type="submit"]:hover:not(:disabled) {
-    background: var(--wine);
-    color: var(--paper);
-  }
-}
-form button[type="submit"]:active:not(:disabled) { transform: scale(.98); }
-form button[type="submit"]:disabled { opacity: .5; cursor: default; }
-#rsvpError { color: var(--red); margin-top: 12px; }
+form .wc-count-rows { max-width: 100%; }
+form .wc-count-row { gap: .5em; flex-wrap: wrap; }
+form .wc-count { gap: 9px; }
+form .wc-count__btn { border-color: var(--red); color: var(--red); }
+form:has([name="attend"][value="no"]:checked) [data-edit="drinks"] { display: none; }
 
 /* Узкие телефоны 320–374 px */
 @media (max-width: 374px) {
@@ -425,15 +443,13 @@ form button[type="submit"]:disabled { opacity: .5; cursor: default; }
   }
   .close { width: 40px; height: 40px; margin-bottom: 0; }
   .wc-map { --wc-map-h: min(50dvh, 200px); }
-  fieldset { margin: 12px 0; }
-  form button[type="submit"] { margin-top: 16px; }
 }
 
 /* Сенсорные экраны: увеличенные зоны нажатия ≥ 44 px */
 @media (pointer: coarse) {
   form label { min-height: 44px; padding: 3px 0; }
   form :is([type="radio"],[type="checkbox"]) { width: 20px; height: 20px; }
-  dialog .wc-count__btn { width: 42px; height: 42px; }
+  form .wc-count__btn { width: 42px; height: 42px; }
   form button[type="submit"] { min-height: 46px; }
 }
 

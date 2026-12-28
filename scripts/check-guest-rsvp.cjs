@@ -34,8 +34,8 @@ const routeFor = id => `/invite/${id === 'mediterranean' ? '' : `${id}/`}index.h
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (overflow > 2) problems.push(`страница шире экрана на ${overflow}px`);
 
-      if (id === 'lace-heart') await page.locator('.survey-trigger').click();
       const form = page.locator('form:has([name="guestName"])').first();
+      if (id === 'lace-heart' && !await form.isVisible()) problems.push('анкета должна быть видна сразу на странице');
       if (await form.count()) {
         await form.scrollIntoViewIfNeeded();
         await form.locator('[name="guestName"]').fill('Тестовый Гость');
