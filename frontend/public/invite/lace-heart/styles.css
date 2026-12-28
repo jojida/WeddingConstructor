@@ -177,6 +177,10 @@ button {
 }
 .tabs [aria-selected="true"] { color: var(--red); }
 .tabs [aria-selected="false"] .underline { display: none; }
+.looks .photo { --y: 10149; --h: 546.5; }
+.looks .photo:nth-child(1) { --x: 36.85; --w: 293.85; }
+.looks .photo:nth-child(2) { --x: 342; --w: 315.59; }
+.looks .photo:nth-child(3) { --x: 669.17; --w: 317.85; }
 
 /* Заголовки из макета, высота разделов определяется текстом и вопросами. */
 .menu, .survey {

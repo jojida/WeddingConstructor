@@ -106,14 +106,6 @@
     fitAll();
   }
 
-  // В SVG подчёркнута первая вкладка и есть один ряд фото. До загрузки
-  // второго комплекта используем для обеих вкладок ровно эти три слота.
-  const men = byId('menswear'), women = byId('womenswear');
-  [...women.children].forEach((item, index) => {
-    const copy = item.cloneNode(true);
-    copy.querySelector('img').dataset.edit = 'dressMan' + (index + 1);
-    men.append(copy);
-  });
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   function selectTab(tab) {
     for (const button of tabs) {

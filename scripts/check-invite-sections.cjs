@@ -37,6 +37,17 @@ const routeFor = id => `/invite/${id === 'mediterranean' ? '' : `${id}/`}index.h
         await page.evaluate(payload => window.postMessage({ type: 'wc:data', payload: { ...payload.customData, ...payload } }, location.origin), payload);
         await page.waitForFunction(() => !!document.querySelector('.wc-music-btn'));
         const textBefore = await page.locator('[data-edit="inviteText"]').first().textContent().catch(() => null);
+        if (id === 'lace-heart') {
+          const visibleLooks = () => page.locator('.looks img:visible').evaluateAll(imgs => imgs.map(img => new URL(img.src).pathname));
+          const men = await visibleLooks();
+          assert.deepEqual(men, [1, 2, 3].map(n => payload.customData['dressMan' + n]));
+          await page.locator('#women').click();
+          const women = await visibleLooks();
+          assert.equal(women.length, 3);
+          assert.equal(new Set([...men, ...women]).size, 6, 'Dress code tabs must show different outfits');
+          await page.locator('#men').click();
+          assert.deepEqual(await visibleLooks(), men);
+        }
         if (id === 'garden-arch') {
           await page.evaluate(() => window.postMessage({ type: 'wc:data', payload: { enabledSections: { greeting: false } } }, location.origin));
           await page.locator('[data-wc-section="greeting"]').first().waitFor({ state: 'hidden' });
