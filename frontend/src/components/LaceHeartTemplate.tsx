@@ -13,13 +13,14 @@ export default function LaceHeartTemplate(props: ComponentProps<typeof StudioTem
 
   const groom = data.groomName || 'Евгений';
   const bride = data.brideName || 'Надежда';
-  const square = data.customData?.laceShape === 'square';
-  const nameStyle = (name: string) => ({ fontSize: Math.min(12, (square ? 108 : 88) / name.length) + 'cqw' });
+  const shape = data.customData?.laceShape;
+  const shapeClass = shape === 'square' || shape === 'oval' ? ' lace-' + shape : '';
+  const nameStyle = (name: string) => ({ fontSize: Math.min(12, (shape === 'square' ? 108 : 88) / name.length) + 'cqw' });
   const title = typeof data.customData?.heroTitle === 'string' ? data.customData.heroTitle : 'Приглашение на свадьбу';
   const [year, month, day] = (data.weddingDate || '').split('-');
   const artwork = (id: string) => <use href={assets + 'cover.svg#' + id} />;
   return (
-    <div className={square ? 'lace-cover lace-square' : 'lace-cover'} style={{ height: '100%', background: '#630819' }}>
+    <div className={'lace-cover' + shapeClass} style={{ height: '100%', background: '#630819' }}>
       <link rel="stylesheet" href={base + 'cover.css'} precedence="default" />
       <div className="lace-front" role="img" aria-label={[title, groom, 'и', bride, data.weddingDate].join(' ')}>
         <div className="lace-plaque" />

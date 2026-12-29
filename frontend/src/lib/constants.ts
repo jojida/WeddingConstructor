@@ -1219,6 +1219,7 @@ const HANDMADE_TEMPLATE_FIELDS: Record<string, TemplateSection[]> = {
           options: [
             { value: 'heart', label: 'Сердце', image: '/invite/assets/intro-thumbs/lace-heart.webp' },
             { value: 'square', label: 'Квадрат', image: '/invite/lace-heart/assets/square-thumb.webp' },
+            { value: 'oval', label: 'Овал', image: '/invite/lace-heart/assets/oval-thumb.webp' },
           ],
         },
         { id: 'heroTitle', type: 'text', label: 'Надпись над плашкой', scope: 'custom', maxLength: 40 },

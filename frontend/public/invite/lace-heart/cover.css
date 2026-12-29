@@ -45,6 +45,17 @@
 .lace-square .lace-name { width: 54%; }
 .lace-square .lace-groom { left: 22%; top: 54.08cqw; }
 .lace-square .lace-bride { left: 24%; top: 72.22cqw; }
+/* У овала широкие прозрачные поля, а центр кружева смещён влево. */
+.lace-oval .lace-plaque {
+  width: 133.6%; aspect-ratio: 1831 / 1670; left: -10.1%; top: 3.6cqw;
+  transform: none; background-image: url('assets/oval.webp');
+}
+.lace-oval .lace-front use[href$="#groom"] { transform: translate(-19px, -50px); }
+.lace-oval .lace-front use[href$="#and"] { transform: translate(-19px, -37px); }
+.lace-oval .lace-front use[href$="#bride"] { transform: translate(-19px, -23px); }
+.lace-oval .lace-name { width: 43%; }
+.lace-oval .lace-groom { left: 28.2%; top: 52.4cqw; }
+.lace-oval .lace-bride { left: 30.2%; top: 70.55cqw; }
 .lace-front .lace-rose-a { width: 34.114%; left: 32.248%; top: 90.028cqw; transform: scaleX(-1); }
 .lace-front .lace-rose-b { width: 27.819%; left: 76.099%; top: 17.077cqw; }
 .lace-front .lace-petals-a { width: 47.73%; left: 42.656%; top: 120.768cqw; transform: rotate(60.105deg); clip-path: inset(0 1.65% 13.46% .28%); }

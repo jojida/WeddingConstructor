@@ -70,7 +70,7 @@ async function checkLaceSchedule(page, sample) {
           const hasShape = shape => getComputedStyle(document.querySelector('[data-edit="laceShape"]'))
             .backgroundImage.includes('/' + shape + '.webp');
           assert.ok(await page.evaluate(hasShape, 'heart'), 'Older drafts keep the heart');
-          for (const laceShape of ['square', 'heart']) {
+          for (const laceShape of ['square', 'oval', 'square', 'heart']) {
             await page.evaluate(laceShape => window.postMessage({ type: 'wc:data', payload: { laceShape } }, location.origin), laceShape);
             await page.waitForFunction(hasShape, laceShape);
             assert.equal(await page.locator('.lace-groom').textContent(), payload.groomName);

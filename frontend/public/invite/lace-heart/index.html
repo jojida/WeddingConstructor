@@ -6,13 +6,14 @@
   <title>Евгений и Надежда — приглашение на свадьбу</title>
   <script>
     (() => {
-      const square = new URLSearchParams(location.search).get('laceShape') === 'square';
-      document.documentElement.classList.toggle('lace-square', square);
+      const requested = new URLSearchParams(location.search).get('laceShape');
+      const shape = requested === 'square' || requested === 'oval' ? requested : 'heart';
+      if (shape !== 'heart') document.documentElement.classList.add('lace-' + shape);
       const preload = document.createElement('link');
       preload.rel = 'preload';
       preload.as = 'image';
       preload.fetchPriority = 'high';
-      preload.href = square ? 'assets/square.webp' : 'assets/heart.webp';
+      preload.href = 'assets/' + shape + '.webp';
       document.head.append(preload);
     })();
   </script>
