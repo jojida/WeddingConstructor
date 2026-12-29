@@ -41,6 +41,8 @@ export default function StudioTemplate({ data, apiBase, fullPage, slug, editing 
     if (slug) p.set('slug', slug);
     if (editing) p.set('editing', '1');
     introParams(p, data);   // заставка: своя, общий конверт или никакой (бесплатный)
+    // Загрузить нужное кружево до первого кадра и получения wc:data.
+    if (data.templateId === 'lace-heart' && data.customData?.laceShape === 'square') p.set('laceShape', 'square');
     if (data.groomName) p.set('groom', data.groomName);
     if (data.brideName) p.set('bride', data.brideName);
     if (data.weddingDate) p.set('date', data.weddingDate);

@@ -4,7 +4,6 @@ import StudioTemplate from './StudioTemplate';
 
 const base = '/invite/lace-heart/';
 const assets = base + 'assets/';
-const nameStyle = (name: string) => ({ fontSize: Math.min(12, 88 / Math.max(1, name.length)) + 'cqw' });
 
 export default function LaceHeartTemplate(props: ComponentProps<typeof StudioTemplate>) {
   const { data, fullPage, editing } = props;
@@ -14,15 +13,17 @@ export default function LaceHeartTemplate(props: ComponentProps<typeof StudioTem
 
   const groom = data.groomName || 'Евгений';
   const bride = data.brideName || 'Надежда';
+  const square = data.customData?.laceShape === 'square';
+  const nameStyle = (name: string) => ({ fontSize: Math.min(12, (square ? 108 : 88) / name.length) + 'cqw' });
   const title = typeof data.customData?.heroTitle === 'string' ? data.customData.heroTitle : 'Приглашение на свадьбу';
   const [year, month, day] = (data.weddingDate || '').split('-');
   const artwork = (id: string) => <use href={assets + 'cover.svg#' + id} />;
   return (
-    <div className="lace-cover" style={{ height: '100%', background: '#630819' }}>
+    <div className={square ? 'lace-cover lace-square' : 'lace-cover'} style={{ height: '100%', background: '#630819' }}>
       <link rel="stylesheet" href={base + 'cover.css'} precedence="default" />
       <div className="lace-front" role="img" aria-label={[title, groom, 'и', bride, data.weddingDate].join(' ')}>
+        <div className="lace-plaque" />
         {/* eslint-disable @next/next/no-img-element */}
-        <img className="lace-heart" src={assets + 'heart.webp'} alt="" />
         <img className="lace-rose-a" src={assets + 'rose.webp'} alt="" />
         <img className="lace-rose-b" src={assets + 'rose.webp'} alt="" />
         <img className="lace-petals-a" src={assets + 'petals.webp'} alt="" />

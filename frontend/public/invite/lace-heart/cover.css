@@ -14,6 +14,7 @@
 .lace-cover {
   width: 100%; overflow: hidden; position: relative; container-type: inline-size;
   background: #630819; color: white; text-align: center;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 .lace-front {
   position: relative; width: 100%; aspect-ratio: 1024 / 1970;
@@ -24,7 +25,26 @@
   display: block; position: absolute; max-width: none; height: auto;
   pointer-events: none; transform-origin: top left;
 }
-.lace-front .lace-heart { width: 115.76%; left: -12.772%; top: 26.953cqw; transform: rotate(-8.107deg); }
+.lace-plaque {
+  position: absolute; pointer-events: none;
+  width: 115.76%; aspect-ratio: 1; left: -12.772%; top: 26.953cqw;
+  transform-origin: top left; transform: rotate(-8.107deg);
+  background: url('assets/heart.webp') center / contain no-repeat;
+}
+/* В квадратном рисунке уже есть наклон. Совмещаем его с наклоном имён. */
+.lace-square .lace-plaque {
+  width: 100%; aspect-ratio: 1338 / 1168; left: 0; top: 68.3cqw;
+  transform-origin: center; transform: translateY(-50%) rotate(-1.1deg);
+  background-image: url('assets/square.webp');
+  filter: brightness(1.05) saturate(1.25);
+}
+/* Образец задан в координатах SVG, свои имена — в долях ширины обложки. */
+.lace-square .lace-front use[href$="#groom"] { transform: translate(-26px, -33px); }
+.lace-square .lace-front use[href$="#and"] { transform: translate(-26px, -20px); }
+.lace-square .lace-front use[href$="#bride"] { transform: translate(-26px, -6px); }
+.lace-square .lace-name { width: 54%; }
+.lace-square .lace-groom { left: 22%; top: 54.08cqw; }
+.lace-square .lace-bride { left: 24%; top: 72.22cqw; }
 .lace-front .lace-rose-a { width: 34.114%; left: 32.248%; top: 90.028cqw; transform: scaleX(-1); }
 .lace-front .lace-rose-b { width: 27.819%; left: 76.099%; top: 17.077cqw; }
 .lace-front .lace-petals-a { width: 47.73%; left: 42.656%; top: 120.768cqw; transform: rotate(60.105deg); clip-path: inset(0 1.65% 13.46% .28%); }

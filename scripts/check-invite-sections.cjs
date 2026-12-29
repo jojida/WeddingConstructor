@@ -67,6 +67,15 @@ async function checkLaceSchedule(page, sample) {
         await page.waitForFunction(() => !!document.querySelector('.wc-music-btn'));
         const textBefore = await page.locator('[data-edit="inviteText"]').first().textContent().catch(() => null);
         if (id === 'lace-heart') {
+          const hasShape = shape => getComputedStyle(document.querySelector('[data-edit="laceShape"]'))
+            .backgroundImage.includes('/' + shape + '.webp');
+          assert.ok(await page.evaluate(hasShape, 'heart'), 'Older drafts keep the heart');
+          for (const laceShape of ['square', 'heart']) {
+            await page.evaluate(laceShape => window.postMessage({ type: 'wc:data', payload: { laceShape } }, location.origin), laceShape);
+            await page.waitForFunction(hasShape, laceShape);
+            assert.equal(await page.locator('.lace-groom').textContent(), payload.groomName);
+            assert.equal(await page.locator('.lace-bride').textContent(), payload.brideName);
+          }
           await checkLaceSchedule(page, payload.schedule);
           const visibleLooks = () => page.locator('.looks img:visible').evaluateAll(imgs => imgs.map(img => new URL(img.src).pathname));
           const men = await visibleLooks();

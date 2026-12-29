@@ -322,6 +322,7 @@
 
   function applyData(d) {
     Object.assign(STATE, d);
+    if ('laceShape' in d) document.documentElement.classList.toggle('lace-square', d.laceShape === 'square');
     WCSections.apply(d);
     applyText(d);
     applyPhotos(d);

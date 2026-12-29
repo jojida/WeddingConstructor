@@ -4,7 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Евгений и Надежда — приглашение на свадьбу</title>
-  <link rel="preload" as="image" href="assets/heart.webp">
+  <script>
+    (() => {
+      const square = new URLSearchParams(location.search).get('laceShape') === 'square';
+      document.documentElement.classList.toggle('lace-square', square);
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.fetchPriority = 'high';
+      preload.href = square ? 'assets/square.webp' : 'assets/heart.webp';
+      document.head.append(preload);
+    })();
+  </script>
   <link rel="stylesheet" href="cover.css">
   <link rel="stylesheet" href="styles.css">
   <script src="../assets/intro-preview.js"></script>
@@ -14,7 +25,7 @@
   <main class="invite">
     <section class="lace-cover" data-wc-section="cover">
       <div class="lace-front">
-        <img class="lace-heart" src="assets/heart.webp" alt="" fetchpriority="high">
+        <div class="lace-plaque" data-edit="laceShape" aria-hidden="true"></div>
         <img class="lace-rose-a" src="assets/rose.webp" alt="">
         <img class="lace-rose-b" src="assets/rose.webp" alt="">
         <img class="lace-petals-a" src="assets/petals.webp" alt="">
