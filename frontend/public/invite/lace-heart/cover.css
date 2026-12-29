@@ -31,6 +31,8 @@
   transform-origin: top left; transform: rotate(-8.107deg);
   background: url('assets/heart.webp') center / contain no-repeat;
 }
+/* При смене формы редактор подсвечивает прямоугольные границы прозрачного рисунка. */
+.lace-plaque.wc-editor-flash { outline: none !important; }
 /* В квадратном рисунке уже есть наклон. Совмещаем его с наклоном имён. */
 .lace-square .lace-plaque {
   width: 100%; aspect-ratio: 1338 / 1168; left: 0; top: 68.3cqw;
@@ -49,6 +51,7 @@
 .lace-oval .lace-plaque {
   width: 133.6%; aspect-ratio: 1831 / 1670; left: -10.1%; top: 3.6cqw;
   transform: none; background-image: url('assets/oval.webp');
+  filter: brightness(.949) saturate(2.37);
 }
 .lace-oval .lace-front use[href$="#groom"] { transform: translate(-19px, -50px); }
 .lace-oval .lace-front use[href$="#and"] { transform: translate(-19px, -37px); }
